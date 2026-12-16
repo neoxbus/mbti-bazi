@@ -104,7 +104,102 @@
     apply();
   }
 
-  // ---------- เครื่องมือหา "ธาตุของตัวเอง" ----------
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // ---------- ธาตุวันนี้กับคุณ ----------
+  // จำเฉพาะ MBTI กับธาตุ ไว้ในเครื่องของผู้ใช้เท่านั้น และจำเมื่อกดปุ่มเอง ไม่เก็บวันเกิด ไม่ส่งไปไหน
+  var daily = (function () {
+    var D = window.__DAILY__;
+    var body = document.getElementById('dailyBody');
+    if (!D || !body || !window.__BAZI__) return null;
+    var KEY = 'myElement';
+    var DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    var MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    var shownDay = '';
+
+    function load() {
+      try {
+        var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (v && D.stems[v.s] && /^[EI][NS][TF][JP]$/.test(v.t)) return v;
+      } catch (e) {}
+      return null;
+    }
+    function save(t, s) {
+      try { localStorage.setItem(KEY, JSON.stringify({ t: t, s: s })); } catch (e) { return false; }
+      render();
+      return true;
+    }
+    function forget() {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      render();
+    }
+
+    // ศาสตร์ปาจื้อเริ่มวันใหม่ตอน 23:00 น. — ใช้เวลาในเครื่องของผู้ใช้
+    function today() {
+      var n = new Date();
+      var d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 23 ? 1 : 0));
+      var pad = function (x) { return (x < 10 ? '0' : '') + x; };
+      var iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      return {
+        iso: iso,
+        late: n.getHours() >= 23,
+        stem: window.__BAZI__(iso).stemKey,
+        // วันธาตุเดิมวนมาทุก 10 วัน รอบถัดไปจึงเลื่อนไปข้อคิดชุดถัดไป
+        round: Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 / 10) % 3,
+        label: 'วัน' + DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543),
+      };
+    }
+    function thoughtFor(stem, day) {
+      var god = D.gods[D.map[stem][day.stem]];
+      var it = god.items[day.round];
+      return { god: god, title: it[0], text: it[1], tryThis: it[2] };
+    }
+    function stemName(key) {
+      var s = D.stems[key];
+      return '<span class="daily-stem" style="color:' + s.color + '">' + esc(s.name) + ' <span lang="zh">' + s.hanzi + '</span></span>';
+    }
+
+    function render() {
+      var day = today();
+      var me = load();
+      shownDay = day.iso + day.late;
+      var head = '<p class="daily-date">' + esc(day.label) + ' · วันของ ' + stemName(day.stem) +
+        (day.late ? ' <span class="daily-late">(ปาจื้อนับเป็นวันใหม่ตั้งแต่ 23:00 น.)</span>' : '') + '</p>';
+      if (!me) {
+        body.innerHTML = head +
+          '<p class="daily-empty">เลือก MBTI และธาตุประจำตัวด้านล่าง แล้วกด "จำไว้" เพื่อกลับมาดูข้อคิดใหม่ได้ทุกวัน</p>';
+        return;
+      }
+      var t = thoughtFor(me.s, day);
+      body.innerHTML = head +
+        '<div class="daily-grid"><div>' +
+          '<h3>' + esc(t.title) + '</h3>' +
+          '<p>' + esc(t.text) + '</p>' +
+          '<p class="daily-why">วันนี้ชวนคุณเรื่อง' + esc(t.god.theme) + ' เพราะธาตุของวันเป็น <a href="/tengods/">' + esc(t.god.name) + ' (' + t.god.hanzi + ')</a> ของคุณ</p>' +
+        '</div><div class="daily-try"><b>ลองวันนี้</b><p>' + esc(t.tryThis) + '</p></div></div>' +
+        '<p class="daily-me">คุณคือ ' + esc(me.t) + ' · ' + stemName(me.s) +
+          ' <a href="/pair/' + me.t.toLowerCase() + '-' + me.s + '/">อ่านคู่ของคุณ →</a>' +
+          ' <button type="button" id="dailyForget">ลืมข้อมูลนี้</button></p>';
+    }
+
+    body.addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'dailyForget') forget();
+    });
+    // เปิดหน้าค้างไว้ข้ามวัน แล้วกลับมาดู ต้องได้ของวันใหม่
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      var d = today();
+      if (d.iso + d.late !== shownDay) render();
+    });
+    render();
+    return { save: save, isMine: function (t, s) { var m = load(); return !!m && m.t === t && m.s === s; } };
+  })();
+
+  // ---------- เครื่องมือหา "ธาตุประจำตัว" ----------
   var finder = document.getElementById('finder');
   if (finder && window.__PAIRS__) {
     // ข้อมูลมาเป็นอาร์เรย์ — สร้างดัชนีสำหรับค้นด้วยคีย์ "TYPE|stem"
@@ -114,12 +209,6 @@
     var state = { type: null, stem: null };
 
     var TONE = { peak: 'var(--peak)', high: 'var(--high)', good: 'var(--good)', mixed: 'var(--mixed)', hard: 'var(--hard)' };
-
-    function esc(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
 
     var typeButtons = Array.prototype.slice.call(finder.querySelectorAll('[data-pick-type]'));
     var stemButtons = Array.prototype.slice.call(finder.querySelectorAll('[data-pick-stem]'));
@@ -160,23 +249,18 @@
           '<div class="band" style="color:' + tone + '">' + esc(p.bandLabel) + '</div></div>' +
           '<div style="flex:1;min-width:220px">' +
           '<p class="result-title">' + esc(p.typeName) + ' × ' + esc(p.stemName) + '</p>' +
-          '<p class="result-sub">' + esc(p.stemSymbol) + ' · ธาตุ' + esc(p.elementTh) + ' (' + esc(p.polarityTh) + ') · ' + esc(p.relationLabel) + '</p>' +
+          '<p class="result-sub">' + esc(p.open) + '</p>' +
           '</div></div>' +
         '<div class="result-body">' +
-          '<div class="god-card" style="margin-bottom:16px">' +
-          '<div class="god-label">บทบาทสิบเทพ (十神)</div>' +
-          '<div class="god-name">' + esc(p.godName) + '</div>' +
-          '<div class="god-role">' + esc(p.godRole) + '</div>' +
-          '</div>' +
-          '<div class="shared-note shared-note--' + esc(p.sharedKind) + '" style="margin-top:16px">' +
-          '<div class="shared-note-head">' + esc(p.sharedText) + '</div>' +
-          '<p>' + esc(p.sharedDetail) + '</p></div>' +
-          p.reading.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
-          '<div class="advice-box"><b>คำแนะนำ:</b> ' + esc(p.advice) + '</div>' +
+          '<div class="advice-box"><b>ลองทำสัปดาห์นี้</b><br>' + esc(p.tryThis) + '</div>' +
           '<p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">' +
-          '<a class="btn btn-primary" href="' + esc(p.url) + '">ดูรายละเอียดคู่นี้เต็ม ๆ →</a>' +
-          '<button class="btn" type="button" id="copyResult">คัดลอกลิงก์ของผลนี้</button>' +
+          '<a class="btn btn-primary" href="' + esc(p.url) + '">อ่านคู่นี้แบบเต็ม →</a>' +
+          '<button class="btn" type="button" id="copyResult">คัดลอกลิงก์เพื่อส่งให้เพื่อน</button>' +
           '</p>' +
+          (daily && !daily.isMine(state.type, state.stem)
+            ? '<p class="daily-save"><button class="btn" type="button" id="saveMine">นี่คือฉัน จำไว้</button>' +
+              '<span>กลับมาดูข้อคิดใหม่ได้ทุกวัน จำไว้ในเครื่องนี้เท่านั้น ไม่เก็บวันเกิด</span></p>'
+            : '') +
         '</div>';
       result.classList.add('show');
       result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -193,6 +277,16 @@
       window.history.replaceState(null, '', url);
     }
 
+    document.addEventListener('click', function (e) {
+      if (!e.target || e.target.id !== 'saveMine') return;
+      if (daily.save(state.type, state.stem)) {
+        e.target.parentNode.remove();
+        document.getElementById('today').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        e.target.parentNode.textContent = 'เบราว์เซอร์นี้ไม่อนุญาตให้จำข้อมูล ลองปิดโหมดไม่ระบุตัวตนแล้วกดอีกครั้ง';
+      }
+    });
+
     var copyBtn = null;
     document.addEventListener('click', function (e) {
       if (!e.target || e.target.id !== 'copyResult') return;
@@ -200,7 +294,7 @@
       var url = location.origin + location.pathname + location.search;
       var done = function () {
         copyBtn.textContent = 'คัดลอกแล้ว ✓';
-        setTimeout(function () { copyBtn.textContent = 'คัดลอกลิงก์ของผลนี้'; }, 2000);
+        setTimeout(function () { copyBtn.textContent = 'คัดลอกลิงก์เพื่อส่งให้เพื่อน'; }, 2000);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(done, function () { window.prompt('คัดลอกลิงก์นี้:', url); });
@@ -244,8 +338,8 @@
           setNote('คำนวณวันนี้ไม่ได้ — ลองเลือกวันเกิดใหม่', true);
           return;
         }
-        setNote('วันเกิด ' + d + ' ' + monthName + ' พ.ศ. ' + (y + 543) + ' → เสาวันเกิด ' + calc.stem + ' ' + calc.branch +
-          ' (ธาตุ' + calc.elementTh + ' ' + calc.polarityTh + ') · ปีนักษัตร' + calc.zodiac, false);
+        setNote('วันเกิด ' + d + ' ' + monthName + ' พ.ศ. ' + (y + 543) + ' → ธาตุประจำตัวของคุณคือ ธาตุ' + calc.elementTh + ' · ' + calc.polarityTh +
+          ' (' + calc.stem + ') · ปีนักษัตร' + calc.zodiac, false);
         pickStem(calc.stemKey, true);
       };
       [daySel, monthSel, yearSel].forEach(function (s) { s.addEventListener('change', onBirthChange); });

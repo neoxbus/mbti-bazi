@@ -9,7 +9,7 @@ export const SITE = {
   // ส่วนท้ายเว็บและหน้า "ที่มา" จะลิงก์ไปให้เอง
   parentUrl: '',
   description:
-    'BaZi × MBTI โดย Destiny Code — อ่านความสัมพันธ์ระหว่างบุคลิกภาพ MBTI 16 ชนิด กับ 10 เสาในศาสตร์ปาจื้อ (天干) ครบทั้ง 160 คู่ พร้อมคำนวณธาตุของตัวเองจากวันเกิด',
+    'BaZi × MBTI โดย Destiny Code — อ่านความสอดคล้องระหว่าง MBTI 16 แบบ กับ 10 เสา (天干) ในศาสตร์ปาจื้อ ครบทั้ง 160 คู่ พร้อมคำนวณธาตุประจำตัวจากวันเกิด',
 };
 
 // โดเมนไซต์ — ตั้งค่าผ่าน env SITE_URL ตอน build (บน Vercel ให้ใส่ใน Project Settings > Environment Variables)
@@ -151,7 +151,7 @@ ${body}
     <h2 class="visually-hidden" id="searchTitle">ค้นหาในเว็บนี้</h2>
     <div class="search-field">
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
-      <input id="searchInput" type="search" placeholder="ค้นหา MBTI, เสา หรือคู่ — เช่น ENFJ, เจี่ยไม้, 甲" autocomplete="off" spellcheck="false" aria-label="พิมพ์คำค้นหา">
+      <input id="searchInput" type="search" placeholder="ค้นหา MBTI, เสา หรือคู่ — เช่น ENFJ, ไฟ หยิน, 甲" autocomplete="off" spellcheck="false" aria-label="พิมพ์คำค้นหา">
       <button type="button" class="search-close" id="searchClose" aria-label="ปิดการค้นหา">✕</button>
     </div>
     <div class="search-results" id="searchResults" aria-label="ผลการค้นหา"></div>

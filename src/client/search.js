@@ -24,7 +24,7 @@
     return String(s == null ? '' : s)
       .toLowerCase()
       .replace(/\s+/g, '')
-      .replace(/[×x]/g, '');
+      .replace(/[×x·]/g, '');
   }
 
   var TYPE_MAP = {};
@@ -37,7 +37,7 @@
 
   IDX.types.forEach(function (t) {
     ALL.push({
-      group: 'MBTI 16 ชนิด',
+      group: 'MBTI 16 แบบ',
       label: t[0] + ' · ' + t[1],
       hint: t[3],
       url: t[4],
@@ -50,10 +50,10 @@
     ALL.push({
       group: '10 เสาในศาสตร์ปาจื้อ',
       label: s[1] + ' · ' + s[2],
-      hint: 'ธาตุ' + s[4] + ' · ' + s[5],
+      hint: 'อ่านว่า ' + s[7],
       url: s[6],
       color: IDX.colors[s[3]] || 'var(--brand-ink)',
-      blob: norm(s[0] + s[1] + s[2] + s[3] + s[4] + s[5]),
+      blob: norm(s[0] + s[1] + s[2] + s[3] + s[4] + s[5] + s[7] + s[4]),
     });
   });
 
@@ -63,10 +63,10 @@
     ALL.push({
       group: 'คู่ MBTI × เสา',
       label: p[0] + ' × ' + s[2],
-      hint: 'คะแนน ' + p[2] + '/100 · ธาตุ' + s[4],
+      hint: 'คะแนน ' + p[2] + '/100',
       url: p[3],
       color: IDX.colors[s[3]] || 'var(--brand-ink)',
-      blob: norm(p[0] + t[1] + p[1] + s[1] + s[2] + s[3] + s[4] + s[5]),
+      blob: norm(p[0] + t[1] + p[1] + s[1] + s[2] + s[3] + s[4] + s[5] + s[7] + s[4]),
     });
   });
 
@@ -76,7 +76,7 @@
 
     if (!query) {
       results.innerHTML =
-        '<p class="search-empty">พิมพ์ชื่อ MBTI, ชื่อเสา หรือชื่อธาตุ เช่น <b>ENFJ</b>, <b>เจี่ยไม้</b>, <b>甲</b>, <b>ไม้</b></p>';
+        '<p class="search-empty">พิมพ์ชื่อ MBTI, ชื่อเสา หรือชื่อธาตุ เช่น <b>ENFJ</b>, <b>ไฟ หยิน</b>, <b>甲</b>, <b>ไม้</b></p>';
       return;
     }
 

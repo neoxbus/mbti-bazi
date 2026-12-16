@@ -38,24 +38,20 @@ export function scoreTone(score) {
   return 'hard';
 }
 
-// วงแหวนคะแนน — ถ้ามีป้ายกำกับ จะให้วงสูงขึ้นและวางป้ายไว้ใต้วง ไม่ให้ทับเส้นวง
-export function scoreRing(score, size = 64, label = '') {
-  const r = (size - 8) / 2;
+// วงแหวนคะแนน — ตัวเลขกับป้าย "จาก 100" อยู่ในวงด้วยกัน ให้อ่านเป็นก้อนเดียว
+export function scoreRing(score, size = 120) {
+  const stroke = 8;
+  const mid = size / 2;
+  const r = mid - stroke / 2 - 1;
   const c = 2 * Math.PI * r;
-  const pct = Math.max(0, Math.min(100, score)) / 100;
-  const dash = c * pct;
-  // วงกลมอยู่กลางภาพเสมอ แล้วขยายพื้นที่ใต้วงไว้ให้ป้าย "/100"
-  // ขอบล่างของเส้นวงคือ cy + r + ครึ่งความหนา = height/2 + size/2 - 4 + 3
-  // ป้ายจึงต้องอยู่ต่ำกว่านั้นอย่างน้อย 6 พิกเซล
-  const height = label ? size + 28 : size;
-  const cy = height / 2;
-  return `<svg class="ring" width="${size}" height="${height}" viewBox="0 0 ${size} ${height}" role="img" aria-label="คะแนน ${score} จาก 100">
-    <circle class="ring-track" cx="${size / 2}" cy="${cy}" r="${r}" fill="none" stroke-width="6" />
-    <circle class="ring-fill tone-${scoreTone(score)}" cx="${size / 2}" cy="${cy}" r="${r}" fill="none" stroke-width="6"
+  const dash = (c * Math.max(0, Math.min(100, score))) / 100;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="คะแนน ${score} จาก 100">
+    <circle class="ring-track" cx="${mid}" cy="${mid}" r="${r}" fill="none" stroke-width="${stroke}" />
+    <circle class="ring-fill tone-${scoreTone(score)}" cx="${mid}" cy="${mid}" r="${r}" fill="none" stroke-width="${stroke}"
       stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${(c - dash).toFixed(2)}"
-      transform="rotate(-90 ${size / 2} ${cy})" />
-    <text x="50%" y="${cy}" text-anchor="middle" dy="0.36em" class="ring-text">${score}</text>
-    ${label ? `<text x="50%" y="${height - 4}" text-anchor="middle" class="ring-sub">${esc(label)}</text>` : ''}
+      transform="rotate(-90 ${mid} ${mid})" />
+    <text x="${mid}" y="${mid + 7}" text-anchor="middle" class="ring-text">${score}</text>
+    <text x="${mid}" y="${mid + 27}" text-anchor="middle" class="ring-sub">จาก 100</text>
   </svg>`;
 }
 

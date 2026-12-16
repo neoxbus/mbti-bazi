@@ -64,7 +64,7 @@ mkdirSync(dist, { recursive: true });
   page('index.html', {
     title: null,
     description:
-      'อ่านความสัมพันธ์ระหว่างบุคลิกภาพ MBTI 16 ชนิด กับ 10 เสาในศาสตร์ปาจื้อ (天干) ครบ 160 คู่ พร้อมคำนวณธาตุของตัวเองจากวันเกิด',
+      'อ่านความสอดคล้องระหว่าง MBTI 16 แบบ กับ 10 เสา (天干) ในศาสตร์ปาจื้อ ครบ 160 คู่ พร้อมคำนวณธาตุประจำตัวจากวันเกิด',
     active: 'home',
     body,
     scripts,
@@ -76,7 +76,7 @@ mkdirSync(dist, { recursive: true });
   const { body } = matrixPage();
   page('matrix/index.html', {
     title: 'ตาราง 160 คู่ MBTI × 10 เสา',
-    description: 'ตารางคะแนนความสัมพันธ์ของ MBTI 16 ชนิด กับ 10 เสาในศาสตร์ปาจื้อ ครบทุกคู่',
+    description: 'ตารางคะแนนความสอดคล้องของ MBTI 16 แบบ กับ 10 เสาในศาสตร์ปาจื้อ ครบทุกคู่',
     active: 'matrix',
     body,
   });
@@ -86,7 +86,7 @@ mkdirSync(dist, { recursive: true });
 {
   const { body } = mbtiIndexPage();
   page('mbti/index.html', {
-    title: 'MBTI 16 ชนิด',
+    title: 'MBTI 16 แบบ',
     description: 'บุคลิกภาพ MBTI ทั้ง 16 แบบ พร้อมเสาธาตุในศาสตร์ปาจื้อ ที่เข้ากันในแต่ละแบบ',
     active: 'mbti',
     body,
@@ -98,7 +98,7 @@ for (const t of TYPES) {
   const { body } = mbtiPage(t);
   page(`mbti/${t.code.toLowerCase()}/index.html`, {
     title: `${t.code} ${t.nameTh} — คู่กับ 10 เสาในศาสตร์ปาจื้อ`,
-    description: `${t.code} (${t.nameTh}) ${t.tagline} — ดูความสัมพันธ์กับ 10 เสาในศาสตร์ปาจื้อ พร้อมคะแนนและคำอ่าน`,
+    description: `${t.code} (${t.nameTh}) ${t.tagline} — ดูความสอดคล้องกับ 10 เสาในศาสตร์ปาจื้อ พร้อมคะแนนและคำอ่าน`,
     active: 'mbti',
     body,
   });
@@ -108,7 +108,7 @@ for (const t of TYPES) {
 {
   const { body } = stemsIndexPage();
   page('stems/index.html', {
-    title: '10 เสาในศาสตร์ปาจื้อ (天干)',
+    title: '10 เสา (天干) ในศาสตร์ปาจื้อ',
     description: '10 เสาในศาสตร์ปาจื้อ — ไม้ ไฟ ดิน โลหะ น้ำ แบ่งหยางและหยิน',
     active: 'stems',
     body,
@@ -119,10 +119,8 @@ for (const t of TYPES) {
 for (const s of STEMS) {
   const { body } = stemPage(s);
   page(`stems/${s.key}/index.html`, {
-    title: `${s.thai} ${s.hanzi} — กับ MBTI 16 ชนิด`,
-    description: `เสา${s.thai} (${s.hanzi}) ธาตุ${
-      { wood: 'ไม้', fire: 'ไฟ', earth: 'ดิน', metal: 'โลหะ', water: 'น้ำ' }[s.element]
-    } ${s.polarity === 'yang' ? 'หยาง' : 'หยิน'} — ดูความสัมพันธ์กับ MBTI ทั้ง 16 ชนิด`,
+    title: `${s.thai} ${s.hanzi} — กับ MBTI 16 แบบ`,
+    description: `เสา${s.inline} (${s.hanzi} อ่านว่า ${s.read}) — ดูความสอดคล้องกับ MBTI ทั้ง 16 แบบ`,
     active: 'stems',
     body,
   });
@@ -155,7 +153,7 @@ for (const p of ALL_PAIRS) {
   const { body } = tengodsPage();
   page('tengods/index.html', {
     title: 'สิบเทพ (十神) — บทบาทของเสาทั้งสิบ',
-    description: 'สิบเทพในศาสตร์ปาจื้อคืออะไร — อธิบายครบทั้ง 10 บทบาท ความหมาย ข้อดี ข้อระวัง และวิธีหาจากธาตุประจำตัวของคุณ',
+    description: 'สิบเทพในศาสตร์ปาจื้อคืออะไร — อธิบายครบทั้ง 10 บทบาท ความหมาย ข้อดี เรื่องที่ควรดูแล และวิธีหาจากธาตุประจำตัวของคุณ',
     active: 'tengods',
     body,
   });
@@ -166,7 +164,7 @@ for (const p of ALL_PAIRS) {
   const { body } = aboutPage();
   page('about/index.html', {
     title: 'ที่มาของข้อมูล',
-    description: 'ที่มาของข้อมูล MBTI 16 ชนิด กับ 10 เสาในศาสตร์ปาจื้อ และวิธีคำนวณคะแนน 160 คู่',
+    description: 'ที่มาของข้อมูล MBTI 16 แบบ กับ 10 เสาในศาสตร์ปาจื้อ และวิธีคำนวณคะแนน 160 คู่',
     active: 'about',
     body,
   });

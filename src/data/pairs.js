@@ -5,7 +5,7 @@ import { TYPES } from './mbti.js';
 import { STEMS } from './stems.js';
 import { ELEMENTS } from './elements.js';
 import { tenGod } from './tengods.js';
-import { conceptOf, CONCEPT_NOTE } from './concepts.js';
+import { coachFor } from './coach/index.js';
 
 // วงจรหล่อเลี้ยง (相生) — key หล่อเลี้ยง value
 const GENERATES = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' };
@@ -89,11 +89,11 @@ export function scorePair(type, stem) {
 
 // ระดับคะแนน — ใช้ทั้งในการคำนวณและในการอธิบายให้ผู้ใช้ จึงต้องตรงกันเสมอ
 export const SCORE_BANDS = [
-  { min: 88, max: 97, key: 'peak', label: 'เหมาะกันมาก', tone: 'peak', note: 'พลังงานของเสานี้เติมเต็มธาตุของคุณ' },
-  { min: 78, max: 87, key: 'high', label: 'ไหลลื่น', tone: 'high', note: 'เข้ากันดี มีแรงหนุนให้ทำงานได้เต็มที่' },
-  { min: 66, max: 77, key: 'good', label: 'เข้ากันได้', tone: 'good', note: 'ใช้ร่วมกันได้ แต่ต้องปรับจังหวะกันบ้าง' },
-  { min: 54, max: 65, key: 'mixed', label: 'ต้องปรับตัว', tone: 'mixed', note: 'ต่างกันพอสมควร คุยกันตรง ๆ ได้ผลกว่า' },
-  { min: 38, max: 53, key: 'hard', label: 'ขัดแย้ง', tone: 'hard', note: 'พลังงานคนละทาง ต้องระวังจังหวะของกัน' },
+  { min: 88, max: 97, key: 'peak', label: 'เหมาะกันมาก', tone: 'peak', note: 'สองด้านในตัวคุณเสริมกันแทบทุกเรื่อง' },
+  { min: 78, max: 87, key: 'high', label: 'ไหลลื่น', tone: 'high', note: 'ไปด้วยกันได้ลื่น และช่วยหนุนกัน' },
+  { min: 66, max: 77, key: 'good', label: 'เข้ากันได้', tone: 'good', note: 'ไปด้วยกันได้ มีบางเรื่องที่ต้องปรับจังหวะ' },
+  { min: 54, max: 65, key: 'mixed', label: 'ต้องปรับตัว', tone: 'mixed', note: 'ต่างกันพอสมควร เลือกใช้ทีละด้านให้ถูกเวลา' },
+  { min: 38, max: 53, key: 'hard', label: 'คนละจังหวะ', tone: 'hard', note: 'เดินคนละจังหวะ แต่ถ้ารู้ทัน จะมองเรื่องเดียวกันได้หลายมุม' },
 ];
 
 export function bandOf(score) {
@@ -109,8 +109,8 @@ export function buildPairs() {
       const band = bandOf(score);
       const el = ELEMENTS[stem.element];
       const god = tenGod(type.dayMasterStem, stem, GENERATES, OVERCOMES);
-      const relation = relationBetween(stem.element, type.affinityOrderBest);
-      const shared = sharedGround(type, stem);
+      const relation = relationBetween(stem.element, type.affinityOrderBest, type.code);
+      const coach = coachFor(type.code, stem.key);
       pairs.push({
         type: type.code,
         stem: stem.key,
@@ -121,120 +121,37 @@ export function buildPairs() {
         element: stem.element,
         polarity: stem.polarity,
         title: `${type.code} × ${stem.thai}`,
-        summary: `${type.code} (${type.nameTh}) กับเสา${stem.thai} ${stem.hanzi} ธาตุ${el.thai} — ความสัมพันธ์ ${score} จาก 100`,
-        reading: reading(type, stem, score, band, relation, god),
-        advice: advice(type, stem, band),
-        shared,
-        sharedText: shared.text,
-        sharedDetail: shared.detail,
-        keywords: [god.thai, ...stem.keywords.slice(0, 2)],
+        summary: `${type.code} กับ${stem.inline} ${stem.hanzi} ได้ ${score} จาก 100 — ${coach.open}`,
+        coach,
+        theme: type.theme[stem.element],
       });
     }
   }
   return pairs;
 }
 
-// ความสัมพันธ์ระหว่างธาตุของเสา กับธาตุที่ MBTI นั้นต้องการมากที่สุด
-function relationBetween(stemEl, bestEl) {
+// กรอบการเล่าเรื่องของทุกคู่: MBTI กับธาตุประจำตัวคือ "สองด้านในตัวคนคนเดียว"
+// ไม่ใช่คนสองคน และไม่ใช่เครื่องมือที่หยิบมาใช้
+
+// ความสัมพันธ์ระหว่างธาตุของเสา กับธาตุที่ MBTI นั้นถนัดที่สุด
+// บอกแค่ว่าธาตุสัมพันธ์กันอย่างไร ไม่ตัดสินดี–ไม่ดี เพราะส่วนนี้ไม่ได้ใช้คิดคะแนน
+function relationBetween(stemEl, bestEl, code) {
+  const a = ELEMENTS[stemEl].thai;
+  const b = ELEMENTS[bestEl].thai;
   if (stemEl === bestEl) {
-    return { key: 'same', label: 'ธาตุตรงกัน', note: 'เสากับตัวคุณเป็นธาตุเดียวกัน จึงเข้าใจกันโดยไม่ต้องอธิบาย' };
+    return { key: 'same', label: `ธาตุ${a}เหมือนกัน`, note: `${code} ถนัดธาตุ${b}อยู่แล้ว สองด้านนี้จึงพูดภาษาเดียวกัน` };
   }
+  const lead = `${code} ถนัดธาตุ${b} ส่วนธาตุประจำตัวนี้คือ${a}`;
   if (GENERATES[stemEl] === bestEl) {
-    return { key: 'nourish', label: 'เสาหล่อเลี้ยงธาตุที่คุณต้องการ', note: 'ธาตุของเสาหล่อเลี้ยงธาตุที่คุณต้องการ พลังงานจึงไหลเข้าหาคุณ' };
+    return { key: 'nourish', label: `${a}หล่อเลี้ยง${b}`, note: `${lead} ซึ่งหล่อเลี้ยง${b} ด้านนี้จึงคอยเติมแรงให้คุณ` };
   }
   if (GENERATES[bestEl] === stemEl) {
-    return { key: 'feed', label: 'คุณเป็นคนหล่อเลี้ยงธาตุของเสา', note: 'ธาตุของคุณหล่อเลี้ยงเสานี้ คุณจึงเป็นฝ่ายที่ให้พลังงาน' };
+    return { key: 'feed', label: `${b}หล่อเลี้ยง${a}`, note: `${lead} ซึ่งเติบโตจาก${b} สิ่งที่คุณถนัดจึงช่วยให้ด้านนี้แข็งแรงขึ้น` };
   }
   if (OVERCOMES[stemEl] === bestEl) {
-    return { key: 'drain', label: 'เสาควบคุมธาตุที่คุณต้องการ', note: 'ธาตุของเสาควบคุมธาตุที่คุณต้องการ พลังงานจะไหลออกจากคุณมากกว่าเข้า' };
+    return { key: 'drain', label: `${a}คอยคุม${b}`, note: `${lead} ซึ่งคอยคุม${b} ด้านนี้จึงเหมือนเบรกที่กันไม่ให้คุณไปสุดทางเกินไป` };
   }
-  return { key: 'control', label: 'ธาตุที่คุณต้องการควบคุมธาตุของเสา', note: 'ธาตุของคุณคุมเสานี้ไว้ คุณจึงนำทางได้' };
-}
-
-// "จุดร่วม" — จุดที่บุคลิกภาพกับเสานี้พูดตรงกันจริง ๆ
-// เดิมเดาจากข้อความ ทำให้ 114 จาก 160 คู่ตกไปใช้คำของธาตุทั่วไปที่ไม่ผูกกับบุคลิกภาพเลย
-// ตอนนี้จับคู่ด้วย "แนวคิด" (concept) แทน — จุดแข็งของแบบหนึ่งกับคุณสมบัติของธาตุที่แทนแนวคิดเดียวกัน
-function sharedGround(type, stem) {
-  const el = ELEMENTS[stem.element];
-
-  // หาจุดแข็งของบุคลิกภาพที่มีแนวคิดตรงกับธาตุนี้
-  const typeConcepts = type.strengths.map(conceptOf).filter(Boolean);
-  const match = el.strengths.find((s) => typeConcepts.includes(conceptOf(s)));
-
-  if (match) {
-    const concept = conceptOf(match);
-    return {
-      kind: 'match',
-      text: `จุดร่วม: ${CONCEPT_NOTE[concept]}`,
-      detail: `${type.nameTh} กับเสา${stem.thai} ต่างก็เด่นเรื่อง "${match}" — ตรงกับคุณสมบัติของธาตุ${el.thai}พอดี`,
-    };
-  }
-
-  // ไม่ตรงแนวคิด — บอกตรง ๆ ว่าต่างกันตรงไหน แทนการอ้างคำของธาตุทั่วไปว่าเป็นจุดร่วม
-  return {
-    kind: 'different',
-    text: 'จุดที่ต่างกัน',
-    detail: `${type.nameTh} เน้น${type.strengths[0]} ส่วนเสา${stem.thai} เน้น${el.strengths[0]} — คนละแนว ต้องปรับจังหวะกัน`,
-  };
-}
-
-function reading(type, stem, score, band, relation, god) {
-  const el = ELEMENTS[stem.element];
-  const lead = {
-    peak: 'กลมกลืนกันมาก',
-    high: 'ไหลลื่นกันดี',
-    good: 'เข้ากันได้ดี',
-    mixed: 'เข้ากันได้ แต่ต้องปรับตัว',
-    hard: 'ต่างกันค่อนข้างชัด ต้องระวัง',
-  }[band.key];
-
-  // บทบาทสิบเทพของเสานี้ต่อเสาวันของ MBTI — หัวใจของระบบ bazi
-  const godLine = `ในระบบสิบเทพ เสา${stem.thai} ${stem.hanzi} ทำหน้าที่ "${god.thai}" (${god.hanzi}) ต่อเสาวันของ ${type.code} — ${god.role}`;
-
-  // คะแนนสูง — เล่าในแง่ที่ช่วยเสริมกัน
-  if (band.key === 'peak' || band.key === 'high' || band.key === 'good') {
-    return [
-      `${type.code} กับเสา${stem.thai} ${stem.hanzi} ${lead} (${score}/100) ${relation.note}`,
-      `ธาตุ${el.thai}ของเสานี้คือ${el.core} — ${type.theme[stem.element]}`,
-      godLine,
-      `สำหรับ ${type.nameTh} จุดที่เสานี้ช่วยได้มากที่สุดคือ ${type.strengths[0]} — ${stem.mbtiNote[type.group]}`,
-      `จุดที่ ${type.code} ควรดูแลตัวเองเมื่อใช้พลังของเสานี้คือ "${type.watch[0]}"`,
-    ];
-  }
-
-  // คะแนนต่ำ — เล่าในแง่ที่ต้องระวัง ไม่ใช่สมบูรณ์แบบ
-  const tension = {
-    mixed: `ธาตุ${el.thai}เป็นธาตุที่ ${type.code} ไม่ค่อยถนัด จึงต้องอาศัยการปรับตัวมากกว่าปกติ`,
-    hard: `ธาตุ${el.thai}ขัดกับจังหวะของ ${type.code} ค่อนข้างชัด พลังงานจะสวนทางกันมากกว่าเสริมกัน`,
-  }[band.key];
-
-  return [
-    `${type.code} กับเสา${stem.thai} ${stem.hanzi} ${lead} (${score}/100) ${relation.note}`,
-    `${tension} — ${el.core} ของเสานี้จึงกลายเป็นเรื่องที่ต้องจัดการ ไม่ใช่พลังงานที่ไหลมาให้`,
-    godLine,
-    `จุดที่ชนกันคือ "${type.watch[0]}" ของ ${type.code} กับด้านมืดของเสานี้ สิ่งที่ช่วยได้คือจุดแข็งเรื่อง "${type.strengths[1]}"`,
-    `แม้จะต้องปรับตัว เสานี้ก็ยังให้สิ่งที่มีค่า: ${stem.gives}`,
-  ];
-}
-
-// คำแนะนำ — ผูกกับบุคลิกภาพของคู่นั้น ไม่ใช่คำแนะนำกลาง ๆ อย่างเดียว
-function advice(type, stem, band) {
-  const map = {
-    peak: `ใช้พลังของเสา${stem.thai}ได้เต็มที่ โดยเฉพาะในเรื่องที่คุณถนัด`,
-    high: `ใช้เสา${stem.thai}ในงานที่ต้องทั้งคิดและลงมือ จะช่วยถ่วงให้สมดุล`,
-    good: `เสา${stem.thai}ช่วยเก็บรายละเอียดที่คุณมองข้าม ลองใช้ในงานที่ต้องส่งต่อคนอื่น`,
-    mixed: `ระวังเรื่อง "${type.watch[0]}" และตั้งความคาดหวังให้ชัดตั้งแต่แรก`,
-    hard: `แยกบทบาทให้ชัด ใช้เสา${stem.thai}เฉพาะในส่วนที่คุณไม่ถนัด และอย่าฝืน`,
-  };
-  // ผูกคำแนะนำกับจุดแข็งของบุคลิกภาพ เพื่อให้เห็นว่าควรใช้เสานี้กับด้านไหนของตัวเอง
-  const use = {
-    peak: `ใช้กับด้านที่คุณแข็งที่สุด — ${type.strengths[0]}`,
-    high: `ใช้คู่กับจุดแข็งเรื่อง "${type.strengths[0]}"`,
-    good: `เหมาะกับงานที่ต้องใช้ทั้ง${type.strengths[0]}และ${type.strengths[1]}`,
-    mixed: `ค่อย ๆ ปรับ ไม่ต้องรีบ`,
-    hard: `ไม่เหมาะกับงานที่ต้องใช้ "${type.strengths[0]}" เป็นหลัก`,
-  };
-  return `${map[band.key]} (${use[band.key]})`;
+  return { key: 'control', label: `${b}คอยคุม${a}`, note: `${lead} ซึ่งถูก${b}คุมไว้ คุณจึงมักเป็นฝ่ายกำหนดจังหวะให้ด้านนี้` };
 }
 
 export const ALL_PAIRS = buildPairs();

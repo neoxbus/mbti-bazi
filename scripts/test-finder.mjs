@@ -120,14 +120,14 @@ try {
     out.note = document.getElementById('birthNote').textContent;
     out.stem = (document.querySelector('[data-pick-stem][aria-pressed="true"]')||{}).dataset
       ? document.querySelector('[data-pick-stem][aria-pressed="true"]').dataset.pickStem : null;
-    out.god = (document.querySelector('#finderResult .god-name')||{}).textContent;
+    out.god = (document.querySelector('#finderResult .result-sub')||{}).textContent;
     out.score = (document.querySelector('#finderResult .pair-score .num')||{}).textContent;
-    out.paras = document.querySelectorAll('#finderResult .result-body p').length;
+    out.paras = (document.querySelector('#finderResult .advice-box')||{}).textContent;
     const a = document.querySelector('#finderResult a.btn');
     out.link = a ? a.getAttribute('href') : null;
     document.querySelector('[data-pick-stem="ren"]').click();
     out.afterManual = (document.querySelector('#finderResult .pair-score .num')||{}).textContent;
-    out.afterManualGod = (document.querySelector('#finderResult .god-name')||{}).textContent;
+    out.afterManualGod = (document.querySelector('#finderResult .result-sub')||{}).textContent;
     out.noteAfter = document.getElementById('birthNote').textContent;
     return JSON.stringify(out);
   })()`));
@@ -135,15 +135,15 @@ try {
   console.log('เครื่องมือ "หาธาตุของตัวเอง":');
   check('แสดงผลลัพธ์', finder.shown);
   check('วันที่ไม่มีจริง (31 ก.พ.) เตือนและไม่เลือกเสา', /ไม่มีวันที่ 31 กุมภาพันธ์/.test(finder.badNote || '') && !finder.badStem, finder.badNote);
-  check('คำนวณเสาจากวันเกิดได้', /เสาวันเกิด/.test(finder.note || ''), finder.note);
+  check('คำนวณเสาจากวันเกิดได้', /ธาตุประจำตัวของคุณคือ/.test(finder.note || ''), finder.note);
   check('ข้อความแสดงวันเกิดเป็น พ.ศ.', /15 พฤษภาคม พ\.ศ\. 2533/.test(finder.note || ''), finder.note);
   check('เลือกเสาให้อัตโนมัติ', !!finder.stem, finder.stem);
-  check('แสดงบทบาทสิบเทพ', !!finder.god, finder.god);
+  check('แสดงประโยคเปิดของคู่', !!finder.god, finder.god);
   check('แสดงคะแนน', /\d+/.test(finder.score || ''), finder.score);
-  check('มีคำอ่านครบ', finder.paras >= 4, `${finder.paras} ย่อหน้า`);
+  check('มีสิ่งให้ลองทำสัปดาห์นี้', /ลองทำสัปดาห์นี้.{20,}/.test(finder.paras || ''), finder.paras);
   check('ลิงก์ไปหน้าคู่', !!finder.link, finder.link);
   check('เลือกเสาเองได้', finder.afterManual !== finder.score, `${finder.score} -> ${finder.afterManual}`);
-  check('เปลี่ยนเสาแล้วบทบาทเปลี่ยนตาม', finder.afterManualGod !== finder.god, `${finder.god} -> ${finder.afterManualGod}`);
+  check('เปลี่ยนเสาแล้วคำอ่านเปลี่ยนตาม', finder.afterManualGod !== finder.god, `${finder.god} -> ${finder.afterManualGod}`);
   check('บอกผู้ใช้ว่าเลือกเอง', /เลือกเอง/.test(finder.noteAfter || ''), finder.noteAfter);
 
   // ---------- ตัวกรองตาราง ----------
@@ -198,7 +198,7 @@ try {
 
   console.log('\nลิงก์ของผล (แชร์ได้):');
   check('เปิดจากลิงก์แล้วแสดงผล', deep.shown === true);
-  check('ขึ้นคู่ที่ถูกต้อง', /ENFJ/.test(deep.title || '') && /เจี่ยไม้/.test(deep.title || ''), deep.title);
+  check('ขึ้นคู่ที่ถูกต้อง', /ENFJ/.test(deep.title || '') && /ธาตุไม้ · หยาง/.test(deep.title || ''), deep.title);
   check('คะแนนตรงกับหน้าคู่', !!deep.score, deep.score);
   check('ปุ่ม MBTI ถูกเลือก', deep.typePressed === 'true');
   check('ปุ่มเสาถูกเลือก', deep.stemPressed === 'true');
@@ -211,6 +211,43 @@ try {
     return JSON.stringify({ search: location.search });
   })()`));
   check('เลือกใหม่แล้วลิงก์อัปเดต', /stem=ren/.test(synced.search || ''), synced.search);
+
+  // ---------- ธาตุวันนี้กับคุณ ----------
+  const dailyState = `(() => JSON.stringify({
+    stored: localStorage.getItem('myElement'),
+    title: (document.querySelector('#daily h3')||{}).textContent || '',
+    me: (document.querySelector('.daily-me')||{}).textContent || '',
+    date: (document.querySelector('.daily-date')||{}).textContent || '',
+    button: !!document.getElementById('saveMine'),
+  }))()`;
+  console.log('\nธาตุวันนี้กับคุณ:');
+  let day = JSON.parse(await evaluate(dailyState));
+  check('เลือกหรือเปิดลิงก์เฉย ๆ ไม่จำอะไรไว้', day.stored === null && !day.title && day.button);
+  check('บอกวันที่และธาตุของวัน', /วัน.+ที่ \d+ .+ 25\d\d · วันของ ธาตุ/.test(day.date), day.date);
+  await evaluate(`document.getElementById('saveMine').click()`);
+  day = JSON.parse(await evaluate(dailyState));
+  check('กดจำแล้วเก็บแค่ MBTI กับธาตุ', day.stored === '{"t":"ENFJ","s":"ren"}', day.stored);
+  check('แสดงข้อคิดของวันนี้', day.title.length > 5 && /ENFJ/.test(day.me), day.title);
+  const kept = day.title;
+  // ลิงก์ที่เพื่อนแชร์มาต้องไม่ทับข้อมูลที่จำไว้
+  await send('Page.navigate', { url: BASE + '/?type=INTJ&stem=jia' });
+  await sleep(1800);
+  day = JSON.parse(await evaluate(dailyState));
+  check('กลับมาใหม่ยังจำได้ และลิงก์ของเพื่อนไม่ทับ', day.title === kept && /ENFJ/.test(day.me), day.me);
+  // วันที่ต่างกันต้องได้ข้อคิดต่างกัน และครบรอบ 30 วันไม่ซ้ำ
+  const cycle = JSON.parse(await evaluate(`(() => {
+    const D = window.__DAILY__, out = [];
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(Date.UTC(2026, 11, 16 + i));
+      const stem = window.__BAZI__(d.toISOString().slice(0, 10)).stemKey;
+      out.push(D.gods[D.map.ren[stem]].items[Math.floor(d.getTime() / 864e5 / 10) % 3][0]);
+    }
+    return JSON.stringify(out);
+  })()`));
+  check('30 วันติดกันได้ข้อคิดไม่ซ้ำ', new Set(cycle).size === 30, `${new Set(cycle).size} ข้อคิด`);
+  await evaluate(`document.getElementById('dailyForget').click()`);
+  day = JSON.parse(await evaluate(dailyState));
+  check('กดลืมแล้วลบออกจากเครื่อง', day.stored === null && !day.title);
 } catch (err) {
   console.error('ล้มเหลว:', err.message);
   problems.push('รันไม่สำเร็จ');

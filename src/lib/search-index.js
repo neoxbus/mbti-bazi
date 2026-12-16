@@ -17,7 +17,7 @@ export function buildSearchIndex() {
     `/mbti/${t.code.toLowerCase()}/`,
   ]);
 
-  // s = [คีย์, อักษรจีน, ชื่อไทย, คีย์ธาตุ, ชื่อธาตุ, หยาง/หยิน, url]
+  // s = [คีย์, อักษรจีน, ชื่อไทย, คีย์ธาตุ, ชื่อธาตุ, หยาง/หยิน, url, เสียงอ่าน]
   const stems = STEMS.map((s) => [
     s.key,
     s.hanzi,
@@ -26,6 +26,7 @@ export function buildSearchIndex() {
     ELEMENTS[s.element].thai,
     POLARITY_TH[s.polarity],
     `/stems/${s.key}/`,
+    s.read,
   ]);
 
   // p = [รหัส MBTI, คีย์เสา, คะแนน, url]
