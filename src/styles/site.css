@@ -1,40 +1,118 @@
 :root {
-  --bg: #0b0a16;
-  --bg-2: #12102270;
-  --surface: #171528;
-  --surface-2: #1e1b33;
-  --surface-3: #262242;
-  --line: #322d52;
-  --line-soft: #272345;
-  --ink: #eceaf6;
-  --ink-2: #b7b2d0;
-  --ink-3: #837da3;
-  --gold: #e6c07a;
-  --gold-dim: #a68a4e;
-  --wood: #4fb783;
-  --fire: #ff6f59;
-  --earth: #d8a33c;
-  --metal: #c6d2e6;
-  --water: #5b93f5;
+  /* Destiny Code — Midnight Navy เป็นพื้น, Soft Cloud เป็นตัวหนังสือ, ม่วง-ชมพูเป็นเอกลักษณ์ */
+  --bg: #111321;
+  --bg-2: #18193070;
+  --surface: #181b2e;
+  --surface-2: #1f2239;
+  --surface-3: #292d49;
+  --line: #363a5e;
+  --line-soft: #282c49;
+  --ink: #f1eef8;
+  --ink-2: #c5d0e0;
+  --ink-3: #8e96b5;
+  /* ม่วงและชมพูแท้ใช้กับพื้นปุ่ม เส้น กรอบ และหัวข้อใหญ่เท่านั้น
+     ตัวหนังสือเล็กให้ใช้ --brand-ink เพราะ #8056e8 บนพื้นเข้มมีคอนทราสต์ไม่ถึง 4.5 */
+  --brand: #8056e8;
+  --brand-2: #d84ead;
+  --brand-ink: #bba6f7;
+  --brand-dim: #6f58c9;
+  --brand-grad: linear-gradient(100deg, #8056e8, #d84ead);
+  /* ปลายชมพูเข้มขึ้นเล็กน้อย เพื่อให้ตัวหนังสือขาวบนปุ่มผ่าน 4.5:1 ตลอดแนวไล่สี */
+  --brand-grad-btn: linear-gradient(135deg, #8056e8, #b8338f);
+  /* ห้าธาตุ — ใช้เพื่อบอกธาตุเท่านั้น */
+  --wood: #42cda6;
+  --fire: #f05a83;
+  --earth: #e9a84c;
+  --metal: #c5d0e0;
+  --water: #538beb;
+  /* ระดับคะแนน — เขียวถึงแดง */
   --peak: #4fd6a0;
-  --high: #7fd06a;
-  --good: #e6c07a;
-  --mixed: #e08b5a;
-  --hard: #c96a6a;
+  --high: #8fd46e;
+  --good: #e8be6a;
+  --mixed: #ee9460;
+  --hard: #e07a7a;
   --radius: 14px;
   --radius-lg: 22px;
   --maxw: 1180px;
-  --font: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', 'Sarabun', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', 'Noto Sans SC', system-ui, sans-serif;
+  /* ทั้งเนื้อความและหัวข้อใช้แบบมีหัว (Looped) — แบบไม่มีหัวเก็บไว้เป็นฟอนต์สำรอง */
+  --font: 'IBM Plex Sans Thai Looped', 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', 'Sarabun', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'IBM Plex Sans Thai Looped', 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', 'Noto Sans SC', system-ui, sans-serif;
   /* ตัวอักษรจีน (天干, 十神) ใช้ฟอนต์ชุดเดียวกันที่ฝังไว้ เพื่อให้เห็นตัวอักษรเหมือนกันทุกเครื่อง */
   --font-hanzi: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
   --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  /* โลโก้ D+C — ตัดจากไฟล์โลโก้ให้เห็นเฉพาะวงแหวน ไม่เอาตัวหนังสือใต้โลโก้ */
+  --logo-crop: url('/assets/brand/destiny-code-logo.webp') 50% 15% / 157% no-repeat;
+  /* ค่าที่ต่างกันระหว่างธีม */
+  color-scheme: dark;
+  --header-bg: rgba(17, 19, 33, 0.82);
+  --header-bg-solid: rgba(17, 19, 33, 0.97);
+  --accent-text-grad: linear-gradient(100deg, #a98bf5, #e678c4);
+  --g-nt: #7aa2f7;
+  --g-nf: #bb9af7;
+  --g-sj: #9ece6a;
+  --g-sp: #e0af68;
+  --peak-ink: #8ff0c6;
+  --high-ink: #a9e79a;
+  --good-ink: #f0d49a;
+  --mixed-ink: #f0ab80;
+  --hard-ink: #eb9696;
+}
+
+/* ---------- ธีมสว่าง ----------
+   พื้นขาวอมม่วง ตัวหนังสือกรมท่าเข้ม — สีแบรนด์ สีธาตุ และสีคะแนนถูกทำให้เข้มขึ้น
+   เพื่อให้อ่านบนพื้นสว่างได้ (คอนทราสต์ 4.5:1 ขึ้นไป) */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f4fb;
+  --bg-2: #ebe7f670;
+  --surface: #ffffff;
+  --surface-2: #f2eff9;
+  --surface-3: #e5e0f2;
+  --line: #cbc5df;
+  --line-soft: #e0dbee;
+  --ink: #1a1830;
+  --ink-2: #43465e;
+  --ink-3: #62677f;
+  --brand-ink: #6136c9;
+  --brand-dim: #8f76e0;
+  --wood: #0a7257;
+  --fire: #c42357;
+  --earth: #8c5a06;
+  --metal: #536072;
+  --water: #2456bd;
+  --peak: #0b7f58;
+  --high: #37781b;
+  --good: #865c00;
+  --mixed: #a94a14;
+  --hard: #b93434;
+  --peak-ink: #086546;
+  --high-ink: #2d6316;
+  --good-ink: #6f4c00;
+  --mixed-ink: #8c3d10;
+  --hard-ink: #9a2a2a;
+  --g-nt: #2c5fc7;
+  --g-nf: #7a45cf;
+  --g-sj: #3d7a14;
+  --g-sp: #8c5a06;
+  --header-bg: rgba(246, 244, 251, 0.86);
+  --header-bg-solid: rgba(246, 244, 251, 0.98);
+  --accent-text-grad: linear-gradient(100deg, #6a3fe0, #c2338f);
+  --shadow: 0 14px 36px rgba(56, 40, 120, 0.13);
+}
+
+/* ธีมสว่างไม่มีดวงดาว เหลือเพียงแสงเรืองม่วง-ชมพูจาง ๆ */
+:root[data-theme='light'] body::before {
+  background:
+    radial-gradient(1000px 600px at 10% -10%, rgba(128, 86, 232, 0.13), transparent 62%),
+    radial-gradient(900px 560px at 92% 0%, rgba(216, 78, 173, 0.09), transparent 60%),
+    radial-gradient(760px 520px at 50% 105%, rgba(83, 139, 235, 0.07), transparent 62%);
+  background-size: auto;
+  background-repeat: no-repeat;
 }
 
 * { box-sizing: border-box; }
 
 /* ตัวอักษรจีนที่เด่น ๆ ให้ใช้ฟอนต์จีนชุดเดียวกันเสมอ */
-.brand-mark,
 .hanzi,
 .accent-hanzi,
 .el-hanzi,
@@ -64,9 +142,24 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(1100px 620px at 12% -8%, rgba(230, 192, 122, 0.13), transparent 62%),
-    radial-gradient(920px 560px at 88% 4%, rgba(91, 147, 245, 0.13), transparent 60%),
-    radial-gradient(760px 520px at 50% 100%, rgba(79, 183, 131, 0.08), transparent 62%);
+    radial-gradient(1px 1px at 22px 34px, rgba(241, 238, 248, 0.5), transparent 100%),
+    radial-gradient(1px 1px at 148px 92px, rgba(241, 238, 248, 0.34), transparent 100%),
+    radial-gradient(1.5px 1.5px at 262px 28px, rgba(187, 166, 247, 0.5), transparent 100%),
+    radial-gradient(1px 1px at 318px 206px, rgba(241, 238, 248, 0.3), transparent 100%),
+    radial-gradient(1px 1px at 86px 248px, rgba(197, 208, 224, 0.4), transparent 100%),
+    radial-gradient(1.5px 1.5px at 204px 312px, rgba(241, 238, 248, 0.32), transparent 100%),
+    radial-gradient(1px 1px at 352px 338px, rgba(216, 78, 173, 0.42), transparent 100%),
+    radial-gradient(1px 1px at 40px 150px, rgba(241, 238, 248, 0.24), transparent 100%),
+    radial-gradient(1000px 600px at 10% -10%, rgba(128, 86, 232, 0.14), transparent 62%),
+    radial-gradient(900px 560px at 92% 0%, rgba(216, 78, 173, 0.1), transparent 60%),
+    radial-gradient(760px 520px at 50% 105%, rgba(83, 139, 235, 0.06), transparent 62%);
+  background-size:
+    380px 380px, 380px 380px, 380px 380px, 380px 380px,
+    380px 380px, 380px 380px, 380px 380px, 380px 380px,
+    auto, auto, auto;
+  background-repeat:
+    repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat,
+    no-repeat, no-repeat, no-repeat;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -104,7 +197,7 @@ p { margin: 0 0 1.1em; }
   top: 0;
   z-index: 50;
   backdrop-filter: blur(14px);
-  background: rgba(11, 10, 22, 0.82);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -125,21 +218,35 @@ p { margin: 0 0 1.1em; }
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 17px;
-  font-weight: 700;
-  color: #1a1524;
-  background: linear-gradient(140deg, var(--gold) 0%, #f0d9a8 45%, #b98f4d 100%);
-  box-shadow: 0 4px 14px rgba(230, 192, 122, 0.3);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   flex: none;
+  background: var(--logo-crop);
+  background-color: #0b0a1a;
+  box-shadow: 0 0 0 1px rgba(128, 86, 232, 0.35), 0 4px 16px rgba(128, 86, 232, 0.28);
 }
 
-.brand-text { font-size: 1.02rem; }
-.brand-text span { color: var(--ink-2); font-weight: 500; font-size: 0.82rem; }
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.brand-section {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
 
 .nav {
   display: flex;
@@ -159,7 +266,12 @@ p { margin: 0 0 1.1em; }
 }
 
 .nav a:hover { background: var(--surface-2); color: var(--ink); }
-.nav a[aria-current='page'] { color: var(--gold); background: rgba(230, 192, 122, 0.1); }
+.nav a[aria-current='page'] {
+  color: var(--brand-ink);
+  background:
+    var(--brand-grad) left 13px bottom 3px / calc(100% - 26px) 2px no-repeat,
+    rgba(128, 86, 232, 0.1);
+}
 
 .nav-toggle {
   display: none;
@@ -191,8 +303,31 @@ p { margin: 0 0 1.1em; }
   transition: border-color 0.16s, color 0.16s, background 0.16s;
 }
 
-.search-btn:hover { border-color: var(--gold-dim); color: var(--ink); background: var(--surface-3); }
-.search-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.search-btn:hover { border-color: var(--brand-dim); color: var(--ink); background: var(--surface-3); }
+.search-btn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+
+/* ---------- ปุ่มสลับธีมสว่าง/มืด ---------- */
+.theme-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin-left: -10px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.theme-btn:hover { border-color: var(--brand-dim); color: var(--ink); background: var(--surface-3); }
+.theme-btn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.theme-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* แสดงไอคอนของธีมที่จะสลับไป: ตอนมืดเห็นดวงอาทิตย์ ตอนสว่างเห็นดวงจันทร์ */
+.theme-btn .icon-moon { display: none; }
+:root[data-theme='light'] .theme-btn .icon-sun { display: none; }
+:root[data-theme='light'] .theme-btn .icon-moon { display: block; }
 
 .search-icon {
   width: 17px;
@@ -208,7 +343,7 @@ p { margin: 0 0 1.1em; }
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(6, 5, 14, 0.72);
+  background: rgba(8, 9, 18, 0.74);
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
@@ -265,7 +400,7 @@ p { margin: 0 0 1.1em; }
   flex: none;
 }
 
-.search-close:hover { color: var(--ink); border-color: var(--gold-dim); }
+.search-close:hover { color: var(--ink); border-color: var(--brand-dim); }
 
 .search-results {
   overflow-y: auto;
@@ -304,7 +439,7 @@ p { margin: 0 0 1.1em; }
   font-size: 0.92rem;
 }
 
-.search-empty b { color: var(--gold); font-weight: 600; }
+.search-empty b { color: var(--brand-ink); font-weight: 600; }
 
 .search-foot {
   border-top: 1px solid var(--line-soft);
@@ -345,6 +480,18 @@ body.search-open { overflow: hidden; }
   position: relative;
 }
 
+/* ภาพ banner Destiny Code — หน้าแรกเท่านั้น ไม่ครอปเพราะภาพมีโลโก้และชื่อแบรนด์อยู่ครบ */
+.hero-banner {
+  display: block;
+  width: 100%;
+  max-width: 880px;
+  height: auto;
+  margin: 0 auto 30px;
+  border-radius: var(--radius-lg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
+
 .hero .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -353,7 +500,7 @@ body.search-open { overflow: hidden; }
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
-  color: var(--gold);
+  color: var(--brand-ink);
   font-size: 0.84rem;
   letter-spacing: 0.06em;
   margin-bottom: 22px;
@@ -361,7 +508,7 @@ body.search-open { overflow: hidden; }
 
 .hero h1 { margin-bottom: 18px; }
 .hero h1 .accent {
-  background: linear-gradient(100deg, #f2d9a6, var(--gold) 45%, #d99a58);
+  background: var(--accent-text-grad);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -370,7 +517,7 @@ body.search-open { overflow: hidden; }
 .hero h1 .accent-hanzi {
   font-size: 0.62em;
   font-weight: 400;
-  color: var(--gold);
+  color: var(--brand-ink);
   vertical-align: 0.28em;
   margin-left: 2px;
 }
@@ -400,13 +547,15 @@ body.search-open { overflow: hidden; }
   place-items: center;
   border-radius: 12px;
   border: 1px solid var(--line);
+  /* เส้นขอบสีธาตุของเสานั้น — จางลงเพื่อไม่ให้แย่งสายตาจากปุ่มหลัก */
+  border-color: color-mix(in srgb, var(--accent, var(--line)) 45%, transparent);
   background: var(--surface-2);
   font-size: 1.12rem;
   color: var(--ink);
   transition: transform 0.18s, border-color 0.18s, color 0.18s;
 }
 
-.hanzi-row span:hover { transform: translateY(-3px); border-color: var(--gold-dim); color: var(--gold); }
+.hanzi-row span:hover { transform: translateY(-3px); border-color: var(--accent, var(--brand-dim)); color: var(--accent, var(--brand-ink)); }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -415,7 +564,7 @@ body.search-open { overflow: hidden; }
   gap: 8px;
   padding: 11px 22px;
   border-radius: 11px;
-  border: 1px solid #443c6b;
+  border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--ink);
   font-weight: 600;
@@ -424,16 +573,16 @@ body.search-open { overflow: hidden; }
   transition: transform 0.16s, background 0.16s, box-shadow 0.16s, border-color 0.16s;
 }
 
-.btn:hover { transform: translateY(-2px); border-color: var(--gold-dim); }
+.btn:hover { transform: translateY(-2px); border-color: var(--brand-dim); }
 
 .btn-primary {
-  background: linear-gradient(135deg, #f0d29a, var(--gold) 55%, #c39a52);
-  color: #1b1526;
+  background: var(--brand-grad-btn);
+  color: #fff;
   border-color: transparent;
-  box-shadow: 0 8px 22px rgba(230, 192, 122, 0.26);
+  box-shadow: 0 8px 22px rgba(128, 86, 232, 0.3);
 }
 
-.btn-primary:hover { box-shadow: 0 12px 30px rgba(230, 192, 122, 0.36); }
+.btn-primary:hover { box-shadow: 0 12px 30px rgba(216, 78, 173, 0.32); border-color: transparent; }
 
 .btn-lg { padding: 13px 28px; font-size: 1.02rem; }
 
@@ -441,7 +590,7 @@ body.search-open { overflow: hidden; }
 .section { padding: 52px 0; }
 .section-head { margin-bottom: 28px; }
 .section-head .kicker {
-  color: var(--gold);
+  color: var(--brand-ink);
   font-size: 0.82rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -482,7 +631,7 @@ body.search-open { overflow: hidden; }
   font-family: var(--font-display);
 }
 
-.type-card .name { color: var(--gold); font-size: 0.95rem; font-weight: 600; }
+.type-card .name { color: var(--brand-ink); font-size: 0.95rem; font-weight: 600; }
 .type-card .tagline { color: var(--ink-2); font-size: 0.9rem; margin: 10px 0 0; }
 .type-card .group-tag {
   position: absolute;
@@ -501,12 +650,13 @@ body.search-open { overflow: hidden; }
   position: absolute;
   inset: auto 0 0 0;
   height: 3px;
-  background: var(--accent, var(--gold));
+  background: var(--accent, var(--brand-ink));
   opacity: 0.65;
 }
 
 /* ---------- stem cards ---------- */
-.stem-card { text-align: center; }
+.stem-card { text-align: center; border-top: 3px solid var(--accent); }
+.stem-card:hover { border-top-color: var(--accent); }
 .stem-card .hanzi {
   font-size: 2.5rem;
   line-height: 1.1;
@@ -532,10 +682,10 @@ body.search-open { overflow: hidden; }
 
 .chip .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 
-.group-NT { color: #7aa2f7; }
-.group-NF { color: #bb9af7; }
-.group-SJ { color: #9ece6a; }
-.group-SP { color: #e0af68; }
+.group-NT { color: var(--g-nt); }
+.group-NF { color: var(--g-nf); }
+.group-SJ { color: var(--g-sj); }
+.group-SP { color: var(--g-sp); }
 
 /* ---------- matrix ---------- */
 .matrix-scroll { overflow-x: auto; padding-bottom: 8px; }
@@ -600,17 +750,17 @@ body.search-open { overflow: hidden; }
 
 .cell:hover {
   transform: scale(1.07);
-  border-color: var(--gold);
+  border-color: var(--brand-ink);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   z-index: 2;
   position: relative;
 }
 
-.cell.tone-peak { background: rgba(79, 214, 160, 0.17); color: #8ff0c6; }
-.cell.tone-high { background: rgba(127, 208, 106, 0.15); color: #a9e79a; }
-.cell.tone-good { background: rgba(230, 192, 122, 0.14); color: #f0d49a; }
-.cell.tone-mixed { background: rgba(224, 139, 90, 0.14); color: #f0ab80; }
-.cell.tone-hard { background: rgba(201, 106, 106, 0.14); color: #eb9696; }
+.cell.tone-peak { background: rgba(79, 214, 160, 0.17); color: var(--peak-ink); }
+.cell.tone-high { background: rgba(127, 208, 106, 0.15); color: var(--high-ink); }
+.cell.tone-good { background: rgba(232, 190, 106, 0.14); color: var(--good-ink); }
+.cell.tone-mixed { background: rgba(224, 139, 90, 0.14); color: var(--mixed-ink); }
+.cell.tone-hard { background: rgba(201, 106, 106, 0.14); color: var(--hard-ink); }
 
 .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 20px; font-size: 0.86rem; color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
@@ -618,7 +768,7 @@ body.search-open { overflow: hidden; }
 
 .swatch.tone-peak { background: rgba(79, 214, 160, 0.5); }
 .swatch.tone-high { background: rgba(127, 208, 106, 0.5); }
-.swatch.tone-good { background: rgba(230, 192, 122, 0.5); }
+.swatch.tone-good { background: rgba(232, 190, 106, 0.5); }
 .swatch.tone-mixed { background: rgba(224, 139, 90, 0.5); }
 .swatch.tone-hard { background: rgba(201, 106, 106, 0.5); }
 
@@ -643,7 +793,7 @@ body.search-open { overflow: hidden; }
   font-size: 0.78rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--brand-ink);
   margin-bottom: 10px;
 }
 
@@ -721,12 +871,15 @@ body.search-open { overflow: hidden; }
 }
 
 .fbtn:hover { border-color: var(--line); color: var(--ink); }
-.fbtn[aria-pressed='true'] { background: rgba(230, 192, 122, 0.16); border-color: var(--gold-dim); color: var(--gold); }
+.fbtn[aria-pressed='true'] { background: rgba(128, 86, 232, 0.16); border-color: var(--brand-dim); color: var(--brand-ink); }
 
 /* ---------- finder ---------- */
+/* กรอบไล่สีม่วง-ชมพู — ใช้กับกล่องนี้ที่เดียวในเว็บ */
 .finder {
-  background: linear-gradient(160deg, var(--surface-2), var(--surface));
-  border: 1px solid var(--line);
+  background:
+    linear-gradient(160deg, var(--surface-2), var(--surface)) padding-box,
+    var(--brand-grad) border-box;
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   padding: 26px;
   box-shadow: var(--shadow);
@@ -750,8 +903,8 @@ body.search-open { overflow: hidden; }
   display: grid;
   place-items: center;
   font-size: 0.76rem;
-  background: var(--gold);
-  color: #1b1526;
+  background: var(--brand-grad-btn);
+  color: #fff;
   font-weight: 700;
   flex: none;
 }
@@ -779,13 +932,23 @@ body.search-open { overflow: hidden; }
 .pick:hover { border-color: var(--line); color: var(--ink); transform: translateY(-1px); }
 
 .pick[aria-pressed='true'] {
-  border-color: var(--gold);
-  background: rgba(230, 192, 122, 0.14);
-  color: var(--gold);
-  box-shadow: 0 0 0 1px var(--gold-dim) inset;
+  border-color: var(--brand-ink);
+  background: rgba(128, 86, 232, 0.14);
+  color: var(--brand-ink);
+  box-shadow: 0 0 0 1px var(--brand-dim) inset;
 }
 
 .pick .hanzi { font-size: 1.05rem; }
+
+/* จุดสีธาตุหน้าปุ่มเลือกเสา */
+.pick[data-pick-stem]::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
 
 .birthday-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
@@ -797,10 +960,9 @@ input[type='date'], input[type='text'], select {
   color: var(--ink);
   font-family: inherit;
   font-size: 0.94rem;
-  color-scheme: dark;
 }
 
-input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 1px; }
+input:focus, select:focus { outline: 2px solid var(--brand-dim); outline-offset: 1px; }
 
 .finder-result {
   margin-top: 24px;
@@ -825,12 +987,12 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   margin-top: 16px;
   padding: 14px 16px;
   border-radius: 12px;
-  border-left: 3px solid var(--gold);
-  background: rgba(230, 192, 122, 0.07);
+  border-left: 3px solid var(--brand);
+  background: rgba(128, 86, 232, 0.07);
   font-size: 0.95rem;
 }
 
-.advice-box b { color: var(--gold); }
+.advice-box b { color: var(--brand-ink); }
 
 /* ---------- ring + bar ---------- */
 .ring-track { stroke: var(--surface-3); }
@@ -907,7 +1069,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   padding: 14px 16px;
   border-radius: var(--radius);
   border: 1px solid var(--line-soft);
-  background: rgba(198, 210, 230, 0.04);
+  background: color-mix(in srgb, var(--ink-2) 4%, transparent);
 }
 
 .band-note-head {
@@ -939,7 +1101,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
 .band-note--peak .band-note-score, .band-note--peak .band-note-label { color: var(--peak); }
 .band-note--high { border-color: rgba(127, 208, 106, 0.3); background: rgba(127, 208, 106, 0.07); }
 .band-note--high .band-note-score, .band-note--high .band-note-label { color: var(--high); }
-.band-note--good { border-color: rgba(230, 192, 122, 0.3); background: rgba(230, 192, 122, 0.07); }
+.band-note--good { border-color: rgba(232, 190, 106, 0.3); background: rgba(232, 190, 106, 0.07); }
 .band-note--good .band-note-score, .band-note--good .band-note-label { color: var(--good); }
 .band-note--mixed { border-color: rgba(224, 139, 90, 0.3); background: rgba(224, 139, 90, 0.07); }
 .band-note--mixed .band-note-score, .band-note--mixed .band-note-label { color: var(--mixed); }
@@ -951,7 +1113,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   padding: 14px 16px;
   border-radius: var(--radius);
   border: 1px solid var(--line-soft);
-  background: rgba(198, 210, 230, 0.04);
+  background: color-mix(in srgb, var(--ink-2) 4%, transparent);
   margin: 0 0 18px;
 }
 
@@ -1003,7 +1165,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
 }
 
 .rule-row:first-child { border-top: 0; }
-.rule-row:nth-child(even):not(.rule-head) { background: rgba(198, 210, 230, 0.03); }
+.rule-row:nth-child(even):not(.rule-head) { background: color-mix(in srgb, var(--ink-2) 3%, transparent); }
 
 .rule-head {
   background: var(--surface-2);
@@ -1015,7 +1177,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
 }
 
 .rule-row b {
-  color: var(--gold);
+  color: var(--brand-ink);
   font-weight: 700;
   font-size: 1.06em;
   line-height: 1.35;
@@ -1109,7 +1271,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--brand);
 }
 
 .reading-list li strong { color: var(--ink); }
@@ -1157,11 +1319,11 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   padding: 18px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: linear-gradient(140deg, rgba(230, 192, 122, 0.1), rgba(91, 147, 245, 0.07));
+  background: linear-gradient(140deg, rgba(128, 86, 232, 0.12), rgba(216, 78, 173, 0.06));
 }
 
 .god-label {
-  color: var(--gold);
+  color: var(--brand-ink);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1176,7 +1338,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   color: var(--ink);
 }
 
-.god-name span { font-size: 1rem; color: var(--gold); font-weight: 600; }
+.god-name span { font-size: 1rem; color: var(--brand-ink); font-weight: 600; }
 
 .god-role {
   color: var(--ink-2);
@@ -1216,19 +1378,19 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   position: absolute;
   left: 2px;
   top: 0;
-  color: var(--gold-dim);
+  color: var(--brand-dim);
 }
 
 .source-list a {
-  color: var(--gold);
+  color: var(--brand-ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(230, 192, 122, 0.55);
+  text-decoration-color: rgba(128, 86, 232, 0.55);
 }
 
 .source-list a:hover {
-  text-decoration-color: var(--gold);
+  text-decoration-color: var(--brand-ink);
   text-decoration-thickness: 2px;
 }
 
@@ -1239,7 +1401,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   padding: 15px 18px;
   border-radius: var(--radius);
   border: 1px solid var(--line-soft);
-  background: rgba(198, 210, 230, 0.05);
+  background: color-mix(in srgb, var(--ink-2) 5%, transparent);
   color: var(--ink-3);
   font-size: 0.88rem;
   line-height: 1.7;
@@ -1255,7 +1417,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   flex-wrap: wrap;
 }
 
-.breadcrumb a:hover { color: var(--gold); }
+.breadcrumb a:hover { color: var(--brand-ink); }
 .breadcrumb .sep { opacity: 0.5; }
 
 .link-card {
@@ -1267,7 +1429,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   transition: all 0.16s;
 }
 
-.link-card:hover { border-color: var(--gold-dim); background: var(--surface-2); transform: translateY(-2px); }
+.link-card:hover { border-color: var(--brand-dim); background: var(--surface-2); transform: translateY(-2px); }
 .link-card .lc-title { font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .link-card .lc-sub { color: var(--ink-3); font-size: 0.85rem; }
 
@@ -1276,6 +1438,19 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 14px;
 }
+
+/* ---------- วงแหวนห้าธาตุ ---------- */
+.element-ring { max-width: 360px; margin: 0 auto 30px; }
+.element-ring svg { display: block; width: 100%; height: auto; }
+.element-ring figcaption { margin-top: 10px; text-align: center; color: var(--ink-3); font-size: 0.84rem; }
+.ring-gen { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-linecap: round; }
+.ring-ctl { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 4 5; }
+.ring-arrow-gen { fill: var(--ink-2); }
+.ring-arrow-ctl { fill: var(--ink-3); }
+.ring-node circle { fill: var(--surface); stroke-width: 1.5; }
+.ring-node text { text-anchor: middle; }
+.ring-hanzi { font-family: var(--font-hanzi); font-size: 22px; }
+.ring-name { font-size: 12px; fill: var(--ink-2); }
 
 .el-card { border-top: 3px solid var(--accent); }
 .el-card .el-name { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
@@ -1294,9 +1469,30 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   font-size: 0.88rem;
 }
 
-.footer-grid { display: flex; justify-content: space-between; gap: 26px; flex-wrap: wrap; }
+.footer-grid { display: flex; justify-content: space-between; gap: 26px; flex-wrap: wrap; align-items: flex-start; }
+.footer-brand { display: flex; gap: 16px; align-items: flex-start; max-width: 460px; }
+.footer-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--logo-crop);
+  background-color: #0b0a1a;
+  box-shadow: 0 0 0 1px rgba(128, 86, 232, 0.3);
+}
+.footer-name {
+  display: block;
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.footer-name a:hover { color: var(--brand-ink); }
+.footer-tagline { display: block; color: var(--brand-ink); letter-spacing: 0.08em; font-size: 0.84rem; }
+.footer-about { margin: 8px 0 0; color: var(--ink-3); }
 .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
-.footer-links a:hover { color: var(--gold); }
+.footer-links a:hover { color: var(--brand-ink); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 820px) {
@@ -1321,7 +1517,7 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
     align-items: stretch;
     gap: 2px;
     padding: 12px 22px 18px;
-    background: rgba(11, 10, 22, 0.97);
+    background: var(--header-bg-solid);
     border-bottom: 1px solid var(--line-soft);
   }
   .nav.open { display: flex; }
@@ -1364,11 +1560,1139 @@ input:focus, select:focus { outline: 2px solid var(--gold-dim); outline-offset: 
   .finder { padding: 18px; }
   .hanzi-row { max-width: 268px; margin-left: auto; margin-right: auto; }
   .hanzi-row span { width: 44px; height: 44px; font-size: 1rem; }
-  .brand-text span { display: none; }
+  .brand-mark { width: 38px; height: 38px; }
+  .brand-name { font-size: 0.86rem; letter-spacing: 0.12em; }
+  .brand-section { font-size: 0.72rem; }
   .cell { height: 50px; font-size: 0.92rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   Layout ชุดใหม่ — ส่วนหัวลอยทรงแคปซูล, หัวข้อกึ่งกลางตัวใหญ่, ป้ายแคปซูล,
+   ปุ่มและการ์ดมน, เว้นระยะกว้าง  (สีทั้งหมดยังเป็นของ Destiny Code)
+   กติกาในบล็อกนี้เขียนทับของเดิมด้านบน
+   ===================================================================== */
+:root { --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.28); --header-h: 64px; --header-gap: 12px; }
+:root[data-theme='light'] { --shadow-soft: 0 10px 30px rgba(56, 40, 120, 0.09); }
+
+/* ลิงก์ภายในหน้า (#finder) ต้องไม่ถูกส่วนหัวลอยบัง */
+html { scroll-padding-top: calc(var(--header-h) + var(--header-gap) + 20px); }
+
+/* ---------- ส่วนหัวลอยทรงแคปซูล ---------- */
+.site-header {
+  top: var(--header-gap);
+  margin-top: var(--header-gap);
+  padding: 0 16px;
+  background: none;
+  border-bottom: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.site-header .bar {
+  height: var(--header-h);
+  min-width: 0;
+  overflow: visible;
+  padding: 0 12px 0 14px;
+  gap: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-soft);
+}
+
+/* เรียงใหม่: โลโก้ซ้าย · เมนูกลาง · ปุ่มกลมขวา */
+.site-header .nav { order: 1; margin: 0 auto; flex-wrap: nowrap; }
+.site-header .search-btn { order: 2; margin-left: 0; }
+.site-header .theme-btn { order: 3; margin-left: 0; }
+.site-header .nav-toggle { order: 4; border-radius: 50%; width: 38px; }
+.nav a { border-radius: 999px; padding: 7px 14px; }
+.nav a[aria-current='page'] {
+  background:
+    var(--brand-grad) left 14px bottom 4px / calc(100% - 28px) 2px no-repeat,
+    rgba(128, 86, 232, 0.1);
+}
+
+/* เมนูยุบเป็นปุ่มเมื่อจอแคบกว่าที่เมนูจะอยู่บรรทัดเดียวได้ */
+@media (max-width: 1040px) {
+  .site-header .search-btn { margin-left: auto; }
+  .search-btn-text { display: none; }
+  .search-btn { padding: 0; width: 38px; height: 38px; justify-content: center; }
+  .nav-toggle { display: grid; place-items: center; }
+  .site-header .nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 16px;
+    right: 16px;
+    margin: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px;
+    border-radius: 22px;
+    border: 1px solid var(--line-soft);
+    background: var(--header-bg-solid);
+    box-shadow: var(--shadow);
+  }
+  .site-header .nav.open { display: flex; }
+  .site-header .nav a { padding: 11px 16px; border-radius: 14px; }
+}
+
+@media (max-width: 520px) {
+  .site-header { padding: 0 10px; }
+  .site-header .bar { padding: 0 8px 0 10px; gap: 8px; }
+  .site-header .nav { left: 10px; right: 10px; }
+}
+
+/* ---------- ระยะและหัวข้อของแต่ละส่วน ---------- */
+.section { padding: 84px 0; }
+.section-head { margin-bottom: 40px; text-align: center; }
+.section-head h1 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -0.02em; }
+.section-head h2 { font-size: clamp(1.7rem, 4vw, 2.7rem); letter-spacing: -0.02em; }
+.section-head p { margin-left: auto; margin-right: auto; font-size: 1.04rem; text-wrap: pretty; }
+.section-head .kicker,
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  margin-bottom: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--brand-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.section-head .kicker::before,
+.hero .eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-grad);
+  flex: none;
+}
+
+/* ---------- hero ---------- */
+.hero { padding: 76px 0 30px; }
+.hero h1 {
+  font-size: clamp(2.3rem, 6.4vw, 4.4rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  margin-bottom: 22px;
+}
+.hero .lede { max-width: 680px; font-size: 1.14rem; margin-bottom: 34px; }
+.hero-actions { gap: 14px; }
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 720px;
+  margin: 44px auto 0;
+}
+.stat {
+  padding: 22px 14px;
+  border-radius: 22px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.stat-num {
+  display: block;
+  font-size: clamp(1.7rem, 4.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--brand-ink);
+}
+.stat-label { display: block; margin-top: 6px; color: var(--ink-2); font-size: 0.94rem; }
+.hero-banner { margin: 56px auto 0; max-width: 960px; }
+
+/* ---------- ปุ่มและการ์ด ---------- */
+.btn { border-radius: 999px; padding: 12px 24px; }
+.btn-lg { padding: 15px 32px; font-size: 1.04rem; }
+.card { border-radius: 24px; padding: 26px; box-shadow: var(--shadow-soft); }
+.finder { border-radius: 28px; padding: 32px; max-width: 980px; margin-left: auto; margin-right: auto; }
+.pick { border-radius: 999px; }
+.fbtn { border-radius: 999px; }
+.grid { gap: 20px; }
+.element-wheel { gap: 18px; }
+
+@media (max-width: 820px) {
+  .section { padding: 56px 0; }
+  .section-head { margin-bottom: 30px; }
+  .hero { padding: 48px 0 20px; }
+  .hero-stats { gap: 10px; margin-top: 34px; }
+  .stat { padding: 16px 8px; border-radius: 18px; }
+  .stat-label { font-size: 0.82rem; }
+  .hero-banner { margin-top: 40px; }
+}
+
+@media (max-width: 520px) {
+  .finder { padding: 20px; border-radius: 22px; }
+  .card { padding: 20px; border-radius: 20px; }
+  .btn-lg { padding: 14px 24px; }
+}
+
+/* ---------- การ์ดไล่ระดับสีพร้อมกรอบไอคอน ---------- */
+.icon-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--brand-ink);
+}
+.icon-tile svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* สามขั้นตอน — สีม่วงเข้มขึ้นทีละใบจากซ้ายไปขวา */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.step-card {
+  --tint: 8%;
+  padding: 30px 26px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--brand) 34%, var(--line-soft));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--brand) var(--tint), var(--surface)),
+    color-mix(in srgb, var(--brand) calc(var(--tint) / 2), var(--surface))
+  );
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+.step-card.step-2 { --tint: 15%; }
+.step-card.step-3 { --tint: 23%; }
+.step-card .icon-tile { margin: 0 auto 18px; width: 58px; height: 58px; border-radius: 18px; }
+.step-tag {
+  display: inline-block;
+  padding: 3px 12px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  color: var(--brand-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.step-card h3 { font-size: 1.24rem; margin-bottom: 8px; }
+.step-card p { margin: 0; color: var(--ink-2); font-size: 0.96rem; }
+.section-cta { margin-top: 36px; text-align: center; }
+
+/* การ์ดธาตุและการ์ดเสา — พื้นอมสีธาตุ อักษรจีนอยู่ในกรอบไอคอน */
+.el-card,
+.stem-card {
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line-soft));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 13%, var(--surface)),
+    color-mix(in srgb, var(--accent) 4%, var(--surface))
+  );
+}
+.el-card:hover,
+.stem-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line-soft));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 18%, var(--surface)),
+    color-mix(in srgb, var(--accent) 7%, var(--surface))
+  );
+}
+.stem-card:hover { transform: translateY(-3px); }
+
+.el-card .el-hanzi { float: none; margin-bottom: 14px; font-size: 1.5rem; line-height: 1; color: var(--accent); }
+.el-card .cycle {
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+
+.stem-card .hanzi {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--accent);
+}
+
+@media (max-width: 820px) {
+  .steps { grid-template-columns: 1fr; gap: 14px; }
+  .step-card { padding: 24px 20px; }
+}
+
+/* ---------- แสงเรืองรอบอักษรจีนและตัวเลขเด่น ----------
+   เงาเบลอสีเดียวกับตัวอักษร (ภาพนิ่ง ไม่มีการเคลื่อนไหว)
+   ธีมสว่างลดความเข้มลง เพราะแสงเรืองบนพื้นขาวจะดูเลอะ */
+:root { --glow: 62%; --glow-size: 18px; --glow-hanzi: 100%; --glow-hanzi-size: 26px; }
+:root[data-theme='light'] { --glow: 30%; --glow-size: 14px; --glow-hanzi: 55%; --glow-hanzi-size: 18px; }
+
+/* ตัวเลขเด่น และอักษรจีนตัวเล็ก (รายการจัดอันดับ, หัวตาราง) — เรืองบาง ๆ เพื่อให้ยังอ่านออก */
+.stat-num,
+.rk,
+.matrix thead th .stem-head b {
+  text-shadow:
+    0 0 var(--glow-size) color-mix(in srgb, currentColor var(--glow), transparent),
+    0 0 4px color-mix(in srgb, currentColor calc(var(--glow) / 2), transparent);
+}
+
+/* อักษรจีน — เรืองเข้มกว่าตัวเลข ซ้อนสามชั้น: ขอบคม ชั้นกลาง และรัศมีกว้าง */
+.hanzi,
+.el-hanzi,
+.duel-hanzi,
+.accent-hanzi {
+  text-shadow:
+    0 0 3px color-mix(in srgb, currentColor calc(var(--glow-hanzi) * 0.7), transparent),
+    0 0 12px color-mix(in srgb, currentColor var(--glow-hanzi), transparent),
+    0 0 var(--glow-hanzi-size) color-mix(in srgb, currentColor var(--glow-hanzi), transparent),
+    0 0 calc(var(--glow-hanzi-size) * 1.8) color-mix(in srgb, currentColor calc(var(--glow-hanzi) * 0.6), transparent);
+}
+
+/* แถวอักษรจีนใต้ปุ่มหลัก — ตัวอักษรสีธาตุและเรืองสีธาตุ */
+.hanzi-row span {
+  color: var(--accent, var(--ink));
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--accent, currentColor) var(--glow-hanzi), transparent),
+    0 0 20px color-mix(in srgb, var(--accent, currentColor) var(--glow-hanzi), transparent);
+}
+
+/* วงแหวนห้าธาตุ (SVG ใช้ filter แทน text-shadow) */
+.ring-hanzi {
+  filter:
+    drop-shadow(0 0 3px color-mix(in srgb, currentColor var(--glow-hanzi), transparent))
+    drop-shadow(0 0 9px color-mix(in srgb, currentColor var(--glow-hanzi), transparent));
+}
+
+/* ---------- ปุ่มเลือกเสา — หน้าตาเดียวกับการ์ดเสา: พื้นอมสีธาตุ อักษรจีนสีธาตุ ---------- */
+.pick[data-pick-stem] {
+  padding: 9px 16px 9px 12px;
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line-soft));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 14%, var(--surface)),
+    color-mix(in srgb, var(--accent) 5%, var(--surface))
+  );
+  color: var(--ink);
+}
+.pick[data-pick-stem]::before { content: none; }
+.pick[data-pick-stem] .hanzi {
+  font-size: 1.22rem;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor var(--glow), transparent);
+}
+.pick[data-pick-stem]:hover { border-color: color-mix(in srgb, var(--accent) 65%, var(--line-soft)); color: var(--ink); }
+.pick[data-pick-stem][aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--accent) inset;
+}
+
+/* ---------- ส่วนท้ายแบบ 3 คอลัมน์ + แถบล่าง ---------- */
+.site-footer { margin-top: 80px; padding: 56px 0 30px; font-size: 0.95rem; }
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 40px 56px;
+  align-items: start;
+}
+.footer-brand { display: block; max-width: 360px; }
+.footer-brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.footer-logo { width: 44px; height: 44px; }
+.footer-name {
+  font-size: 1.08rem;
+  color: var(--brand-ink);
+  text-shadow: 0 0 var(--glow-size) color-mix(in srgb, currentColor var(--glow), transparent);
+}
+.footer-about { margin: 0 0 16px; color: var(--ink-2); line-height: 1.7; }
+.footer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line-soft));
+  background: rgba(128, 86, 232, 0.12);
+  color: var(--brand-ink);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+.footer-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-grad); flex: none; }
+.footer-head { margin: 4px 0 14px; font-size: 1rem; font-weight: 700; letter-spacing: 0; color: var(--ink); }
+.footer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.footer-list a { color: var(--ink-2); }
+.footer-list a:hover { color: var(--brand-ink); }
+.footer-note { margin: 18px 0 0; color: var(--ink-3); font-size: 0.86rem; }
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink-3);
+  font-size: 0.88rem;
+}
+.footer-bottom-right { display: inline-flex; align-items: center; gap: 12px; }
+.footer-sep { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+
+@media (max-width: 820px) {
+  .site-footer { margin-top: 56px; padding: 40px 0 26px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px 24px; }
+  .footer-brand { grid-column: 1 / -1; max-width: none; }
+  .footer-bottom { margin-top: 30px; }
+}
+
+/* ส่วนท้าย: เพิ่มคอลัมน์โซเชียลเป็นคอลัมน์ที่สี่ */
+.footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px 44px; }
+.footer-social { display: flex; flex-wrap: wrap; gap: 10px; }
+.social-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line-soft));
+  background: var(--surface);
+  color: var(--brand-ink);
+  transition: border-color 0.16s, background 0.16s, transform 0.16s;
+}
+.social-btn:hover { border-color: var(--brand-ink); background: var(--surface-2); transform: translateY(-2px); }
+.social-btn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.social-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+@media (max-width: 820px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px 24px; }
+}
+
+/* ---------- สีกลุ่ม MBTI ----------
+   ค่าที่เจ้าของกำหนด: p = สีหลัก, l = โทนอ่อน (พื้นการ์ด), d = โทนเข้ม (ตอนชี้การ์ด)
+   --g-nt / --g-nf / --g-sj / --g-sp คือสีที่ใช้กับ "ตัวหนังสือ" ทั้งเว็บ
+   ธีมมืดใช้สีหลัก (ยกเว้น NT ที่ต้องสว่างขึ้นจึงจะอ่านบนพื้นเข้มได้)
+   ธีมสว่างใช้โทนเข้ม เพราะสีหลักบนพื้นโทนอ่อนมีคอนทราสต์ไม่ถึง 4.5:1 */
+:root {
+  --g-nt-p: #88619a; --g-nt-l: #e7dfea; --g-nt-d: #5e3f6b;
+  --g-nf-p: #33a474; --g-nf-l: #d6ece3; --g-nf-d: #22704f;
+  --g-sj-p: #4298b4; --g-sj-l: #d9eaf0; --g-sj-d: #2b677b;
+  --g-sp-p: #e4ae3a; --g-sp-l: #f9eed8; --g-sp-d: #a87b1d;
+  --g-nt: #b08fc0;
+  --g-nf: #33a474;
+  --g-sj: #4298b4;
+  --g-sp: #e4ae3a;
+  /* พื้นการ์ดในธีมมืด = สีหลักผสมลงพื้นเข้ม 12% (การ์ดสีพาสเทลบนพื้นกรมท่าจะจ้าเกินไป) */
+  --g-nt-card: #25233b;
+  --g-nf-card: #1b2b36;
+  --g-sj-card: #1b2539;
+  --g-sp-card: #302d2f;
+}
+:root[data-theme='light'] {
+  --g-nt: #5e3f6b;
+  --g-nf: #22704f;
+  --g-sj: #2b677b;
+  --g-sp: #7d5a10;
+  --g-nt-card: #e7dfea;
+  --g-nf-card: #d6ece3;
+  --g-sj-card: #d9eaf0;
+  --g-sp-card: #f9eed8;
+}
+
+.type-card--nt { --gp: var(--g-nt-p); --gd: var(--g-nt-d); --gc: var(--g-nt-card); --gh-ink: #fff; }
+.type-card--nf { --gp: var(--g-nf-p); --gd: var(--g-nf-d); --gc: var(--g-nf-card); --gh-ink: #fff; }
+.type-card--sj { --gp: var(--g-sj-p); --gd: var(--g-sj-d); --gc: var(--g-sj-card); --gh-ink: #fff; }
+/* ตัวหนังสือขาวบนโทนเข้มของกลุ่ม SP ได้แค่ 3.8:1 จึงใช้ตัวหนังสือเข้มแทน */
+.type-card--sp { --gp: var(--g-sp-p); --gd: var(--g-sp-d); --gc: var(--g-sp-card); --gh-ink: #1a1830; }
+
+.type-card {
+  background: var(--gc, var(--surface));
+  border-color: color-mix(in srgb, var(--gp, var(--line)) 45%, transparent);
+  transition: background 0.18s, border-color 0.18s, transform 0.18s, color 0.18s;
+}
+.type-card .code,
+.type-card .name { color: var(--accent, var(--brand-ink)); }
+.type-card::after { background: var(--gp, var(--brand-ink)); opacity: 1; }
+.type-card:hover {
+  background: var(--gd, var(--surface-2));
+  border-color: var(--gd, var(--line));
+  transform: translateY(-3px);
+}
+.type-card:hover .code,
+.type-card:hover .name,
+.type-card:hover .tagline,
+.type-card:hover .group-tag { color: var(--gh-ink, var(--ink)); opacity: 1; }
+
+/* ---------- น้ำหนักอักษรจีน ----------
+   อักษรจีนในประโยค = 500 (ตั้งไว้ที่ fonts.css: ฟอนต์จีนประกาศช่วงน้ำหนัก 500–700
+   ข้อความน้ำหนักปกติจึงได้ 500 เอง)
+   อักษรจีนตัวเดี่ยวในกรอบที่มีสีพื้น = 600 */
+.stem-card .hanzi,
+.el-card .el-hanzi,
+.hanzi-row span,
+.pick .hanzi,
+.ring-hanzi { font-weight: 600; }
+
+/* ---------- ปุ่มเลือก MBTI — สีตามกลุ่ม แบบเดียวกับการ์ด MBTI ---------- */
+.pick[data-group='nt'] { --gp: var(--g-nt-p); --gt: var(--g-nt); --gc: var(--g-nt-card); }
+.pick[data-group='nf'] { --gp: var(--g-nf-p); --gt: var(--g-nf); --gc: var(--g-nf-card); }
+.pick[data-group='sj'] { --gp: var(--g-sj-p); --gt: var(--g-sj); --gc: var(--g-sj-card); }
+.pick[data-group='sp'] { --gp: var(--g-sp-p); --gt: var(--g-sp); --gc: var(--g-sp-card); }
+.pick[data-group] {
+  background: var(--gc);
+  border-color: color-mix(in srgb, var(--gp) 45%, transparent);
+  color: var(--ink);
+}
+.pick[data-group] > span:first-child { color: var(--gt); font-weight: 700; }
+.pick[data-group]:hover { border-color: var(--gp); color: var(--ink); }
+.pick[data-group][aria-pressed='true'] {
+  border-color: var(--gt);
+  background: var(--gc);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--gt) inset;
+}
+
+/* ---------- หน้าแรก: เครื่องมือหาคู่อยู่ใต้หัวข้อทันที ---------- */
+.hero { padding-bottom: 0; }
+.hero .lede { margin-bottom: 0; }
+.finder-section { padding-top: 36px; padding-bottom: 20px; }
+.finder-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+  color: var(--ink-3);
+  font-size: 0.87rem;
+}
+.finder-or::before,
+.finder-or::after { content: ''; flex: 1; height: 1px; background: var(--line-soft); }
+.finder-alt { margin: 22px 0 0; text-align: center; color: var(--ink-2); font-size: 0.95rem; }
+.finder-alt a { color: var(--brand-ink); font-weight: 600; }
+.finder-alt a:hover { text-decoration: underline; }
+.brand-strip { padding-top: 48px; padding-bottom: 20px; }
+.brand-strip .hero-stats { margin-top: 0; }
+
+/* ---------- มือถือ: การ์ด MBTI และการ์ดเสาในหน้าแรกเรียง 2 คอลัมน์แบบย่อ ---------- */
+@media (max-width: 520px) {
+  .hero { padding-bottom: 0; }
+  .finder-section { padding-top: 26px; }
+  .grid-compact { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-compact .card { padding: 16px 14px; }
+  .grid-compact .type-card .tagline { display: none; }
+  .grid-compact .type-card .code { font-size: 1.25rem; }
+  .grid-compact .type-card .name { font-size: 0.86rem; }
+  .grid-compact .type-card .group-tag { top: 12px; right: 12px; }
+  .grid-compact .stem-card .stem-symbol { display: none; }
+  .grid-compact .stem-card .stem-meta { font-size: 0.76rem; }
+  .grid-compact .stem-card .hanzi { width: 54px; height: 54px; font-size: 1.6rem; margin-bottom: 10px; }
+}
+
+/* มือถือ: หัวข้อหลักหน้าแรกเล็กลงเล็กน้อย กันคำว่า "วันเกิด" ถูกตัดกลางคำ */
+@media (max-width: 520px) {
+  .hero h1 { font-size: 1.85rem; }
+}
+
+/* ---------- คำแปลไทยสั้นของเสา: ปุ่มเลือกเสา การ์ดย่อบนมือถือ และหัวตาราง ---------- */
+.pick-gloss { color: var(--ink-2); font-size: 0.84em; font-weight: 400; }
+.pick-gloss::before { content: '· '; }
+.stem-card .stem-gloss { display: none; color: var(--ink-2); font-size: 0.8rem; margin-top: 6px; }
+@media (max-width: 520px) {
+  .grid-compact .stem-card .stem-gloss { display: block; }
+}
+.matrix thead th[data-gloss] { cursor: help; }
+.matrix thead th[data-gloss]:hover::after,
+.matrix thead th[data-gloss]:focus::after {
+  content: attr(data-gloss);
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.matrix thead th[data-gloss]:hover,
+.matrix thead th[data-gloss]:focus { z-index: 6; }
+.matrix thead th[data-gloss]:last-child::after { left: auto; right: 0; transform: none; }
+.matrix thead th[data-gloss]:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; }
+
+/* มือถือ: ปุ่มเลือกเสาเรียง 2 คอลัมน์ ชื่ออยู่บน คำแปลอยู่ล่าง — ไม่ให้ยืดเป็นแถวละปุ่ม */
+@media (max-width: 520px) {
+  .pick-grid--stems { display: grid; grid-template-columns: 1fr 1fr; }
+  .pick-grid--stems .pick {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    row-gap: 1px;
+    text-align: left;
+    border-radius: 16px;
+    padding: 9px 12px;
+  }
+  .pick-grid--stems .pick .hanzi { grid-row: 1 / span 2; align-self: center; }
+  .pick-grid--stems .pick-gloss { font-size: 0.78rem; }
+  .pick-grid--stems .pick-gloss::before { content: none; }
+}
+
+/* ---------- วันเกิด: ช่องเลือก 3 ช่อง วัน · เดือน · ปี (พ.ศ.) ---------- */
+.birthday-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+.birth-field { display: flex; flex-direction: column; gap: 5px; }
+.birth-field > span { font-size: 0.8rem; font-weight: 600; color: var(--ink-2); }
+.birth-field select {
+  min-height: 46px;
+  width: 100%;
+  border-radius: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.birth-field--day { width: 96px; }
+.birth-field--month { width: 180px; }
+.birth-field--year { width: 220px; }
+.birth-note { margin: 12px 0 0; color: var(--ink-2); font-size: 0.9rem; min-height: 1.4em; }
+.birth-note:empty { display: none; }
+.birth-note.is-error { color: var(--fire); font-weight: 600; }
+.birth-tip { margin: 10px 0 0; }
+@media (max-width: 520px) {
+  .birthday-fields { display: grid; grid-template-columns: 1fr 1.6fr; }
+  .birth-field--day, .birth-field--month, .birth-field--year { width: auto; }
+  .birth-field--year { grid-column: 1 / -1; }
+}
+
+/* ---------- MBTI 16 แบบ: เรียงแถวละ 4 บน PC และแถวละ 2 บนจอเล็ก — หนึ่งแถวคือหนึ่งกลุ่ม ---------- */
+.grid-types { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pick-grid--types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pick-grid--types .pick { justify-content: flex-start; text-align: left; min-width: 0; }
+@media (max-width: 860px) {
+  .grid-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pick-grid--types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .grid-types { gap: 12px; }
+  .grid-types .card { padding: 16px 14px; }
+  .pick-grid--types .pick {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    border-radius: 16px;
+    padding: 9px 14px;
+  }
+}
+
+/* ---------- การ์ด 10 เสา: 5 คอลัมน์ตามธาตุ หยินแถวบน หยางแถวล่าง — จอเล็กเป็นคู่ธาตุเดียวกันต่อแถว ---------- */
+.grid-stems {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+}
+@media (max-width: 860px) {
+  .grid-stems {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+}
+@media (max-width: 520px) {
+  .grid-stems { gap: 12px; }
+  .grid-stems .card { padding: 16px 14px; }
+}
+
+/* ---------- ตัวเลือก MBTI หน้าแรก: แยก 4 กลุ่ม การ์ดมีแถบสีด้านบน ชื่อไทยอยู่บน รหัสอยู่ล่าง ---------- */
+.type-group { margin-top: 18px; }
+.type-group:first-of-type { margin-top: 6px; }
+.type-group[data-group='nt'] { --gt: var(--g-nt); }
+.type-group[data-group='nf'] { --gt: var(--g-nf); }
+.type-group[data-group='sj'] { --gt: var(--g-sj); }
+.type-group[data-group='sp'] { --gt: var(--g-sp); }
+.type-group-title { font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; color: var(--gt); }
+.type-group-desc { margin: 2px 0 10px; color: var(--ink-2); font-size: 0.88rem; }
+.type-group-desc b { color: var(--ink); }
+.pick-grid--types { gap: 12px; }
+.pick-grid--types .pick[data-group] {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1px;
+  padding: 10px 10px 11px;
+  border-radius: 12px;
+  border-top: 4px solid var(--gp);
+}
+.pick-grid--types .pick[data-group] > .tp-name { color: var(--ink); font-weight: 700; font-size: 0.96rem; line-height: 1.35; }
+.pick-grid--types .pick[data-group] > .tp-code { color: var(--gt); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.04em; }
+.pick-grid--types .pick[data-group][aria-pressed='true'] { border-top-color: var(--gt); }
+@media (max-width: 520px) {
+  .pick-grid--types { gap: 10px; }
+  .pick-grid--types .pick[data-group] { align-items: center; padding: 9px 8px 10px; border-radius: 12px; }
+  .pick-grid--types .pick[data-group] > .tp-name { font-size: 0.9rem; }
+}
+
+/* การ์ด MBTI: แถบสีเข้มของกลุ่มย้ายจากขอบล่างมาอยู่ขอบบน — แบบเดียวกับปุ่มเลือกในหน้าแรก */
+.type-card::after { top: 0; bottom: auto; height: 4px; }
+
+/* ตาราง 160 คู่: ช่องคะแนนทุกคอลัมน์กว้างเท่ากัน — คอลัมน์ชื่อ MBTI กว้างคงที่ */
+.matrix { table-layout: fixed; }
+.matrix thead th:first-child { width: 172px; }
+.matrix tbody th { white-space: normal; }
+
+/* ลิงก์ในคำแนะนำของตัวหาธาตุ เช่น ลิงก์ไปทำแบบทดสอบบุคลิกภาพ */
+.finder-hint a { color: var(--brand-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.finder-hint a:hover { text-decoration-thickness: 2px; }
+
+/* ปุ่มเลือก MBTI หน้าแรก: ตอนชี้เมาส์และตอนเลือกแล้ว พื้นเป็นสีเข้มของกลุ่ม — แบบเดียวกับการ์ดหน้า MBTI */
+.pick-grid--types .pick[data-group='nt'] { --gd: var(--g-nt-d); --gh-ink: #fff; }
+.pick-grid--types .pick[data-group='nf'] { --gd: var(--g-nf-d); --gh-ink: #fff; }
+.pick-grid--types .pick[data-group='sj'] { --gd: var(--g-sj-d); --gh-ink: #fff; }
+.pick-grid--types .pick[data-group='sp'] { --gd: var(--g-sp-d); --gh-ink: #1a1830; }
+.pick-grid--types .pick[data-group] { transition: background 0.18s, border-color 0.18s, transform 0.18s, color 0.18s; }
+.pick-grid--types .pick[data-group][aria-pressed='true'] {
+  background: var(--gd);
+  border-color: var(--gd);
+  border-top-color: var(--gp);
+  box-shadow: none;
+}
+.pick-grid--types .pick[data-group][aria-pressed='true'] > .tp-name,
+.pick-grid--types .pick[data-group][aria-pressed='true'] > .tp-code { color: var(--gh-ink); }
+@media (hover: hover) {
+  .pick-grid--types .pick[data-group]:hover {
+    background: var(--gd);
+    border-color: var(--gd);
+    border-top-color: var(--gp);
+    transform: translateY(-3px);
+  }
+  .pick-grid--types .pick[data-group]:hover > .tp-name,
+  .pick-grid--types .pick[data-group]:hover > .tp-code { color: var(--gh-ink); }
+}
+
+/* ปุ่มเลือกเสาในตัวหาธาตุ: 5 คอลัมน์ตามธาตุ กว้างเท่ากัน หยินแถวบน หยางแถวล่าง — จอเล็กเป็นคู่ธาตุเดียวกันต่อแถว */
+.pick-grid--stems {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  gap: 10px;
+}
+.pick-grid--stems .pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 1px;
+  align-items: center;
+  text-align: left;
+  min-width: 0;
+  border-radius: 16px;
+  padding: 9px 14px;
+}
+.pick-grid--stems .pick .hanzi { grid-row: 1 / span 2; align-self: center; }
+.pick-grid--stems .pick-gloss { font-size: 0.8rem; }
+.pick-grid--stems .pick-gloss::before { content: none; }
+@media (max-width: 860px) {
+  .pick-grid--stems {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+}
+
+/* หัวข้อหลักหน้าแรก: เพิ่มระยะบรรทัด กันสระบน–ล่างของภาษาไทยชนกันระหว่างบรรทัด */
+.hero h1 { line-height: 1.42; }
+
+/* ---------- หน้า 10 เสา: กระดาน 5 คอลัมน์ตามธาตุ หยางแถวบน หยินแถวล่าง การ์ดมีภาพเปรียบและคีย์เวิร์ด ---------- */
+.stem-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  gap: 14px;
+}
+.stem-col { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 14px; }
+.stem-col-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.stem-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 14px 16px;
+  border-radius: 18px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line-soft));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 16%, var(--surface)),
+    color-mix(in srgb, var(--accent) 5%, var(--surface))
+  );
+  transition: border-color 0.18s, transform 0.18s;
+}
+.stem-tile:hover { border-color: var(--accent); transform: translateY(-3px); }
+.stem-tile .st-hanzi {
+  font-family: var(--font-hanzi);
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--accent);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+:root[data-theme='light'] .stem-tile .st-hanzi { text-shadow: none; }
+.stem-tile .st-name { font-size: 0.9rem; color: var(--ink-2); }
+.stem-tile .st-pol {
+  padding: 2px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.stem-tile .st-title { margin-top: 4px; font-weight: 700; font-size: 1rem; line-height: 1.4; }
+.stem-tile .st-like { font-size: 0.84rem; line-height: 1.55; color: var(--ink-2); }
+.stem-tile .st-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: auto; padding-top: 6px; }
+.stem-tile .st-tags > span {
+  padding: 1px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  font-size: 0.76rem;
+  color: var(--ink-2);
+}
+.stem-board-foot { margin: 22px 0 0; text-align: center; color: var(--ink-2); font-size: 0.95rem; }
+.stem-board-foot b { color: var(--ink); }
+@media (max-width: 1080px) {
+  .stem-board { display: block; }
+  .stem-col { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; gap: 12px; margin-top: 22px; }
+  .stem-col:first-child { margin-top: 0; }
+  .stem-col-title { grid-column: 1 / -1; text-align: left; }
+}
+@media (max-width: 520px) {
+  .stem-tile { padding: 14px 10px 12px; }
+  .stem-tile .st-hanzi { font-size: 2.4rem; }
+  .stem-tile .st-pol { font-size: 0.74rem; padding: 2px 7px; }
+  .stem-tile .st-title { font-size: 0.92rem; }
+  .stem-tile .st-like { font-size: 0.8rem; }
+}
+
+/* ระยะขอบซ้าย–ขวาของหน้า: กฎ .section { padding: … 0 } เคยลบระยะขอบข้างของ .wrap ทิ้ง ทำให้การ์ดชิดขอบจอบนมือถือ */
+.wrap.wrap { padding-left: 22px; padding-right: 22px; }
+@media (max-width: 520px) {
+  .wrap.wrap { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ภาพสัญลักษณ์ท้ายการ์ดเสา: วาดด้วยสีธาตุ ชิดขอบล่างเต็มความกว้างการ์ด */
+.stem-tile { overflow: hidden; padding-bottom: 0; }
+.stem-tile .st-tags { margin-top: 2px; }
+.stem-tile .st-art {
+  display: block;
+  align-self: stretch;
+  margin: auto -14px 0;
+  padding-top: 8px;
+  color: var(--accent);
+  opacity: 0.75;
+}
+.stem-tile .st-art svg { display: block; width: 100%; height: 78px; }
+:root[data-theme='light'] .stem-tile .st-art { opacity: 0.6; }
+@media (max-width: 520px) {
+  .stem-tile { padding-bottom: 0; }
+  .stem-tile .st-art { margin: auto -10px 0; }
+  .stem-tile .st-art svg { height: 64px; }
+}
+
+/* ปุ่มเลือกเสาหน้าแรก: อักษรจีนซ้าย · ธาตุกับขั้วสองบรรทัดตรงกลาง · ภาพสัญลักษณ์ขวา */
+.pick-grid--stems .pick { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; padding: 8px 10px 8px 12px; }
+.pick-grid--stems .pick .hanzi { grid-row: auto; }
+.pick-grid--stems .ps-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.pick-grid--stems .ps-pol { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+.pick-grid--stems .ps-en { font-size: 0.76rem; color: var(--ink-2); }
+.pick-grid--stems .ps-art { color: var(--accent); opacity: 0.8; line-height: 0; }
+.pick-grid--stems .ps-art svg { display: block; width: 42px; height: 34px; }
+@media (max-width: 520px) {
+  .pick-grid--stems .pick { column-gap: 6px; padding: 8px 8px 8px 10px; }
+  .pick-grid--stems .ps-pol { font-size: 0.86rem; }
+  .pick-grid--stems .ps-art svg { width: 34px; height: 30px; }
+}
+/* ไม่ให้ข้อความในปุ่มเลือกเสาตัดบรรทัด */
+.pick-grid--stems .pick { column-gap: 7px; padding: 8px 9px 8px 10px; }
+.pick-grid--stems .ps-pol,
+.pick-grid--stems .ps-en { white-space: nowrap; }
+.pick-grid--stems .ps-pol { font-size: 0.86rem; }
+.pick-grid--stems .ps-en { font-size: 0.72rem; }
+.pick-grid--stems .ps-art svg { width: 32px; height: 30px; }
+@media (max-width: 520px) {
+  .pick-grid--stems .pick { column-gap: 5px; padding: 8px 7px 8px 9px; }
+  .pick-grid--stems .pick .hanzi { font-size: 0.95rem; }
+  .pick-grid--stems .ps-pol { font-size: 0.8rem; }
+  .pick-grid--stems .ps-en { font-size: 0.68rem; }
+  .pick-grid--stems .ps-art svg { width: 26px; height: 26px; }
+}
+
+/* หัวตาราง 160 คู่: ป้าย "ธาตุ · ขั้ว" ไม่ตัดบรรทัด — จอเล็กลดขนาดให้พอดีช่อง */
+.matrix thead th .stem-head i { white-space: nowrap; }
+@media (max-width: 860px) {
+  .matrix thead th .stem-head i { font-size: 0.66rem; }
+}
+
+/* ตาราง 160 คู่: หัวตารางเคยลอยทับแถวแรก (INTJ, INFJ, ISTJ, ISTP) เพราะระยะ top 66px ถูกนับจากกรอบเลื่อนของตาราง
+   จอกว้างพอ → ไม่ต้องมีกรอบเลื่อน หัวตารางลอยใต้แถบเมนูตามเดิม · จอแคบ → หัวตารางอยู่ชิดบนของกรอบเลื่อน */
+.matrix thead th { top: 0; }
+@media (min-width: 980px) {
+  .matrix-scroll { overflow: visible; }
+  .matrix thead th { top: 66px; }
+}
+
+/* ภาพประกอบท้ายการ์ด MBTI */
+.type-card--nt { --gl: var(--g-nt-l); }
+.type-card--nf { --gl: var(--g-nf-l); }
+.type-card--sj { --gl: var(--g-sj-l); }
+.type-card--sp { --gl: var(--g-sp-l); }
+.type-card .tc-art { display: block; margin-top: 12px; }
+.type-card .tc-art svg { display: block; width: 100%; height: 110px; }
+.grid-compact .type-card .tc-art { display: none; }
+.type-card .tc-art svg { height: 170px; }
+
+/* การ์ด MBTI: ภาพตัวละครอยู่ชิดล่างของการ์ด */
+.type-card { display: flex; flex-direction: column; }
+.type-card .tc-art { margin-top: auto; padding-top: 12px; }
+.type-card .tc-art img { display: block; width: auto; max-width: 100%; height: 170px; margin: 0 auto; }
+@media (max-width: 520px) {
+  .type-card .tc-art img { height: 130px; }
+}
+
+/* การ์ด MBTI ย่อในหน้าแรก: แสดงภาพตัวละครด้วย แต่ตัวเล็กกว่าหน้า 16 MBTI */
+.grid-compact .type-card .tc-art { display: block; padding-top: 8px; }
+.grid-compact .type-card .tc-art img { height: 110px; }
+@media (max-width: 520px) {
+  .grid-compact .type-card .tc-art img { height: 88px; }
+}
+
+/* ปุ่มเลือก MBTI หน้าแรก: ภาพตัวละครเล็ก ๆ ด้านขวา ไม่เพิ่มความสูงของปุ่ม */
+.pick-grid--types .pick[data-group] { position: relative; align-items: flex-start; text-align: left; padding-left: 12px; padding-right: 50px; }
+.pick-grid--types .pick[data-group] > .tp-art {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  transform: translateY(-50%);
+}
+@media (max-width: 520px) {
+  .pick-grid--types .pick[data-group] { align-items: flex-start; padding-left: 10px; padding-right: 42px; }
+  .pick-grid--types .pick[data-group] > .tp-art { width: 36px; height: 36px; right: 4px; }
+}
+.pick-grid--types .pick[data-group] > .tp-name { font-size: 0.86rem; }
+.pick-grid--types .pick[data-group] { padding-right: 48px; }
+@media (max-width: 520px) {
+  .pick-grid--types .pick[data-group] > .tp-name { font-size: 0.82rem; }
+  .pick-grid--types .pick[data-group] { padding-left: 9px; padding-right: 40px; }
+}
+
+/* ปุ่มเลือก MBTI: รหัสอังกฤษใหญ่ขึ้น — ลดระยะบรรทัดชดเชย ปุ่มจึงสูงเท่าเดิม */
+.pick-grid--types .pick[data-group] > .tp-code { font-size: 1.02rem; line-height: 1.33; letter-spacing: 0.05em; }
+@media (max-width: 520px) {
+  .pick-grid--types .pick[data-group] > .tp-code { font-size: 0.98rem; }
+}
+
+/* ---------- หน้าแรก: แถบ 16 × 10 = 160 ---------- */
+.formula {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr);
+  align-items: center;
+  gap: 14px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.fm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  padding: 22px 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.fm-card:focus-visible { border-color: var(--brand-ink); }
+.fm-art { display: flex; align-items: center; justify-content: center; height: 98px; margin-bottom: 14px; }
+.fm-art svg { display: block; width: auto; height: 100%; max-width: 100%; }
+.fm-faces img {
+  width: 64px;
+  height: 64px;
+  margin-left: -14px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  object-fit: cover;
+}
+.fm-faces img:first-child { margin-left: 0; }
+.fm-stems { display: grid; grid-template-columns: repeat(5, auto); gap: 8px 14px; align-content: center; }
+.fm-stems b { font-size: 1.75rem; line-height: 1.2; font-weight: 700; }
+.fm-num { font-size: 3rem; font-weight: 700; line-height: 1.05; color: var(--ink); }
+.fm-label { margin-top: 6px; color: var(--ink-2); font-size: 0.98rem; }
+.fm-go { margin-top: auto; padding-top: 12px; color: var(--brand-ink); font-size: 0.92rem; font-weight: 600; }
+.fm-op { color: var(--ink-3); font-size: 2.1rem; font-weight: 500; line-height: 1; }
+/* ใบผลลัพธ์เด่นกว่า: กรอบไล่สีแบรนด์ */
+.fm-card--sum {
+  border-color: transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--brand-grad) border-box;
+  border-width: 2px;
+}
+.fm-card--sum .fm-num { background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (hover: hover) {
+  .fm-card:hover { transform: translateY(-3px); }
+  .fm-card:not(.fm-card--sum):hover { border-color: var(--brand-ink); }
+  .fm-card:hover .fm-go { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-card { transition: none; }
+  .fm-card:hover { transform: none; }
+}
+/* มือถือ: 16 × 10 อยู่แถวเดียวกัน ผลลัพธ์ 160 เต็มความกว้างด้านล่าง */
+@media (max-width: 720px) {
+  .formula { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px 8px; }
+  .fm-op { font-size: 1.6rem; }
+  .fm-op:nth-of-type(2), .fm-card--sum { grid-column: 1 / -1; }
+  .fm-op { text-align: center; }
+  .fm-card { padding: 16px 8px 14px; border-radius: 20px; }
+  .fm-art { height: 70px; margin-bottom: 10px; }
+  .fm-card--sum .fm-art { height: 110px; }
+  .fm-faces img { width: 44px; height: 44px; margin-left: -13px; }
+  .fm-stems { gap: 6px 8px; }
+  .fm-stems b { font-size: 1.25rem; }
+  .fm-num { font-size: 2.3rem; }
+  .fm-label { font-size: 0.9rem; }
+  .fm-go { font-size: 0.86rem; }
+}
+
+/* ---------- สัญลักษณ์เหนือหัวข้อ (แทนป้ายแคปซูลเดิม) ---------- */
+.sec-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 46px;
+  margin-bottom: 30px;
+  color: var(--brand-ink);
+}
+.sec-mark::before,
+.sec-mark::after { content: ''; width: 72px; height: 2px; border-radius: 2px; flex: none; }
+.sec-mark::before { margin-right: 6px; background: linear-gradient(90deg, transparent, var(--brand)); }
+.sec-mark::after { margin-left: 6px; background: linear-gradient(90deg, var(--brand-2), transparent); }
+.sec-mark svg { display: block; flex: none; }
+.sec-mark b { font-size: 1.7rem; line-height: 1.2; font-weight: 700; }
+.sm-text { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.16em; }
+.sm-faces { display: flex; }
+.sm-faces img {
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.sm-faces img:first-child { margin-left: 0; }
+@media (max-width: 520px) {
+  .sec-mark { gap: 9px; margin-bottom: 22px; }
+  .sec-mark::before, .sec-mark::after { width: 44px; }
+  .sec-mark b { font-size: 1.45rem; }
+}
+
+/* ---------- หน้าสิบเทพ: คำอธิบายครบสิบตัว ---------- */
+.tg-h { font-size: 1.35rem; margin-bottom: 14px; }
+.tg-steps { margin: 0; padding: 0; list-style: none; counter-reset: tg; display: grid; gap: 10px; }
+.tg-steps li { counter-increment: tg; position: relative; padding-left: 40px; color: var(--ink-2); line-height: 1.7; }
+.tg-steps li::before {
+  content: counter(tg);
+  position: absolute; left: 0; top: 1px;
+  width: 27px; height: 27px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--brand); color: var(--brand-ink);
+  font-weight: 700; font-size: 0.88rem; line-height: 1;
+}
+.tg-steps b { color: var(--ink); margin-right: 6px; }
+.tg-jump { display: block; text-decoration: none; }
+.tg-jump:hover i { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.tg-group { margin-top: 56px; }
+.tg-head { display: flex; align-items: center; gap: 16px; }
+.tg-num {
+  flex: none; width: 50px; height: 50px; border-radius: 15px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--brand-ink); font-size: 1.4rem; font-weight: 700; line-height: 1;
+}
+.tg-head h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.45; margin: 0; }
+.tg-rel { margin: 0; color: var(--brand-ink); font-size: 0.94rem; font-weight: 600; }
+.tg-intro { margin: 14px 0 20px; max-width: 760px; color: var(--ink-2); line-height: 1.8; text-wrap: pretty; }
+.tg-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.tg-card {
+  display: flex; flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--line-soft); border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.tg-card:target { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent); }
+.tg-top { display: flex; align-items: center; gap: 16px; }
+.tg-hanzi { flex: none; font-size: 2.3rem; font-weight: 700; line-height: 1.2; color: var(--brand-ink); white-space: nowrap; }
+.tg-hanzi, .tg-zh { font-family: var(--font-hanzi); }
+.tg-zh { font-weight: 600; }
+.tg-card h3 { margin: 0; font-size: 1.2rem; line-height: 1.5; }
+.tg-lit { margin: 0; color: var(--ink-3); font-size: 0.88rem; line-height: 1.6; }
+.tg-pol { margin: 14px 0 0; color: var(--ink-3); font-size: 0.88rem; }
+.tg-about { margin: 6px 0 18px; color: var(--ink-2); line-height: 1.8; text-wrap: pretty; }
+.tg-traits { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--line-soft); display: grid; gap: 10px; }
+.tg-traits div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; line-height: 1.7; font-size: 0.95rem; }
+.tg-traits dt { font-weight: 700; }
+.tg-traits dd { margin: 0; color: var(--ink-2); }
+.tg-good dt { color: var(--high); }
+.tg-watch dt { color: var(--hard); }
+.tg-balance { margin: 56px 0 64px; }
+.tg-balance b { color: var(--ink); }
+
+.tg-faq-head { margin: 64px 0 24px; }
+.tg-faqs { max-width: 820px; margin: 0 auto; display: grid; gap: 10px; }
+.tg-faq { border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--surface); }
+.tg-faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 15px 20px; cursor: pointer; list-style: none;
+  font-weight: 600; color: var(--ink); line-height: 1.6;
+}
+.tg-faq summary::-webkit-details-marker { display: none; }
+.tg-faq summary::after { content: '+'; flex: none; color: var(--brand-ink); font-size: 1.4rem; line-height: 1; }
+.tg-faq[open] summary::after { content: '−'; }
+.tg-faq p { margin: 0; padding: 0 20px 18px; color: var(--ink-2); line-height: 1.8; }
+@media (max-width: 720px) {
+  .tg-group { margin-top: 44px; }
+  .tg-cards { grid-template-columns: 1fr; gap: 14px; }
+  .tg-card { padding: 20px; }
+  .tg-hanzi { font-size: 2rem; }
+  .tg-traits div { grid-template-columns: 1fr; gap: 0; }
 }

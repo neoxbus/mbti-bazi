@@ -108,8 +108,8 @@ const AUDIT = `(() => {
     if (r.width > innerWidth + 2 || r.right > innerWidth + 2) bad.push(el.tagName + '.' + String(el.className).slice(0, 22));
   });
   out.overflowing = bad.slice(0, 4);
-  out.emptyText = qa('h1, h2, h3, p, .chip, .pick').filter((el) => !el.innerText.trim() && !el.querySelector('svg')).length;
-  out.brokenImages = qa('img').filter((i) => !i.complete || i.naturalWidth === 0).length;
+  out.emptyText = qa('h1, h2, h3, p, .chip, .pick').filter((el) => !el.closest('details:not([open])') && !el.innerText.trim() && !el.querySelector('svg')).length;
+  out.brokenImages = qa('img').filter((i) => (i.complete ? i.naturalWidth === 0 : i.loading !== 'lazy')).length;
   out.title = document.title;
   out.navLinks = qa('.site-nav a, .nav a').length;
   return JSON.stringify(out);
@@ -174,7 +174,17 @@ try {
     for (const w of useWidths) {
       await ws.send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 700 });
       await ws.send('Page.navigate', { url: BASE + url });
-      await sleep(900);
+      // รอจนหน้าที่ขอโหลดเสร็จจริง แทนการรอเวลาตายตัว — เดิมรอ 0.9 วินาทีเสมอ
+      // ถ้าเครื่องช้าชั่วขณะ จะวัดตอนหน้ายังว่างและแจ้งผิดว่า "h1 0 ตัว"
+      for (let i = 0; i < 80; i++) {
+        const ready = await ws.send('Runtime.evaluate', {
+          expression: `location.pathname === ${JSON.stringify(url)} && document.readyState === 'complete'`,
+          returnByValue: true,
+        });
+        if (ready.result?.result?.value === true) break;
+        await sleep(100);
+      }
+      await sleep(250);
       const res = await ws.send('Runtime.evaluate', { expression: AUDIT, returnByValue: true });
       const raw = res.result?.result?.value;
       if (!raw) { console.log(`  NO-RESULT ${url} @${w}`); problems++; continue; }

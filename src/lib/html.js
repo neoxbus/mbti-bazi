@@ -15,11 +15,11 @@ export const slug = (s) =>
 
 // สีของคะแนนตามช่วง
 export function scoreColor(score) {
-  if (score >= 90) return '#4fd6a0';
-  if (score >= 80) return '#7fd06a';
-  if (score >= 68) return '#e6c07a';
-  if (score >= 55) return '#e08b5a';
-  return '#c96a6a';
+  if (score >= 90) return 'var(--peak)';
+  if (score >= 80) return 'var(--high)';
+  if (score >= 68) return 'var(--good)';
+  if (score >= 55) return 'var(--mixed)';
+  return 'var(--hard)';
 }
 
 export const BAND_TONE = {
@@ -74,5 +74,5 @@ export function chip(text, { href, tone = '', extra = '' } = {}) {
 }
 
 export function elementDot(key, colors) {
-  return `<span class="dot" style="background:${colors[key].color}"></span>`;
+  return `<span class="dot" style="background:${colors[key].cssVar}"></span>`;
 }

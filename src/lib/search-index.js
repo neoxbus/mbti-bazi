@@ -38,12 +38,12 @@ export function buildSearchIndex() {
 
   // สีประจำธาตุ ใช้ในผลค้นหา
   const colors = Object.fromEntries(
-    Object.entries(ELEMENTS).map(([k, v]) => [k, v.color])
+    Object.entries(ELEMENTS).map(([k, v]) => [k, v.cssVar])
   );
 
   // สีประจำกลุ่ม MBTI
   const groupColors = Object.fromEntries(
-    Object.entries(GROUPS).map(([k, v]) => [k, v.color])
+    Object.entries(GROUPS).map(([k, v]) => [k, v.cssVar])
   );
 
   return { types, stems, pairs, colors, groupColors };

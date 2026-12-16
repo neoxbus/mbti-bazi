@@ -109,9 +109,11 @@ try {
 
   const finder = JSON.parse(await evaluate(`(() => {
     const out = {};
-    const d = document.getElementById('birthDate');
-    d.value = '1990-05-15';
-    d.dispatchEvent(new Event('change'));
+    const setSel = (id, v) => { const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('change')); };
+    setSel('birthDay', '31'); setSel('birthMonth', '2'); setSel('birthYear', '1990');
+    out.badNote = document.getElementById('birthNote').textContent;
+    out.badStem = !!document.querySelector('[data-pick-stem][aria-pressed="true"]');
+    setSel('birthDay', '15'); setSel('birthMonth', '5');
     document.querySelector('[data-pick-type="INFP"]').click();
     const r = document.getElementById('finderResult');
     out.shown = r.classList.contains('show');
@@ -132,7 +134,9 @@ try {
 
   console.log('เครื่องมือ "หาธาตุของตัวเอง":');
   check('แสดงผลลัพธ์', finder.shown);
+  check('วันที่ไม่มีจริง (31 ก.พ.) เตือนและไม่เลือกเสา', /ไม่มีวันที่ 31 กุมภาพันธ์/.test(finder.badNote || '') && !finder.badStem, finder.badNote);
   check('คำนวณเสาจากวันเกิดได้', /เสาวันเกิด/.test(finder.note || ''), finder.note);
+  check('ข้อความแสดงวันเกิดเป็น พ.ศ.', /15 พฤษภาคม พ\.ศ\. 2533/.test(finder.note || ''), finder.note);
   check('เลือกเสาให้อัตโนมัติ', !!finder.stem, finder.stem);
   check('แสดงบทบาทสิบเทพ', !!finder.god, finder.god);
   check('แสดงคะแนน', /\d+/.test(finder.score || ''), finder.score);
@@ -194,7 +198,7 @@ try {
 
   console.log('\nลิงก์ของผล (แชร์ได้):');
   check('เปิดจากลิงก์แล้วแสดงผล', deep.shown === true);
-  check('ขึ้นคู่ที่ถูกต้อง', /ENFJ/.test(deep.title || '') && /แก้ไม้/.test(deep.title || ''), deep.title);
+  check('ขึ้นคู่ที่ถูกต้อง', /ENFJ/.test(deep.title || '') && /เจี่ยไม้/.test(deep.title || ''), deep.title);
   check('คะแนนตรงกับหน้าคู่', !!deep.score, deep.score);
   check('ปุ่ม MBTI ถูกเลือก', deep.typePressed === 'true');
   check('ปุ่มเสาถูกเลือก', deep.stemPressed === 'true');

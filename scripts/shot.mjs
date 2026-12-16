@@ -114,6 +114,8 @@ try {
   await ws.opened;
   await ws.send('Page.enable');
   await ws.send('Runtime.enable');
+  // ธีมของภาพ: ตั้งด้วยตัวแปร THEME=light หรือ dark (ค่าเริ่มต้น dark)
+  await ws.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: process.env.THEME === 'light' ? 'light' : 'dark' }] });
   await ws.send('Emulation.setDeviceMetricsOverride', {
     width: Number(width), height: Number(height), deviceScaleFactor: 1, mobile: Number(width) < 700,
   });

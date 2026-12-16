@@ -112,7 +112,7 @@ ok('หัวตารางมี 11 คอลัมน์', b.totalTh === 11, 
 ok('หัวมุมซ้าย (MBTI \\ เสา) มองเห็นอยู่', b.cornerHidden === false);
 ok('นับได้ 160 คู่ตอนเริ่ม', b.count === '160', `ได้ ${b.count}`);
 
-// กรองตามธาตุน้ำ (มี 2 เสาน้ำ = เกิงน้ำ, กุ้ยน้ำ)
+// กรองตามธาตุน้ำ (มี 2 เสาน้ำ = เกิงน้ำ, กุ่ยน้ำ)
 await ev(`document.querySelector('[data-filter-element="water"]').click()`);
 await sleep(400);
 const after = await ev(`(() => {
@@ -185,6 +185,23 @@ const order = JSON.parse(await ev(`(() => {
 console.log('กรองดินก่อนแล้วค่อยกรอง SJ:', JSON.stringify(order));
 ok('SJ + ดิน = 8 คู่ ไม่ว่าจะกดตัวกรองมาก่อนหรือหลัง', order.visibleCells === 8 && order.count === '8',
   JSON.stringify(order));
+
+// แต่ละกลุ่ม MBTI ต้องเห็นครบ 4 แถว 40 คู่ — และหัวตารางต้องไม่ลอยทับแถวแรก
+await ev(`document.querySelector('[data-filter-element="all"]').click()`);
+for (const g of ['all', 'NT', 'NF', 'SJ', 'SP']) {
+  await ev(`document.querySelector('[data-filter-group="${g}"]').click()`);
+  await ev(`window.scrollTo(0, 0)`);
+  await sleep(300);
+  const r = JSON.parse(await ev(`(() => {
+    const rows = [...document.querySelectorAll('#matrix tbody tr')].filter(tr => !tr.hidden);
+    const head = document.querySelector('#matrix thead th').getBoundingClientRect();
+    const covered = rows.filter(tr => tr.getBoundingClientRect().top < head.bottom - 1).length;
+    return JSON.stringify({ rows: rows.length, covered, count: document.getElementById('matrixCount').textContent });
+  })()`));
+  const want = g === 'all' ? 16 : 4;
+  ok(`กลุ่ม ${g}: เห็น ${want} แถว ${want * 10} คู่ ไม่มีแถวถูกหัวตารางทับ`,
+    r.rows === want && r.count === String(want * 10) && r.covered === 0, JSON.stringify(r));
+}
 
 chrome.kill();
 await sleep(200);

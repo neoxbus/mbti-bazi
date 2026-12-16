@@ -1,0 +1,62 @@
+// วงแหวนห้าธาตุ — แผนภาพ SVG นิ่ง แสดงวงจรหล่อเลี้ยง (相生) และวงจรควบคุม (相克)
+import { ELEMENTS, ELEMENT_ORDER, GENERATES, OVERCOMES } from '../data/elements.js';
+
+const C = 180; // จุดศูนย์กลาง
+const R = 130; // รัศมีวงที่จุดธาตุวางอยู่
+const NODE_R = 32; // รัศมีจุดธาตุ
+const GAP = 38; // ระยะที่เส้นเว้นจากศูนย์กลางจุดธาตุ (รัศมีจุด + ช่องว่าง)
+
+const n = (v) => Number(v.toFixed(1));
+const rad = (deg) => (deg * Math.PI) / 180;
+// มุมของธาตุลำดับที่ i — เริ่มที่ด้านบน (−90°) เรียงตามเข็มนาฬิกา
+const angleOf = (i) => -90 + i * 72;
+const point = (deg, r = R) => ({ x: n(C + r * Math.cos(rad(deg))), y: n(C + r * Math.sin(rad(deg))) });
+
+export function elementRing() {
+  const pos = Object.fromEntries(ELEMENT_ORDER.map((k, i) => [k, { ...point(angleOf(i)), angle: angleOf(i) }]));
+  // มุมที่ต้องเว้นบนเส้นโค้ง เพื่อไม่ให้เส้นทับจุดธาตุ
+  const trim = (2 * Math.asin(GAP / (2 * R)) * 180) / Math.PI;
+
+  const gen = ELEMENT_ORDER.map((k) => {
+    const a = point(pos[k].angle + trim);
+    const b = point(pos[GENERATES[k]].angle - trim);
+    return `<path class="ring-gen" d="M${a.x} ${a.y} A${R} ${R} 0 0 1 ${b.x} ${b.y}" marker-end="url(#ringArrowGen)"></path>`;
+  }).join('\n      ');
+
+  const ctl = ELEMENT_ORDER.map((k) => {
+    const from = pos[k];
+    const to = pos[OVERCOMES[k]];
+    const len = Math.hypot(to.x - from.x, to.y - from.y);
+    const ux = (to.x - from.x) / len;
+    const uy = (to.y - from.y) / len;
+    return `<line class="ring-ctl" x1="${n(from.x + ux * GAP)}" y1="${n(from.y + uy * GAP)}" x2="${n(to.x - ux * GAP)}" y2="${n(to.y - uy * GAP)}" marker-end="url(#ringArrowCtl)"></line>`;
+  }).join('\n      ');
+
+  const nodes = ELEMENT_ORDER.map((k) => {
+    const el = ELEMENTS[k];
+    const p = pos[k];
+    return `<g class="ring-node">
+        <circle cx="${p.x}" cy="${p.y}" r="${NODE_R}" style="stroke:${el.cssVar}"></circle>
+        <text class="ring-hanzi" x="${p.x}" y="${n(p.y + 3)}" style="fill:${el.cssVar};color:${el.cssVar}">${el.hanzi}</text>
+        <text class="ring-name" x="${p.x}" y="${n(p.y + 20)}">${el.thai}</text>
+      </g>`;
+  }).join('\n      ');
+
+  const genText = ELEMENT_ORDER.map((k) => `${ELEMENTS[k].thai}หล่อเลี้ยง${ELEMENTS[GENERATES[k]].thai}`).join(' ');
+  const ctlText = ELEMENT_ORDER.map((k) => `${ELEMENTS[k].thai}ควบคุม${ELEMENTS[OVERCOMES[k]].thai}`).join(' ');
+
+  return `<figure class="element-ring">
+    <svg viewBox="0 0 360 360" role="img" aria-labelledby="ringTitle ringDesc">
+      <title id="ringTitle">วงจรห้าธาตุ</title>
+      <desc id="ringDesc">วงจรหล่อเลี้ยง: ${genText} วงจรควบคุม: ${ctlText}</desc>
+      <defs>
+        <marker id="ringArrowGen" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path class="ring-arrow-gen" d="M0 0.5 L9 5 L0 9.5 Z"></path></marker>
+        <marker id="ringArrowCtl" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path class="ring-arrow-ctl" d="M0 0.5 L7 4 L0 7.5 Z"></path></marker>
+      </defs>
+      ${ctl}
+      ${gen}
+      ${nodes}
+    </svg>
+    <figcaption>เส้นวงนอก: หล่อเลี้ยง · เส้นประด้านใน: ควบคุม</figcaption>
+  </figure>`;
+}

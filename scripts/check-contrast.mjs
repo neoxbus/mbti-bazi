@@ -13,6 +13,8 @@ const PAGES = [
   '/stems/jia/', '/stems/gui/', '/elements/', '/tengods/', '/about/', '/404.html',
 ];
 const WIDTHS = [1440, 768, 390];
+// ตรวจทั้งธีมมืดและธีมสว่าง (เว็บเลือกธีมตามการตั้งค่าของเครื่องเมื่อผู้ใช้ยังไม่เคยเลือก)
+const THEMES = ['dark', 'light'];
 
 const port = 9800 + Math.floor(Math.random() * 150);
 const profile = mkdtempSync(join(tmpdir(), 'cany-contrast-'));
@@ -159,11 +161,21 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
 
+  for (const theme of THEMES) {
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   for (const w of WIDTHS) {
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 700 });
     for (const pg of PAGES) {
       await send('Page.navigate', { url: BASE + pg });
-      await sleep(1100);
+      // รอจนหน้าที่ขอโหลดเสร็จและฟอนต์พร้อม แทนการรอเวลาตายตัว (กันการวัดตอนหน้ายังโหลดไม่ครบ)
+      for (let i = 0; i < 80; i++) {
+        const ready = await evaluate(
+          `location.pathname === ${JSON.stringify(pg)} && document.readyState === 'complete' && document.fonts.status === 'loaded'`
+        );
+        if (ready === true) break;
+        await sleep(100);
+      }
+      await sleep(400);
       const raw = await evaluate(AUDIT);
       if (!raw) { console.log(`  NO-RESULT ${pg} @${w}`); problems++; continue; }
       const d = JSON.parse(raw);
@@ -176,10 +188,11 @@ try {
       }
       if (bad.length) {
         problems++;
-        console.log(`  ISSUE ${pg} @${w}: ${bad.join(' | ')}`);
+        console.log(`  ISSUE [${theme}] ${pg} @${w}: ${bad.join(' | ')}`);
       }
     }
-    console.log(`  ตรวจ ${PAGES.length} หน้า @${w}px เสร็จ`);
+    console.log(`  ตรวจ ${PAGES.length} หน้า @${w}px ธีม ${theme} เสร็จ`);
+  }
   }
 } catch (err) {
   console.error('ล้มเหลว:', err.message);

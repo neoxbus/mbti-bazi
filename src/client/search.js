@@ -41,18 +41,18 @@
       label: t[0] + ' · ' + t[1],
       hint: t[3],
       url: t[4],
-      color: IDX.groupColors[t[2]] || '#e6c07a',
+      color: IDX.groupColors[t[2]] || 'var(--brand-ink)',
       blob: norm(t[0] + t[1] + t[2] + t[3]),
     });
   });
 
   IDX.stems.forEach(function (s) {
     ALL.push({
-      group: '10 เสาแบบ bazi',
+      group: '10 เสาในศาสตร์ปาจื้อ',
       label: s[1] + ' · ' + s[2],
       hint: 'ธาตุ' + s[4] + ' · ' + s[5],
       url: s[6],
-      color: IDX.colors[s[3]] || '#e6c07a',
+      color: IDX.colors[s[3]] || 'var(--brand-ink)',
       blob: norm(s[0] + s[1] + s[2] + s[3] + s[4] + s[5]),
     });
   });
@@ -65,7 +65,7 @@
       label: p[0] + ' × ' + s[2],
       hint: 'คะแนน ' + p[2] + '/100 · ธาตุ' + s[4],
       url: p[3],
-      color: IDX.colors[s[3]] || '#e6c07a',
+      color: IDX.colors[s[3]] || 'var(--brand-ink)',
       blob: norm(p[0] + t[1] + p[1] + s[1] + s[2] + s[3] + s[4] + s[5]),
     });
   });
@@ -76,7 +76,7 @@
 
     if (!query) {
       results.innerHTML =
-        '<p class="search-empty">พิมพ์ชื่อ MBTI, ชื่อเสา หรือชื่อธาตุ เช่น <b>ENFJ</b>, <b>แก้ไม้</b>, <b>甲</b>, <b>ไม้</b></p>';
+        '<p class="search-empty">พิมพ์ชื่อ MBTI, ชื่อเสา หรือชื่อธาตุ เช่น <b>ENFJ</b>, <b>เจี่ยไม้</b>, <b>甲</b>, <b>ไม้</b></p>';
       return;
     }
 

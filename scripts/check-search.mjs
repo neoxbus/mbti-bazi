@@ -112,7 +112,7 @@ try {
   const fonts = JSON.parse(await evaluate(`(() => {
     const out = {};
     out.loaded = Array.from(document.fonts).map(f => f.family + '/' + f.weight + '/' + f.status);
-    out.hasThai = document.fonts.check('16px "IBM Plex Sans Thai"', 'ทดสอบ');
+    out.hasThai = document.fonts.check('16px "IBM Plex Sans Thai Looped"', 'ทดสอบ');
     out.hasHanzi = document.fonts.check('16px "Noto Sans SC"', '甲');
     out.res = performance.getEntriesByType('resource')
       .map(r => r.name).filter(n => n.includes('/assets/fonts/'));
@@ -133,13 +133,13 @@ try {
     }
     out.glyphA = draw('甲', '48px "Noto Sans SC"');
     out.glyphB = draw('甲', '48px "__no_such_font__"');
-    out.thaiA = draw('ก', '48px "IBM Plex Sans Thai"');
+    out.thaiA = draw('ก', '48px "IBM Plex Sans Thai Looped"');
     out.thaiB = draw('ก', '48px "__no_such_font__"');
     return JSON.stringify(out);
   })()`));
 
   console.log('ฟอนต์ที่ฝังไว้ในเว็บ:');
-  check('โหลดฟอนต์ไทย IBM Plex Sans Thai', fonts.hasThai === true);
+  check('โหลดฟอนต์ไทย IBM Plex Sans Thai Looped', fonts.hasThai === true);
   check('โหลดฟอนต์จีน Noto Sans SC', fonts.hasHanzi === true);
   check('ดึงไฟล์ฟอนต์จากเว็บเอง', fonts.res.length >= 2, `${fonts.res.length} ไฟล์`);
   check('ไม่มีการดึงฟอนต์จากข้างนอก', fonts.external.length === 0, fonts.external.join(','));
@@ -173,7 +173,7 @@ try {
 
     out.enfj = type('enfj').slice(0, 3);
     out.enfjCount = type('enfj').length;
-    out.jia = type('แก้ไม้').slice(0, 3);
+    out.jia = type('เจี่ยไม้').slice(0, 3);
     out.hanzi = type('甲').slice(0, 3);
     out.element = type('ไม้').length;
     out.nonsense = type('zzzzz').length;
@@ -198,7 +198,7 @@ try {
   check('โฟกัสไปที่ช่องพิมพ์', search.focused === true);
   check('ค้น "enfj" เจอ', search.enfjCount >= 1, `${search.enfjCount} รายการ`);
   check('ค้น "enfj" ลิงก์ไปหน้าที่ถูกต้อง', (search.enfj[0]?.href || '').startsWith('/mbti/enfj/') || (search.enfj[0]?.href || '').startsWith('/pair/enfj-'), search.enfj[0]?.href);
-  check('ค้น "แก้ไม้" เจอ', (search.jia || []).length >= 1, (search.jia || []).map((x) => x.label).join(' / '));
+  check('ค้น "เจี่ยไม้" เจอ', (search.jia || []).length >= 1, (search.jia || []).map((x) => x.label).join(' / '));
   check('ค้น "甲" เจอ', (search.hanzi || []).length >= 1, (search.hanzi || []).map((x) => x.label).join(' / '));
   check('ค้นชื่อธาตุ "ไม้" เจอหลายรายการ', search.element >= 10, `${search.element} รายการ`);
   check('ค้นคำที่ไม่มี ไม่ต้องเจออะไร', search.nonsense === 0);

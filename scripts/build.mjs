@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { TYPES } from '../src/data/mbti.js';
 import { STEMS } from '../src/data/stems.js';
 import { ALL_PAIRS } from '../src/data/pairs.js';
-import { layout } from '../src/lib/layout.js';
+import { layout, SITE_URL } from '../src/lib/layout.js';
 import { searchIndexJs } from '../src/lib/search-index.js';
 import {
   homePage,
@@ -25,17 +25,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const dist = join(root, 'dist');
 
-// โดเมนไซต์ — ตั้งค่าผ่าน env SITE_URL ตอน build (บน Vercel ให้ใส่ใน Project Settings > Environment Variables)
-// ถ้าไม่ได้ตั้งจะเดาโดเมนจากตัวแปรที่ Vercel ส่งมาให้ แล้วค่อย fallback เป็น example.com
-const vercelHost =
-  process.env.VERCEL_ENV === 'production'
-    ? process.env.VERCEL_PROJECT_PRODUCTION_URL
-    : process.env.VERCEL_URL;
-const siteUrl = (
-  process.env.SITE_URL ||
-  (vercelHost ? `https://${vercelHost}` : '') ||
-  'https://example.com'
-).replace(/\/$/, '');
+// โดเมนไซต์ — คำนวณใน src/lib/layout.js (ใช้ร่วมกับ og:image)
+const siteUrl = SITE_URL;
 
 let pages = 0;
 const sitemap = [];
@@ -73,7 +64,7 @@ mkdirSync(dist, { recursive: true });
   page('index.html', {
     title: null,
     description:
-      'อ่านความสัมพันธ์ระหว่างบุคลิกภาพ MBTI 16 ชนิด กับ 10 เสาแบบ bazi (天干) ครบ 160 คู่ พร้อมคำนวณธาตุของตัวเองจากวันเกิด',
+      'อ่านความสัมพันธ์ระหว่างบุคลิกภาพ MBTI 16 ชนิด กับ 10 เสาในศาสตร์ปาจื้อ (天干) ครบ 160 คู่ พร้อมคำนวณธาตุของตัวเองจากวันเกิด',
     active: 'home',
     body,
     scripts,
@@ -85,7 +76,7 @@ mkdirSync(dist, { recursive: true });
   const { body } = matrixPage();
   page('matrix/index.html', {
     title: 'ตาราง 160 คู่ MBTI × 10 เสา',
-    description: 'ตารางคะแนนความสัมพันธ์ของ MBTI 16 ชนิด กับ 10 เสาแบบ bazi ครบทุกคู่',
+    description: 'ตารางคะแนนความสัมพันธ์ของ MBTI 16 ชนิด กับ 10 เสาในศาสตร์ปาจื้อ ครบทุกคู่',
     active: 'matrix',
     body,
   });
@@ -96,7 +87,7 @@ mkdirSync(dist, { recursive: true });
   const { body } = mbtiIndexPage();
   page('mbti/index.html', {
     title: 'MBTI 16 ชนิด',
-    description: 'บุคลิกภาพ MBTI ทั้ง 16 แบบ พร้อมเสาธาตุแบบ bazi ที่เข้ากันในแต่ละแบบ',
+    description: 'บุคลิกภาพ MBTI ทั้ง 16 แบบ พร้อมเสาธาตุในศาสตร์ปาจื้อ ที่เข้ากันในแต่ละแบบ',
     active: 'mbti',
     body,
   });
@@ -106,8 +97,8 @@ mkdirSync(dist, { recursive: true });
 for (const t of TYPES) {
   const { body } = mbtiPage(t);
   page(`mbti/${t.code.toLowerCase()}/index.html`, {
-    title: `${t.code} ${t.nameTh} — คู่กับ 10 เสา bazi`,
-    description: `${t.code} (${t.nameTh}) ${t.tagline} — ดูความสัมพันธ์กับ 10 เสาแบบ bazi พร้อมคะแนนและคำอ่าน`,
+    title: `${t.code} ${t.nameTh} — คู่กับ 10 เสาในศาสตร์ปาจื้อ`,
+    description: `${t.code} (${t.nameTh}) ${t.tagline} — ดูความสัมพันธ์กับ 10 เสาในศาสตร์ปาจื้อ พร้อมคะแนนและคำอ่าน`,
     active: 'mbti',
     body,
   });
@@ -117,8 +108,8 @@ for (const t of TYPES) {
 {
   const { body } = stemsIndexPage();
   page('stems/index.html', {
-    title: '10 เสาแบบ bazi (天干)',
-    description: '10 เสาแบบ bazi — ไม้ ไฟ ดิน โลหะ น้ำ แบ่งหยางและหยิน',
+    title: '10 เสาในศาสตร์ปาจื้อ (天干)',
+    description: '10 เสาในศาสตร์ปาจื้อ — ไม้ ไฟ ดิน โลหะ น้ำ แบ่งหยางและหยิน',
     active: 'stems',
     body,
   });
@@ -152,8 +143,8 @@ for (const p of ALL_PAIRS) {
 {
   const { body } = elementsPage();
   page('elements/index.html', {
-    title: 'ธาตุทั้งห้า และวงจรของมัน',
-    description: 'ไม้ ไฟ ดิน โลหะ น้ำ — วงจรหล่อเลี้ยงและวงจรควบคุมในระบบ bazi',
+    title: 'ธาตุทั้งห้า และวงจรความสัมพันธ์ของธาตุ',
+    description: 'ไม้ ไฟ ดิน โลหะ น้ำ — วงจรหล่อเลี้ยงและวงจรควบคุมในศาสตร์ปาจื้อ',
     active: 'elements',
     body,
   });
@@ -164,7 +155,7 @@ for (const p of ALL_PAIRS) {
   const { body } = tengodsPage();
   page('tengods/index.html', {
     title: 'สิบเทพ (十神) — บทบาทของเสาทั้งสิบ',
-    description: 'กติกาสิบเทพของระบบ bazi — ทุกเสามีบทบาทต่อเสาวันของแต่ละคนอย่างไร',
+    description: 'สิบเทพในศาสตร์ปาจื้อคืออะไร — อธิบายครบทั้ง 10 บทบาท ความหมาย ข้อดี ข้อระวัง และวิธีหาจากธาตุประจำตัวของคุณ',
     active: 'tengods',
     body,
   });
@@ -175,7 +166,7 @@ for (const p of ALL_PAIRS) {
   const { body } = aboutPage();
   page('about/index.html', {
     title: 'ที่มาของข้อมูล',
-    description: 'ที่มาของข้อมูล MBTI 16 ชนิด กับ 10 เสาแบบ bazi และวิธีคำนวณคะแนน 160 คู่',
+    description: 'ที่มาของข้อมูล MBTI 16 ชนิด กับ 10 เสาในศาสตร์ปาจื้อ และวิธีคำนวณคะแนน 160 คู่',
     active: 'about',
     body,
   });
@@ -188,7 +179,7 @@ write(
     title: 'ไม่พบหน้านี้',
     description: 'ไม่พบหน้าที่คุณต้องการ',
     body: `<section class="section wrap wrap-narrow" style="text-align:center">
-      <div class="kicker" style="color:var(--gold);letter-spacing:0.14em;font-size:0.82rem">404</div>
+      <div class="kicker" style="color:var(--brand-ink);letter-spacing:0.14em;font-size:0.82rem">404</div>
       <h1 style="margin-top:10px">ไม่พบหน้านี้</h1>
       <p style="color:var(--ink-2)">ลิงก์อาจไม่ถูกต้อง หรือหน้าถูกย้าย</p>
       <a class="btn btn-primary" href="/">กลับหน้าแรก</a>
@@ -209,14 +200,21 @@ writeFileSync(join(dist, 'assets/search-index.js'), searchIndexJs(), 'utf8');
 // ฟอนต์ที่ฝังไว้ในเว็บเอง — ให้หน้าตาเหมือนกันทุกเครื่องและใช้งานแบบออฟไลน์ได้
 cpSync(join(root, 'src/assets/fonts'), join(dist, 'assets/fonts'), { recursive: true });
 
-// favicon เป็นกราฟิก/สัญลักษณ์ เรียงสีห้าธาตุ
+// ภาพแบรนด์ Destiny Code — โลโก้ (ใช้ทุกหน้า) และภาพ banner (ใช้เฉพาะหน้าแรกกับ og:image)
+cpSync(join(root, 'src/assets/brand'), join(dist, 'assets/brand'), { recursive: true });
+cpSync(join(root, 'src/assets/mbti'), join(dist, 'assets/mbti'), { recursive: true });
+
+// favicon — วงแหวนไล่สีม่วง-ชมพูกับอักษร DC (โลโก้จริงย่อเหลือ 32px แล้วอ่านไม่ออก)
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#121022"/>
-  <circle cx="32" cy="32" r="19" fill="none" stroke="#e6c07a" stroke-width="3"/>
-  <circle cx="32" cy="15" r="5" fill="#4fb783"/>
-  <circle cx="47" cy="40" r="5" fill="#ff6f59"/>
-  <circle cx="32" cy="50" r="5" fill="#d8a33c"/>
-  <circle cx="17" cy="40" r="5" fill="#5b93f5"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8056E8"/>
+      <stop offset="1" stop-color="#D84EAD"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#111321"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="url(#g)" stroke-width="3"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="700" fill="#F1EEF8" letter-spacing="-1">DC</text>
 </svg>`;
 writeFileSync(join(dist, 'assets/favicon.svg'), favicon, 'utf8');
 

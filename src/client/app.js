@@ -13,6 +13,39 @@
     });
   }
 
+  // ---------- สลับธีมสว่าง/มืด ----------
+  // ค่าเริ่มต้นถูกตั้งไว้แล้วโดยสคริปต์ใน <head> — ตรงนี้ดูแลปุ่มและจำค่าที่ผู้ใช้เลือก
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  function currentTheme() { return rootEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function labelTheme() {
+    if (!themeBtn) return;
+    var text = currentTheme() === 'light' ? 'เปลี่ยนเป็นธีมมืด' : 'เปลี่ยนเป็นธีมสว่าง';
+    themeBtn.setAttribute('aria-label', text);
+    themeBtn.setAttribute('title', text);
+  }
+  labelTheme();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var next = currentTheme() === 'light' ? 'dark' : 'light';
+      rootEl.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      labelTheme();
+    });
+  }
+  // ถ้าผู้ใช้ยังไม่เคยเลือกเอง ให้เปลี่ยนตามเครื่องเมื่อเครื่องสลับโหมด
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: light)');
+    var onSystemChange = function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (err) {}
+      if (saved === 'light' || saved === 'dark') return;
+      rootEl.setAttribute('data-theme', e.matches ? 'light' : 'dark');
+      labelTheme();
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+  }
+
   // ---------- ตัวกรองตาราง 16 × 10 ----------
   var matrix = document.getElementById('matrix');
   if (matrix) {
@@ -80,7 +113,7 @@
     pairList.forEach(function (p) { pairs[p.t + '|' + p.s] = p; });
     var state = { type: null, stem: null };
 
-    var TONE = { peak: '#4fd6a0', high: '#7fd06a', good: '#e6c07a', mixed: '#e08b5a', hard: '#c96a6a' };
+    var TONE = { peak: 'var(--peak)', high: 'var(--high)', good: 'var(--good)', mixed: 'var(--mixed)', hard: 'var(--hard)' };
 
     function esc(s) {
       return String(s == null ? '' : s)
@@ -91,7 +124,9 @@
     var typeButtons = Array.prototype.slice.call(finder.querySelectorAll('[data-pick-type]'));
     var stemButtons = Array.prototype.slice.call(finder.querySelectorAll('[data-pick-stem]'));
     var result = document.getElementById('finderResult');
-    var dateInput = document.getElementById('birthDate');
+    var daySel = document.getElementById('birthDay');
+    var monthSel = document.getElementById('birthMonth');
+    var yearSel = document.getElementById('birthYear');
     var dateNote = document.getElementById('birthNote');
 
     function pickType(code) {
@@ -108,7 +143,8 @@
         b.setAttribute('aria-pressed', b.dataset.pickStem === key ? 'true' : 'false');
       });
       if (!fromCalc && dateNote) {
-        dateNote.textContent = 'เลือกเองแทนคำนวณจากวันเกิด — ถ้าอยากให้คำนวณใหม่ ให้กรอกวันเกิดอีกครั้ง';
+        dateNote.textContent = 'เลือกเองแทนคำนวณจากวันเกิด — ถ้าอยากให้คำนวณใหม่ ให้เลือกวันเกิดอีกครั้ง';
+        dateNote.classList.remove('is-error');
       }
       render();
     }
@@ -181,24 +217,38 @@
     });
 
     // คำนวณเสาวันเกิดจากวันเกิด
-    if (dateInput) {
-      dateInput.addEventListener('change', function () {
-        var v = dateInput.value;
-        if (!v) {
-          if (dateNote) dateNote.textContent = '';
+    if (daySel && monthSel && yearSel) {
+      var setNote = function (text, isError) {
+        if (!dateNote) return;
+        dateNote.textContent = text;
+        dateNote.classList.toggle('is-error', !!isError);
+      };
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var onBirthChange = function () {
+        var d = parseInt(daySel.value, 10);
+        var m = parseInt(monthSel.value, 10);
+        var y = parseInt(yearSel.value, 10);
+        if (!d || !m || !y) { setNote('', false); return; }
+        var monthName = monthSel.options[monthSel.selectedIndex].text;
+        var dt = new Date(y, m - 1, d);
+        if (dt.getMonth() !== m - 1 || dt.getDate() !== d) {
+          setNote('ไม่มีวันที่ ' + d + ' ' + monthName + ' ในปี พ.ศ. ' + (y + 543) + ' — ลองเลือกวันใหม่', true);
           return;
         }
-        var calc = window.__BAZI__ ? window.__BAZI__(v) : null;
+        if (dt.getTime() > Date.now()) {
+          setNote('วันที่นี้ยังมาไม่ถึง — ลองตรวจปีเกิดอีกครั้ง', true);
+          return;
+        }
+        var calc = window.__BAZI__ ? window.__BAZI__(y + '-' + pad(m) + '-' + pad(d)) : null;
         if (!calc) {
-          if (dateNote) dateNote.textContent = 'วันที่ไม่ถูกต้อง กรอกปี 1900-2100';
+          setNote('คำนวณวันนี้ไม่ได้ — ลองเลือกวันเกิดใหม่', true);
           return;
         }
-        if (dateNote) {
-          dateNote.textContent = 'วันเกิด ' + v + ' → เสาวันเกิด ' + calc.stem + ' ' + calc.branch +
-            ' (ธาตุ' + calc.elementTh + ' ' + calc.polarityTh + ') · ปีนักษัตร' + calc.zodiac;
-        }
+        setNote('วันเกิด ' + d + ' ' + monthName + ' พ.ศ. ' + (y + 543) + ' → เสาวันเกิด ' + calc.stem + ' ' + calc.branch +
+          ' (ธาตุ' + calc.elementTh + ' ' + calc.polarityTh + ') · ปีนักษัตร' + calc.zodiac, false);
         pickStem(calc.stemKey, true);
-      });
+      };
+      [daySel, monthSel, yearSel].forEach(function (s) { s.addEventListener('change', onBirthChange); });
     }
 
     // เปิดจากลิงก์ที่มี ?type=...&stem=... เช่น ลิงก์ที่แชร์ต่อไปได้

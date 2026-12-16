@@ -77,9 +77,10 @@ function fileName(family, weight, tag) {
 const jobs = [];
 
 // ---------- IBM Plex Sans Thai (ตัวไทย + ตัวละติน) ----------
-{
+// แบบไม่มีหัว (IBM Plex Sans Thai) ใช้กับหัวข้อ · แบบมีหัว (Looped) ใช้กับเนื้อความที่ต้องอ่าน
+for (const family of ['IBM+Plex+Sans+Thai', 'IBM+Plex+Sans+Thai+Looped']) {
   const css = await googleCss(
-    'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap'
+    `https://fonts.googleapis.com/css2?family=${family}:wght@400;500;600;700&display=swap`
   );
   for (const f of parseFaces(css)) {
     const tag = /U\+0E01-0E5B/.test(f.unicodeRange) ? 'thai' : 'latin';
@@ -94,7 +95,9 @@ const jobs = [];
   const css = await googleCss(
     `https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&text=${encodeURIComponent(CJK_TEXT)}`
   );
-  for (const f of parseFaces(css)) jobs.push({ ...f, tag: 'subset', variable: true });
+  // ไฟล์ครอบคลุมน้ำหนัก 400–700 แต่ประกาศเป็น 500–700 โดยตั้งใจ:
+  // อักษรจีนที่ปนอยู่ในประโยคน้ำหนักปกติ (400) จะถูกดันขึ้นเป็น 500 เอง ให้หนาเท่าตัวไทยรอบข้าง
+  for (const f of parseFaces(css)) jobs.push({ ...f, tag: 'subset', variable: true, cssWeight: '500 700' });
 }
 
 // ---------- ดาวน์โหลด ----------
@@ -131,7 +134,7 @@ const faces = [...byHash.values()].map((f) => {
     : f.variable
       ? `${weights[0]} ${weights[weights.length - 1]}`
       : weights[0];
-  return { ...f, weight, range: f.tag === 'subset' ? compactRange(f.unicodeRange) : f.unicodeRange };
+  return { ...f, weight: f.cssWeight || weight, range: f.tag === 'subset' ? compactRange(f.unicodeRange) : f.unicodeRange };
 });
 
 const css = [

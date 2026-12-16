@@ -130,7 +130,8 @@ try {
 
     const inlineNav = m.navDisplay !== 'none';
     const navFits = !inlineNav || m.navRight <= m.barRight + 1;
-    const noOverlap = !inlineNav || m.navLeft >= m.searchRight - 1;
+    // เมนูอยู่กลางแถบ ปุ่มค้นหาอยู่ขวา — ต้องไม่ทับกันไม่ว่าอยู่ฝั่งไหน
+    const noOverlap = !inlineNav || m.navLeft >= m.searchRight - 1 || m.navRight <= m.searchLeft + 1;
     const ok = navFits && noOverlap && !m.docOverflow && m.headerH <= 70;
     const note = `bar=${Math.round(m.barW)}(right ${Math.round(m.barRight)}) ` +
       `nav=${Math.round(m.navLeft)}-${Math.round(m.navRight)} ` +

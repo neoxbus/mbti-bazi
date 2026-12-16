@@ -1,11 +1,16 @@
 import { esc, scoreRing, scoreBar } from '../lib/html.js';
+import { brandLink } from '../lib/layout.js';
+import { elementRing } from '../lib/ring.js';
 import { TYPES, GROUPS } from '../data/mbti.js';
 import { STEMS } from '../data/stems.js';
 import { ELEMENTS, ELEMENT_ORDER } from '../data/elements.js';
 import { ALL_PAIRS, GENERATES, OVERCOMES, SCORE_BANDS } from '../data/pairs.js';
-import { tenGod } from '../data/tengods.js';
+import { tenGod, TEN_GODS } from '../data/tengods.js';
+import { TEN_GOD_GUIDE, TEN_GOD_FAQ } from '../data/tengods-guide.js';
+import { stemArt, stemIcon } from './stem-art.js';
+import { typeArt } from './type-art.js';
 
-const groupAccent = (g) => GROUPS[g].color;
+const groupAccent = (g) => GROUPS[g].cssVar;
 
 // คำอธิบายย่อของระดับคะแนน ใช้ในการ์ดหน้าคู่ — เดิมมีแต่ในตารางท้ายหน้า
 const BAND_NOTE = {
@@ -17,28 +22,42 @@ const BAND_NOTE = {
 };
 
 export function typeCard(t) {
-  return `<a class="card type-card" href="/mbti/${t.code.toLowerCase()}/" style="--accent:${groupAccent(t.group)}">
+  return `<a class="card type-card type-card--${t.group.toLowerCase()}" href="/mbti/${t.code.toLowerCase()}/" style="--accent:${groupAccent(t.group)}">
     <span class="group-tag group-${t.group}">${t.group}</span>
     <div class="code">${t.code}</div>
     <div class="name">${esc(t.nameTh)}</div>
     <p class="tagline">${esc(t.tagline)}</p>
+    ${typeArt(t.code)}
   </a>`;
 }
 
+const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const BUILD_YEAR = new Date().getFullYear();
+// คำอธิบายสั้นของกลุ่ม MBTI ในตัวเลือกหน้าแรก
+const GROUP_BLURB = {
+  NT: 'หยั่งรู้ (<b>N</b>) และใช้เหตุผล (<b>T</b>) — เด่นเรื่องการคิดวิเคราะห์ กลยุทธ์ และความเป็นกลาง',
+  NF: 'หยั่งรู้ (<b>N</b>) และใช้ความรู้สึก (<b>F</b>) — เด่นเรื่องความเห็นอกเห็นใจ การประสานคน และอุดมคติ',
+  SJ: 'อยู่กับปัจจุบัน (<b>S</b>) และมีระเบียบ (<b>J</b>) — เด่นเรื่องการลงมือจริง ความมั่นคง และความรับผิดชอบ',
+  SP: 'อยู่กับปัจจุบัน (<b>S</b>) และยืดหยุ่น (<b>P</b>) — เด่นเรื่องการปรับตัว ความคล่องแคล่ว และการคว้าโอกาส',
+};
+// การ์ดเสา: เรียงทีละธาตุ หยินก่อนหยาง — จอกว้างวางเป็นคอลัมน์ (หยินบน หยางล่าง) จอแคบวางเป็นคู่ซ้ายขวา
+const STEMS_YIN_FIRST = ELEMENT_ORDER.flatMap((e) => ['yin', 'yang'].map((p) => STEMS.find((s) => s.element === e && s.polarity === p)));
+
 export function stemCard(s) {
   const el = ELEMENTS[s.element];
-  return `<a class="card stem-card" href="/stems/${s.key}/" style="--accent:${el.color}">
+  return `<a class="card stem-card" href="/stems/${s.key}/" style="--accent:${el.cssVar}">
     <span class="hanzi">${s.hanzi}</span>
     <div class="stem-name">${esc(s.thai)}</div>
     <div class="stem-meta">${s.pin} · ธาตุ${el.thai} · ${s.polarity === 'yang' ? 'หยาง 阳' : 'หยิน 阴'}</div>
+    <div class="stem-gloss">${esc(s.gloss)}</div>
     <div class="stem-symbol">${esc(s.symbol)}</div>
   </a>`;
 }
 
 export function elementCard(k) {
   const el = ELEMENTS[k];
-  return `<div class="card el-card" style="--accent:${el.color}">
-    <span class="el-hanzi">${el.hanzi}</span>
+  return `<div class="card el-card" style="--accent:${el.cssVar}">
+    <span class="icon-tile el-hanzi">${el.hanzi}</span>
     <div class="el-name">${el.thai}</div>
     <p>${esc(el.core)}</p>
     <div class="cycle">${esc(el.seasons)}</div>
@@ -67,9 +86,58 @@ export function scoreLegend({ compact = false } = {}) {
           <span class="legend-note">${b.note}</span></li>`
       ).join('')}
     </ul>
-    ${compact ? '' : '<p class="legend-foot">คำอ่านทั้งหมดเป็นการตีความของผู้ทำเว็บ โดยใช้กติกาสิบเทพของระบบ bazi จริงเป็นกติกาหลัก — ดูรายละเอียดที่หน้า "ที่มา"</p>'}
+    ${compact ? '' : '<p class="legend-foot">คำอ่านทั้งหมดเป็นการตีความของผู้ทำเว็บ โดยใช้กติกาสิบเทพของศาสตร์ปาจื้อ จริงเป็นกติกาหลัก — ดูรายละเอียดที่หน้า "ที่มา"</p>'}
   </div>`;
 }
+// แถบ "16 × 10 = 160" ในหน้าแรก — แต่ละใบกดไปหน้าของตัวเอง
+// ตารางจิ๋วใช้ระดับคะแนนจริงของทั้ง 160 คู่ (แนวนอน = MBTI 16 แบบ, แนวตั้ง = 10 เสา)
+function pairFormula() {
+  const faces = ['INTJ', 'ENFP', 'ISFJ', 'ESTP'];
+  const stemsOf = (pol) => ELEMENT_ORDER.map((e) => STEMS.find((s) => s.element === e && s.polarity === pol));
+  const cells = ALL_PAIRS.map((p) => {
+    const x = TYPES.findIndex((t) => t.code === p.type);
+    const y = STEMS.findIndex((s) => s.key === p.stem);
+    return `<rect x="${x * 10}" y="${y * 10}" width="8" height="8" rx="2" fill="var(--${p.band.key})"/>`;
+  }).join('');
+  return `<div class="formula">
+    <a class="fm-card" href="/mbti/">
+      <span class="fm-art fm-faces" aria-hidden="true">${faces.map((c) => `<img src="/assets/mbti/${c}.svg" alt="" width="64" height="64" loading="lazy" decoding="async">`).join('')}</span>
+      <span class="fm-num">16</span>
+      <span class="fm-label">บุคลิกภาพ MBTI</span>
+      <span class="fm-go">ดูทั้ง 16 แบบ →</span>
+    </a>
+    <span class="fm-op" aria-hidden="true">×</span>
+    <a class="fm-card" href="/stems/">
+      <span class="fm-art fm-stems" aria-hidden="true">${[...stemsOf('yang'), ...stemsOf('yin')].map((s) => `<b style="color:${ELEMENTS[s.element].cssVar}">${s.hanzi}</b>`).join('')}</span>
+      <span class="fm-num">10</span>
+      <span class="fm-label">เสาธาตุ (天干)</span>
+      <span class="fm-go">ดูทั้ง 10 เสา →</span>
+    </a>
+    <span class="fm-op" aria-hidden="true">=</span>
+    <a class="fm-card fm-card--sum" href="/matrix/">
+      <span class="fm-art" aria-hidden="true"><svg viewBox="0 0 158 98" width="158" height="98">${cells}</svg></span>
+      <span class="fm-num">160</span>
+      <span class="fm-label">คู่ความเข้ากัน</span>
+      <span class="fm-go">เปิดตารางคะแนน →</span>
+    </a>
+  </div>`;
+}
+
+// สัญลักษณ์ประจำเรื่องเหนือหัวข้อหลัก — เป็นภาพล้วน ไม่มีข้อความซ้ำกับหัวข้อ
+function sectionMark(kind) {
+  const art = {
+    home: () => '<span class="sm-text">BAZI × MBTI</span>',
+    mbti: () => `<span class="sm-faces">${['INTJ', 'ENFP', 'ISFJ', 'ESTP'].map((c) => `<img src="/assets/mbti/${c}.svg" alt="" width="44" height="44" decoding="async">`).join('')}</span>`,
+    stems: () => '<svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 2a20 20 0 0 1 0 40a10 10 0 0 1 0-20a10 10 0 0 0 0-20z" fill="currentColor"/><circle cx="22" cy="12" r="3" fill="currentColor"/><circle cx="22" cy="32" r="3" fill="var(--bg)"/></svg>',
+    elements: () => ELEMENT_ORDER.map((e) => `<b style="color:${ELEMENTS[e].cssVar}">${ELEMENTS[e].hanzi}</b>`).join(''),
+    matrix: () => `<svg viewBox="0 0 98 38" width="98" height="38">${TYPES.filter((_, i) => i % 4 === 0).map((t, y) =>
+      STEMS.map((st, x) => `<rect x="${x * 10}" y="${y * 10}" width="8" height="8" rx="2" fill="var(--${ALL_PAIRS.find((p) => p.type === t.code && p.stem === st.key).band.key})"/>`).join('')).join('')}</svg>`,
+    gods: () => '<b>十神</b>',
+    about: () => '<svg viewBox="0 0 48 40" width="48" height="40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 9C19 5 12 4 4 5v27c8-1 15 0 20 4c5-4 12-5 20-4V5c-8-1-15 0-20 4zM24 9v27M10 13c3 0 6 .5 8 1.500M10 20c3 0 6 .5 8 1.500M38 13c-3 0-6 .5-8 1.500M38 20c-3 0-6 .5-8 1.500"/></svg>',
+  }[kind];
+  return `<div class="sec-mark" aria-hidden="true">${art()}</div>`;
+}
+
 export function homePage() {
   const pairData = ALL_PAIRS.map((p) => ({
     t: p.type,
@@ -94,84 +162,92 @@ export function homePage() {
   }));
 
   const body = `<section class="hero wrap">
-  <span class="eyebrow">◈ 16 × 10 = 160 คู่</span>
-  <h1>MBTI 16 ชนิด คู่กับ<br><span class="accent">10 เสา</span> แบบ bazi <span class="accent-hanzi">(天干)</span></h1>
+  ${sectionMark('home')}
+  <h1>รู้ธาตุประจำตัวจากวันเกิด<br>แล้วดูว่าเข้ากับ <span class="accent">MBTI ของคุณ</span> แค่ไหน</h1>
   <p class="lede">
-    บุคลิกภาพ MBTI บอกว่าเราคิดและตัดสินใจอย่างไร ส่วน 10 เสาแบบ bazi บอกว่าพลังงานภายในเราไหลไปทางไหน
-    เว็บนี้อ่านทั้งสองอย่างเข้าหากันด้วยกติกาสิบเทพ (十神) ของระบบ bazi ครบทุกคู่ และคำนวณ "ธาตุของตัวเอง" ให้จากวันเกิดได้เลย
+    เลือก MBTI และวันเกิด — ระบบจะบอกธาตุประจำตัวของคุณตามศาสตร์ปาจื้อ แล้วอ่านความเข้ากันให้ทันที ไม่ต้องรู้ศาสตร์ปาจื้อมาก่อน
   </p>
-  <div class="hero-actions">
-    <a class="btn btn-primary btn-lg" href="/#finder">หา "ธาตุของตัวเอง" →</a>
-    <a class="btn btn-lg" href="/matrix/">ดูตารางทั้ง 160 คู่</a>
-  </div>
-  <div class="hanzi-row" aria-hidden="true">
-    ${STEMS.map((s) => `<span>${s.hanzi}</span>`).join('')}
-  </div>
 </section>
 
-<section class="section wrap" id="finder">
-  <div class="section-head">
-    <div class="kicker">เครื่องมือ</div>
-    <h2>หา "ธาตุของตัวเอง" แล้วอ่านคู่ของคุณ</h2>
-    <p>เลือก MBTI ของคุณ กับเสาธาตุ — ไม่ว่าจะคำนวณจากวันเกิดหรือเลือกเอง ผลจะอัปเดตทันที</p>
-  </div>
-
+<section class="wrap finder-section" id="finder">
   <div class="finder" id="finderRoot">
     <div class="finder-step">
-      <div class="finder-label"><span class="step-num">1</span> คำนวณเสาวันเกิดจากวันเกิด</div>
-      <p class="finder-hint">ใน bazi เสาวันเกิด (日主) คือเสาที่บอกธาตุของตัวคุณ — กรอกวันเกิดแล้วระบบจะเลือกเสาให้</p>
-      <div class="birthday-row">
-        <input type="date" id="birthDate" min="1900-01-01" max="2100-12-31" aria-label="วันเดือนปีเกิด">
-        <span id="birthNote" class="finder-hint" style="margin:0"></span>
-      </div>
+      <div class="finder-label"><span class="step-num">1</span> เลือก MBTI ของคุณ</div>
+      <p class="finder-hint">ถ้ายังไม่รู้ว่าตัวเองเป็นแบบไหน เลือกตามที่รู้สึกว่าใกล้เคียงที่สุดก็ได้ หรือ <a href="https://www.16personalities.com/th/" target="_blank" rel="noopener noreferrer">คลิกที่นี่เพื่อทำแบบทดสอบบุคลิกภาพ<span class="visually-hidden"> (เปิดแท็บใหม่)</span> ↗</a></p>
+      ${Object.values(GROUPS).map((g) => `<div class="type-group" data-group="${g.key.toLowerCase()}">
+        <div class="type-group-title">${esc(g.thai)}</div>
+        <p class="type-group-desc">${GROUP_BLURB[g.key]}</p>
+        <div class="pick-grid pick-grid--types">
+          ${TYPES.filter((t) => t.group === g.key).map((t) => `<button class="pick" type="button" data-pick-type="${t.code}" data-group="${g.key.toLowerCase()}" aria-pressed="false" title="${esc(t.tagline)}">
+            <span class="tp-name">${esc(t.nameTh)}</span><span class="tp-code">${t.code}</span><img class="tp-art" src="/assets/mbti/${t.code}.svg" alt="" width="40" height="40" loading="lazy" decoding="async"></button>`).join('')}
+        </div>
+      </div>`).join('')}
     </div>
 
     <div class="finder-step">
-      <div class="finder-label"><span class="step-num">2</span> เลือก MBTI ของคุณ</div>
-      <p class="finder-hint">ถ้ายังไม่รู้ว่าตัวเองเป็นแบบไหน เลือกตามที่รู้สึกว่าใกล้เคียงที่สุดก็ได้</p>
-      <div class="pick-grid">
-        ${TYPES.map((t) => `<button class="pick" type="button" data-pick-type="${t.code}" aria-pressed="false" title="${esc(t.tagline)}">
-          <span>${t.code}</span><span style="font-weight:500;font-size:0.85rem;opacity:0.8">${esc(t.nameTh)}</span></button>`).join('')}
+      <div class="finder-label"><span class="step-num">2</span> หาธาตุประจำตัวของคุณ</div>
+      <p class="finder-hint">เลือกวันเกิด แล้วระบบจะเลือกเสาธาตุประจำตัว (日主) ให้ทันที</p>
+      <div class="birthday-fields" role="group" aria-label="วันเดือนปีเกิด">
+        <label class="birth-field birth-field--day"><span>วัน</span>
+          <select id="birthDay" autocomplete="bday-day">
+            <option value="">วัน</option>
+            ${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
+          </select></label>
+        <label class="birth-field birth-field--month"><span>เดือน</span>
+          <select id="birthMonth" autocomplete="bday-month">
+            <option value="">เดือน</option>
+            ${THAI_MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('')}
+          </select></label>
+        <label class="birth-field birth-field--year"><span>ปีเกิด</span>
+          <select id="birthYear" autocomplete="bday-year">
+            <option value="">ปีเกิด</option>
+            ${Array.from({ length: BUILD_YEAR - 1900 + 1 }, (_, i) => BUILD_YEAR - i).map((y) => `<option value="${y}">พ.ศ. ${y + 543} (${y})</option>`).join('')}
+          </select></label>
       </div>
-    </div>
-
-    <div class="finder-step">
-      <div class="finder-label"><span class="step-num">3</span> เลือกเสาธาตุ</div>
-      <p class="finder-hint">เลือกเองได้ ถ้าอยากดูเสาอื่นที่ไม่ใช่ของตัวเองด้วย</p>
-      <div class="pick-grid">
-        ${STEMS.map((s) => `<button class="pick" type="button" data-pick-stem="${s.key}" aria-pressed="false">
-          <span class="hanzi">${s.hanzi}</span><span>${esc(s.thai)}</span></button>`).join('')}
+      <div id="birthNote" class="birth-note" aria-live="polite"></div>
+      <p class="finder-hint birth-tip">ถ้าเกิดหลัง 23:00 น. ให้เลือกวันถัดไป เพราะศาสตร์ปาจื้อเริ่มนับวันใหม่ตั้งแต่ 23:00 น.</p>
+      <p class="finder-or">หรือเลือกเสาธาตุเอง ถ้ารู้อยู่แล้ว หรืออยากดูเสาธาตุอื่น</p>
+      <div class="pick-grid pick-grid--stems">
+        ${ELEMENT_ORDER.flatMap((e) => ['yang', 'yin'].map((p) => STEMS.find((s) => s.element === e && s.polarity === p))).map((s) => `<button class="pick" type="button" data-pick-stem="${s.key}" aria-pressed="false" title="${esc(s.thai)} · ${esc(s.gloss)}" style="--accent:${ELEMENTS[s.element].cssVar}">
+          <span class="hanzi">${s.hanzi}</span><span class="ps-text"><span class="ps-pol">${ELEMENTS[s.element].thai} · ${s.polarity === 'yang' ? 'หยาง' : 'หยิน'}</span><span class="ps-en">(${s.polarity === 'yang' ? 'Yang' : 'Yin'} ${ELEMENT_EN[s.element]})</span></span><span class="ps-art" aria-hidden="true">${stemIcon(s.key)}</span></button>`).join('')}
       </div>
     </div>
 
     <div class="finder-result" id="finderResult" aria-live="polite"></div>
   </div>
+  <p class="finder-alt">อยากดูภาพรวมทุกคู่ <a href="/matrix/">เปิดตารางทั้ง 160 คู่ →</a></p>
+</section>
+
+<section class="section wrap brand-strip">
+  ${pairFormula()}
+  <img class="hero-banner" src="/assets/brand/destiny-code-banner.webp" width="1672" height="941" alt="Destiny Code — Cosmic Five: Decode the Energy Within" loading="lazy">
 </section>
 
 <section class="section wrap">
   <div class="section-head">
-    <div class="kicker">16 ชนิด</div>
+    ${sectionMark('mbti')}
     <h2>MBTI ทั้ง 16 แบบ</h2>
     <p>แต่ละแบบมีธาตุที่ "ใช้ได้ง่าย" ต่างกัน คลิกเพื่อดูว่าเสาไหนเข้ากับแบบของคุณ</p>
   </div>
-  <div class="grid grid-4">${TYPES.map(typeCard).join('')}</div>
+  <div class="grid grid-4 grid-types grid-compact">${TYPES.map(typeCard).join('')}</div>
 </section>
 
 <section class="section wrap">
   <div class="section-head">
-    <div class="kicker">10 เสา</div>
-    <h2>10 เสาแบบ bazi (天干)</h2>
-    <p>ธาตุ 5 ธาตุ แต่ละธาตุแยกเป็นหยาง (阳) กับหยิน (阴) จึงได้ 10 เสา ความต่างอยู่ที่ "ทำงาน" ไม่ใช่แค่ชนิด</p>
+    ${sectionMark('stems')}
+    <h2>10 เสาในศาสตร์ปาจื้อ (天干)</h2>
+    <p>ธาตุทั้ง 5 แบ่งขั้วเป็นหยางและหยิน เกิดเป็น 10 รูปแบบพลังงาน ในปาจื้อ แม้จะเป็นธาตุเดียวกัน แต่พอต่างขั้วกัน ทั้งนิสัย วิธีแก้ปัญหา และจังหวะการเดินเกมก็เปลี่ยนไปคนละแบบเลยทีเดียว</p>
   </div>
-  <div class="grid grid-4">${STEMS.map(stemCard).join('')}</div>
+  ${stemBoard()}
 </section>
 
 <section class="section wrap">
   <div class="section-head">
-    <div class="kicker">5 ธาตุ</div>
+    ${sectionMark('elements')}
     <h2>ธาตุทั้งห้า</h2>
-    <p>ฐานของทั้งหมด — ไม้หล่อเลี้ยงไฟ ไฟหล่อเลี้ยงดิน ดินหล่อเลี้ยงโลหะ โลหะหล่อเลี้ยงน้ำ และน้ำหล่อเลี้ยงไม้</p>
+    <p>ในศาสตร์ปาจื้อ ธาตุทั้ง 5 เชื่อมโยงและไหลเวียนถึงกัน ต่างหล่อเลี้ยง ส่งเสริม และควบคุมซึ่งกันและกัน เพื่อก่อเกิดความสมดุลแห่งพลัง</p>
   </div>
+  ${elementRing()}
   <div class="element-wheel">${ELEMENT_ORDER.map(elementCard).join('')}</div>
 </section>`;
 
@@ -213,9 +289,9 @@ export function matrixPage() {
   const byType = (code) => ALL_PAIRS.filter((p) => p.type === code);
   const head = STEMS.map((s) => {
     const el = ELEMENTS[s.element];
-    return `<th data-element="${s.element}" scope="col">
-      <span class="stem-head"><b>${s.hanzi}</b><i>${esc(s.thai)}</i>
-      <i style="color:${el.color}">${el.thai}</i></span></th>`;
+    return `<th data-element="${s.element}" scope="col" tabindex="0" data-gloss="${esc(s.thai)} · ${esc(s.gloss)}">
+      <span class="stem-head"><b style="color:${el.cssVar}">${s.hanzi}</b>
+      <i style="color:${el.cssVar}">${el.thai} · ${s.polarity === 'yang' ? 'หยาง' : 'หยิน'}</i></span></th>`;
   }).join('');
 
   const rows = TYPES.map((t) => {
@@ -234,20 +310,20 @@ export function matrixPage() {
   const body = `
 <section class="section wrap">
   <div class="section-head">
-    <div class="kicker">160 คู่</div>
+    ${sectionMark('matrix')}
     <h1>ตารางความสัมพันธ์ทั้งหมด</h1>
-    <p>แถวคือ MBTI 16 ชนิด คอลัมน์คือ 10 เสา ตัวเลขคือคะแนนความสัมพันธ์ คลิกช่องเพื่ออ่านรายละเอียด</p>
+    <p>MBTI ของคุณเข้ากับธาตุไหนที่สุด? หาแถวของคุณ แล้วดูคะแนนกับเสาธาตุทั้ง 10<br><span style="white-space:nowrap">ยิ่งสูงยิ่งเข้ากัน</span> กดที่ตัวเลขเพื่ออ่านเรื่องราวของคู่นั้น</p>
   </div>
 
   <div class="filters">
     <span class="label">กลุ่ม MBTI</span>
     <button class="fbtn" type="button" data-filter-group="all" aria-pressed="true">ทั้งหมด</button>
-    ${Object.values(GROUPS).map((g) => `<button class="fbtn" type="button" data-filter-group="${g.key}" aria-pressed="false" style="color:${g.color}">${g.key} · ${esc(g.thai)}</button>`).join('')}
+    ${Object.values(GROUPS).map((g) => `<button class="fbtn" type="button" data-filter-group="${g.key}" aria-pressed="false" style="color:${g.cssVar}">${g.key} · ${esc(g.thai)}</button>`).join('')}
   </div>
   <div class="filters">
     <span class="label">ธาตุ</span>
     <button class="fbtn" type="button" data-filter-element="all" aria-pressed="true">ทั้งหมด</button>
-    ${ELEMENT_ORDER.map((k) => `<button class="fbtn" type="button" data-filter-element="${k}" aria-pressed="false" style="color:${ELEMENTS[k].color}">${ELEMENTS[k].thai} ${ELEMENTS[k].hanzi}</button>`).join('')}
+    ${ELEMENT_ORDER.map((k) => `<button class="fbtn" type="button" data-filter-element="${k}" aria-pressed="false" style="color:${ELEMENTS[k].cssVar}">${ELEMENTS[k].thai} ${ELEMENTS[k].hanzi}</button>`).join('')}
     <span class="label" style="margin-left:auto">แสดง <b id="matrixCount">160</b> คู่</span>
   </div>
 
@@ -275,11 +351,11 @@ export function mbtiIndexPage() {
   const body = `
 <section class="section wrap">
   <div class="section-head">
-    <div class="kicker">16 ชนิด</div>
+    ${sectionMark('mbti')}
     <h1>MBTI ทั้ง 16 แบบ</h1>
     <p>แต่ละแบบมีเสาที่เข้ากันดีที่สุดและเสาที่ต้องระวัง คลิกเพื่อดูครบทั้ง 10 เสา</p>
   </div>
-  <div class="grid grid-4">${TYPES.map(typeCard).join('')}</div>
+  <div class="grid grid-4 grid-types">${TYPES.map(typeCard).join('')}</div>
 </section>`;
   return { body };
 }
@@ -292,7 +368,7 @@ export function mbtiPage(t) {
     const s = STEMS.find((x) => x.key === p.stem);
     const el = ELEMENTS[p.element];
     return `<a class="rank-item" href="/pair/${p.type.toLowerCase()}-${p.stem}/">
-      <span class="rk" style="color:${el.color}">${s.hanzi}</span>
+      <span class="rk" style="color:${el.cssVar}">${s.hanzi}</span>
       <span class="nm">${esc(s.thai)}<small>${p.god.hanzi} ${esc(p.god.thai)}</small></span>
       ${scoreBar(p.score)}
       <span class="sc">${p.score}</span>
@@ -315,7 +391,7 @@ export function mbtiPage(t) {
       <p style="color:var(--ink-2);margin-bottom:10px">${esc(t.tagline)}</p>
       <div class="tag-list">
         <span class="chip" style="color:${groupAccent(t.group)}">กลุ่ม ${t.group} · ${esc(g.thai)}</span>
-        <span class="chip" style="color:var(--gold)">เสาวัน ${t.dayMasterStem.hanzi} ${esc(t.dayMasterStem.thai)}</span>
+        <span class="chip" style="color:var(--brand-ink)">เสาวัน ${t.dayMasterStem.hanzi} ${esc(t.dayMasterStem.thai)}</span>
         ${t.stack.map((f) => `<span class="chip">${f}</span>`).join('')}
       </div>
     </div>
@@ -335,11 +411,11 @@ export function mbtiPage(t) {
       </ul>
     </div>
     <div class="card">
-      <h3>ธาตุที่ ${t.code} รับได้ดีที่สุด</h3>
+      <h3>ธาตุทั้งห้ากับ ${t.code}</h3>
       <p style="color:var(--ink-2)">${esc(t.life)}</p>
       <div class="stat-grid" style="margin-top:16px">
         ${ELEMENT_ORDER.map((k) => `<div class="stat">
-          <div class="k" style="color:${ELEMENTS[k].color}">${ELEMENTS[k].thai} ${ELEMENTS[k].hanzi}</div>
+          <div class="k" style="color:${ELEMENTS[k].cssVar}">${ELEMENTS[k].thai} ${ELEMENTS[k].hanzi}</div>
           <div class="v">${t.affinity[k]}/100</div>
           ${scoreBar(t.affinity[k])}
         </div>`).join('')}
@@ -348,7 +424,6 @@ export function mbtiPage(t) {
   </div>
 
   <div class="section-head">
-    <div class="kicker">10 เสา</div>
     <h2>${t.code} คู่กับเสาไหนได้บ้าง</h2>
     <p>เรียงจากคะแนนสูงไปต่ำ คลิกเพื่ออ่านรายละเอียด</p>
   </div>
@@ -363,13 +438,41 @@ export function stemsIndexPage() {
   const body = `
 <section class="section wrap">
   <div class="section-head">
-    <div class="kicker">10 เสา</div>
-    <h1>10 เสาแบบ bazi (天干)</h1>
-    <p>ธาตุ 5 ธาตุ แบ่งหยาง–หยิน จึงได้ 10 เสา ความต่างอยู่ที่วิธีทำงาน ไม่ใช่แค่ธาตุเดียวกัน</p>
+    ${sectionMark('stems')}
+    <h1>10 เสาในศาสตร์ปาจื้อ (天干)</h1>
+    <p>ในศาสตร์ปาจื้อ พลังงานธาตุทั้ง 5 ถูกแบ่งย่อยตามขั้วหยาง–หยินจนเกิดเป็น 10 รูปแบบพลังงานเฉพาะตัว สิ่งที่ทำให้แต่ละรูปแบบต่างกันไม่ใช่แค่ชื่อธาตุ แต่คือ "วิธีแสดงออก" ที่สะท้อนออกมาเป็นลักษณะนิสัย การรับมือกับสถานการณ์ และจังหวะการลงมือที่แตกต่างกันอย่างชัดเจน แม้จะอยู่ภายใต้ธาตุเดียวกันก็ตาม</p>
   </div>
-  <div class="grid grid-4">${STEMS.map(stemCard).join('')}</div>
+  ${stemBoard()}
+  <p class="stem-board-foot">สรุป: เสาฟ้า (天干) คือลักษณะพื้นฐานตามธรรมชาติ 10 แบบ — <b>หยาง</b> แข็งแรง เปิดเผย · <b>หยิน</b> ยืดหยุ่น นุ่มนวล</p>
 </section>`;
   return { body };
+}
+
+const ELEMENT_EN = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
+
+// กระดาน 10 เสา: 5 คอลัมน์ตามธาตุ หยางบน หยินล่าง — ใช้ทั้งหน้าแรกและหน้า 10 เสา
+function stemBoard() {
+  return `<div class="stem-board">
+  ${ELEMENT_ORDER.map((e) => `<div class="stem-col" style="--accent:${ELEMENTS[e].cssVar}">
+    <h2 class="stem-col-title">ธาตุ${ELEMENTS[e].thai}</h2>
+    ${['yang', 'yin'].map((p) => stemTile(STEMS.find((s) => s.element === e && s.polarity === p))).join('')}
+  </div>`).join('')}
+</div>`;
+}
+
+// การ์ดเสาแบบเต็มในหน้า 10 เสา: อักษรจีน ชื่อ ขั้ว ภาพเปรียบ และคีย์เวิร์ด
+function stemTile(s) {
+  const el = ELEMENTS[s.element];
+  const yang = s.polarity === 'yang';
+  return `<a class="stem-tile" href="/stems/${s.key}/">
+    <span class="st-hanzi">${s.hanzi}</span>
+    <span class="st-name">${s.pin} · ${esc(s.thai)}</span>
+    <span class="st-pol">${el.thai} · ${yang ? 'หยาง' : 'หยิน'} (${yang ? 'Yang' : 'Yin'} ${ELEMENT_EN[s.element]})</span>
+    <span class="st-title"><span class="st-icon" aria-hidden="true">${s.icon}</span> ${esc(s.title)}</span>
+    <span class="st-like">เปรียบเหมือน: ${esc(s.like)}</span>
+    <span class="st-tags">${s.keywords.slice(0, 3).map((k) => `<span>${esc(k)}</span>`).join('')}</span>
+    <span class="st-art" aria-hidden="true">${stemArt(s.key)}</span>
+  </a>`;
 }
 
 export function stemPage(s) {
@@ -392,16 +495,16 @@ export function stemPage(s) {
 </div>
 
 <section class="section wrap">
-  <div class="pair-hero" style="border-color:${el.color}44">
+  <div class="pair-hero" style="border-color:color-mix(in srgb, ${el.cssVar} 27%, transparent)">
     <div class="pair-vs">
-      <div class="hanzi" style="color:${el.color}">${s.hanzi}</div>
+      <div class="hanzi" style="color:${el.cssVar}">${s.hanzi}</div>
       <div class="x">${esc(s.pin)}</div>
     </div>
     <div>
-      <h1 style="margin-bottom:6px">${esc(s.thai)} <span style="color:${el.color}">${s.hanzi}</span></h1>
+      <h1 style="margin-bottom:6px">${esc(s.thai)} <span style="color:${el.cssVar}">${s.hanzi}</span></h1>
       <p style="color:var(--ink-2);margin-bottom:10px">${esc(s.symbol)}</p>
       <div class="tag-list">
-        <span class="chip" style="color:${el.color}">ธาตุ${el.thai} ${el.hanzi}</span>
+        <span class="chip" style="color:${el.cssVar}">ธาตุ${el.thai} ${el.hanzi}</span>
         <span class="chip">${s.polarity === 'yang' ? 'หยาง 阳' : 'หยิน 阴'}</span>
         ${s.keywords.map((k) => `<span class="chip">${esc(k)}</span>`).join('')}
       </div>
@@ -412,9 +515,9 @@ export function stemPage(s) {
     <div class="card">
       <h3>เสานี้คืออะไร</h3>
       <p style="color:var(--ink-2)">${esc(s.nature)}</p>
-      <h4 style="margin-top:18px">สิ่งที่ได้</h4>
+      <h4 style="margin-top:18px">สิ่งที่เสานี้ให้</h4>
       <p style="color:var(--ink-2);margin:0">${esc(s.gives)}</p>
-      <h4 style="margin-top:18px">เงาของมัน</h4>
+      <h4 style="margin-top:18px">ด้านที่ต้องระวัง</h4>
       <p style="color:var(--ink-2);margin:0">${esc(s.shadow)}</p>
     </div>
     <div class="card">
@@ -423,7 +526,7 @@ export function stemPage(s) {
       <div class="stat-grid" style="margin-top:16px">
         <div class="stat">
           <div class="k">ธาตุ</div>
-          <div class="v" style="color:${el.color}">${el.thai} ${el.hanzi}</div>
+          <div class="v" style="color:${el.cssVar}">${el.thai} ${el.hanzi}</div>
         </div>
         <div class="stat">
           <div class="k">หยาง / หยิน</div>
@@ -442,7 +545,6 @@ export function stemPage(s) {
   </div>
 
   <div class="section-head">
-    <div class="kicker">16 MBTI</div>
     <h2>${esc(s.thai)} เข้ากับ MBTI แบบไหน</h2>
     <p>เรียงจากคะแนนสูงไปต่ำ</p>
   </div>
@@ -471,7 +573,7 @@ export function pairPage(p) {
 </div>
 
 <section class="section wrap">
-  <div class="pair-hero pair-hero--duel" style="border-color:${el.color}33">
+  <div class="pair-hero pair-hero--duel" style="border-color:color-mix(in srgb, ${el.cssVar} 20%, transparent)">
     <div class="duel">
       <div class="pair-vs">
         <div class="code" style="color:${groupAccent(t.group)}">${t.code}</div>
@@ -479,17 +581,17 @@ export function pairPage(p) {
       </div>
       <div class="duel-op" aria-hidden="true">×</div>
       <div class="pair-vs">
-        <div class="hanzi" style="color:${el.color}">${s.hanzi}</div>
+        <div class="hanzi" style="color:${el.cssVar}">${s.hanzi}</div>
         <div class="x">${esc(s.thai)}</div>
       </div>
       <div class="pair-score">
         ${scoreRing(p.score, 96, '/100')}
-        <div class="band" style="color:${el.color};font-weight:600">${esc(p.band.label)}</div>
+        <div class="band" style="color:${el.cssVar};font-weight:600">${esc(p.band.label)}</div>
         ${scoreNote()}
       </div>
     </div>
     <div class="duel-title">
-      <h1>${t.code} × ${esc(s.thai)} <span class="duel-hanzi" style="color:${el.color}">${s.hanzi}</span></h1>
+      <h1>${t.code} × ${esc(s.thai)} <span class="duel-hanzi" style="color:${el.cssVar}">${s.hanzi}</span></h1>
       <p>${esc(s.symbol)} — ธาตุ${el.thai} · ${s.polarity === 'yang' ? 'หยาง 阳' : 'หยิน 阴'}</p>
       <div class="tag-list">
         <span class="chip">${esc(p.relation.label)}</span>
@@ -523,16 +625,16 @@ export function pairPage(p) {
         <div class="god-role">${esc(p.god.role)}</div>
         <div class="god-rel">${esc(p.god.relation)} · ${p.god.samePolarity ? 'หยาง–หยินตรงกัน' : 'หยาง–หยินคนละขั้ว'}</div>
       </div>
-      <h3 style="margin-top:20px">เสา${esc(s.thai)} <span style="color:${el.color}">${s.hanzi}</span> คืออะไร</h3>
+      <h3 style="margin-top:20px">เสา${esc(s.thai)} <span style="color:${el.cssVar}">${s.hanzi}</span> คืออะไร</h3>
       <p style="color:var(--ink-2)">${esc(s.gives)}</p>
       <div class="stat-grid stat-grid--three" style="margin-top:14px">
         <div class="stat">
           <div class="k">ธาตุที่เสาหล่อเลี้ยง</div>
-          <div class="v" style="color:${ELEMENTS[GENERATES[el.key]].color}">${ELEMENTS[GENERATES[el.key]].thai} ${ELEMENTS[GENERATES[el.key]].hanzi}</div>
+          <div class="v" style="color:${ELEMENTS[GENERATES[el.key]].cssVar}">${ELEMENTS[GENERATES[el.key]].thai} ${ELEMENTS[GENERATES[el.key]].hanzi}</div>
         </div>
         <div class="stat">
           <div class="k">ธาตุที่เสาควบคุม</div>
-          <div class="v" style="color:${ELEMENTS[OVERCOMES[el.key]].color}">${ELEMENTS[OVERCOMES[el.key]].thai} ${ELEMENTS[OVERCOMES[el.key]].hanzi}</div>
+          <div class="v" style="color:${ELEMENTS[OVERCOMES[el.key]].cssVar}">${ELEMENTS[OVERCOMES[el.key]].thai} ${ELEMENTS[OVERCOMES[el.key]].hanzi}</div>
         </div>
         <div class="stat">
           <div class="k">หยาง / หยิน</div>
@@ -546,7 +648,6 @@ export function pairPage(p) {
   </div>
 
   <div class="section-head">
-    <div class="kicker">เปรียบเทียบ</div>
     <h2>${t.code} คู่กับเสาอื่น</h2>
   </div>
   <div class="rank-list">
@@ -554,7 +655,7 @@ export function pairPage(p) {
       const os = STEMS.find((x) => x.key === o.stem);
       const oe = ELEMENTS[o.element];
       return `<a class="rank-item" href="/pair/${o.type.toLowerCase()}-${o.stem}/">
-        <span class="rk" style="color:${oe.color}">${os.hanzi}</span>
+        <span class="rk" style="color:${oe.cssVar}">${os.hanzi}</span>
         <span class="nm">${esc(os.thai)}<small>${os.symbol}</small></span>
         ${scoreBar(o.score)}
         <span class="sc">${o.score}</span>
@@ -579,10 +680,11 @@ export function elementsPage() {
   const body = `
 <section class="section wrap">
   <div class="section-head">
-    <div class="kicker">5 ธาตุ</div>
-    <h1>ธาตุทั้งห้า และวงจรของมัน</h1>
-    <p>ใน bazi ธาตุไม่ได้อยู่โดด ๆ แต่ไหลเวียนกัน — หนึ่งหล่อเลี้ยงอีกหนึ่ง และหนึ่งควบคุมอีกหนึ่ง</p>
+    ${sectionMark('elements')}
+    <h1>ธาตุทั้งห้า และวงจรความสัมพันธ์ของธาตุ</h1>
+    <p>ในศาสตร์ปาจื้อ ธาตุทั้ง 5 ไม่ได้อยู่แยกจากกัน แต่เชื่อมโยงและไหลเวียนเป็นวงจร ต่างหล่อเลี้ยง ส่งเสริม และควบคุมซึ่งกันและกัน พลังหนึ่งก่อกำเนิดอีกพลังหนึ่ง ขณะที่อีกพลังหนึ่งคอยรักษาสมดุล ก่อเกิดเป็นความสัมพันธ์ของพลังที่ทำให้ทุกสิ่งดำเนินไปอย่างสมดุล</p>
   </div>
+  ${elementRing()}
   <div class="element-wheel">${ELEMENT_ORDER.map(elementCard).join('')}</div>
 
   <div class="grid grid-2" style="margin-top:34px">
@@ -590,14 +692,14 @@ export function elementsPage() {
       <h3>วงจรหล่อเลี้ยง (相生)</h3>
       <p style="color:var(--ink-2)">ไม้ให้ไฟ ไฟให้ดิน ดินให้โลหะ โลหะให้น้ำ น้ำให้ไม้ — ไหลไปตามลำดับนี้เสมอ</p>
       <div class="tag-list" style="margin-top:12px">
-        ${ELEMENT_ORDER.map((k) => `<span class="chip"><span class="dot" style="background:${ELEMENTS[k].color}"></span>${ELEMENTS[k].thai} → ${ELEMENTS[GENERATES[k]].thai}</span>`).join('')}
+        ${ELEMENT_ORDER.map((k) => `<span class="chip"><span class="dot" style="background:${ELEMENTS[k].cssVar}"></span>${ELEMENTS[k].thai} → ${ELEMENTS[GENERATES[k]].thai}</span>`).join('')}
       </div>
     </div>
     <div class="card">
       <h3>วงจรควบคุม (相克)</h3>
       <p style="color:var(--ink-2)">ไม้ควบคุมดิน ดินควบคุมน้ำ น้ำควบคุมไฟ ไฟควบคุมโลหะ โลหะควบคุมไม้ — เรียกว่า "การหักล้าง" ซึ่งอาจเป็นได้ทั้งล้างออกและทำร้าย</p>
       <div class="tag-list" style="margin-top:12px">
-        ${ELEMENT_ORDER.map((k) => `<span class="chip"><span class="dot" style="background:${ELEMENTS[k].color}"></span>${ELEMENTS[k].thai} → ${ELEMENTS[OVERCOMES[k]].thai}</span>`).join('')}
+        ${ELEMENT_ORDER.map((k) => `<span class="chip"><span class="dot" style="background:${ELEMENTS[k].cssVar}"></span>${ELEMENTS[k].thai} → ${ELEMENTS[OVERCOMES[k]].thai}</span>`).join('')}
       </div>
     </div>
   </div>
@@ -616,14 +718,58 @@ export function tengodsPage() {
     const g = tenGod(dm, s, GENERATES, OVERCOMES);
     const el = ELEMENTS[s.element];
     return `<div class="rank-item" style="grid-template-columns: 58px 1fr 150px">
-      <span class="rk" style="color:${el.color};font-size:1.4rem">${s.hanzi}</span>
+      <span class="rk" style="color:${el.cssVar};font-size:1.4rem">${s.hanzi}</span>
       <span class="nm">${esc(s.thai)}<small>${esc(g.role)}</small></span>
       <span style="text-align:right">
-        <b style="color:var(--gold)">${g.hanzi}</b>
+        <b style="color:var(--brand-ink)">${g.hanzi}</b>
         <small style="display:block;color:var(--ink-3);font-size:0.78rem">${esc(g.thai)}</small>
       </span>
     </div>`;
   }).join('');
+
+  const sides = ['same', 'opposite'];
+  const godId = (g) => g.pinyin.normalize('NFD').replace(/[^a-z]/g, '');
+  const ruleRows = TEN_GOD_GUIDE.map((grp) => `<div class="rule-row" role="row">
+        <span role="cell">${grp.relation}</span>
+        ${sides.map((k) => {
+          const g = TEN_GODS[grp.key][k];
+          return `<span role="cell"><a class="tg-jump" href="#${godId(g)}"><b>${g.hanzi}</b><i>${esc(g.thai)}</i></a></span>`;
+        }).join('')}
+      </div>`).join('');
+
+  const groups = TEN_GOD_GUIDE.map((grp, i) => `<section class="tg-group" aria-labelledby="tg-${grp.key}">
+    <div class="tg-head">
+      <span class="tg-num" aria-hidden="true">${i + 1}</span>
+      <div>
+        <h2 id="tg-${grp.key}">${grp.title}</h2>
+        <p class="tg-rel">${grp.relation}</p>
+      </div>
+    </div>
+    <p class="tg-intro">${grp.intro}</p>
+    <div class="tg-cards">
+      ${sides.map((k) => {
+        const g = TEN_GODS[grp.key][k];
+        const d = grp[k];
+        return `<article class="tg-card" id="${godId(g)}">
+        <div class="tg-top">
+          <span class="tg-hanzi" lang="zh">${g.hanzi}</span>
+          <div>
+            <h3>${esc(g.thai)}</h3>
+            <p class="tg-lit">${g.pinyin} · แปลตรงตัวว่า "${d.literal}"</p>
+          </div>
+        </div>
+        <p class="tg-pol">${k === 'same' ? 'หยาง–หยินตรงกับคุณ' : 'หยาง–หยินคนละขั้วกับคุณ'}</p>
+        <p class="tg-about">${d.about}</p>
+        <dl class="tg-traits">
+          <div class="tg-good"><dt>ข้อดี</dt><dd>${d.good}</dd></div>
+          <div class="tg-watch"><dt>ข้อระวัง</dt><dd>${d.watch}</dd></div>
+        </dl>
+      </article>`;
+      }).join('')}
+    </div>
+  </section>`).join('');
+
+  const faq = TEN_GOD_FAQ.map((x) => `<details class="tg-faq"><summary>${x.q}</summary><p>${x.a}</p></details>`).join('');
 
   const body = `
 <div class="wrap" style="padding-top:8px">
@@ -632,73 +778,50 @@ export function tengodsPage() {
 
 <section class="section wrap">
   <div class="section-head">
-    <div class="kicker">十神</div>
+    ${sectionMark('gods')}
     <h1>สิบเทพ — บทบาทของเสาทั้งสิบ</h1>
-    <p>ในระบบ bazi ทุกเสาไม่ได้มีความหมายเท่ากัน แต่มี "บทบาท" ที่กำหนดจากความสัมพันธ์กับเสาวัน (ธาตุประจำตัว) ของแต่ละคน บทบาทเหล่านี้เรียกว่าสิบเทพ</p>
+    <p>สิบเทพไม่ใช่เทพเจ้า แต่เป็นชื่อเรียก "บทบาท" 10 แบบ ที่บอกว่าเสาแต่ละเสาทำหน้าที่อะไรกับธาตุประจำตัวของคุณ เสาเดียวกันจึงเป็นเพื่อนของคนหนึ่ง แต่เป็นทรัพย์ของอีกคนได้</p>
   </div>
 
   <div class="card" style="margin-bottom:26px">
-    <h3>กติกาที่ใช้</h3>
-    <p style="color:var(--ink-2);margin-bottom:16px">
-      ดูสองอย่าง — ความสัมพันธ์ธาตุ 5 ธาตุ และหยาง–หยินของเสา จะได้ชื่อบทบาทที่แน่นอน
-    </p>
-    <div class="stat-grid">
-      <div class="stat"><div class="k">ธาตุเดียวกัน</div><div class="v">เพื่อนคู่เสีย (比肩 / 劫财)</div></div>
-      <div class="stat"><div class="k">ตัวคุณหล่อเลี้ยง</div><div class="v">สิ่งที่หล่อเลี้ยงออกมา (食神 / 伤官)</div></div>
-      <div class="stat"><div class="k">ตัวคุณควบคุม</div><div class="v">ทรัพย์ (偏财 / 正财)</div></div>
-      <div class="stat"><div class="k">ควบคุมคุณ</div><div class="v">อำนาจ (七杀 / 正官)</div></div>
-      <div class="stat"><div class="k">หล่อเลี้ยงคุณ</div><div class="v">ปัญญา (偏印 / 正印)</div></div>
-    </div>
-
+    <h2 class="tg-h">หาบทบาทได้ใน 2 ขั้น</h2>
+    <ol class="tg-steps">
+      <li><b>ดูธาตุ</b> เสานั้นเกี่ยวกับธาตุประจำตัวของคุณแบบไหน จะได้กลุ่ม 1 ใน 5 กลุ่ม</li>
+      <li><b>ดูหยาง–หยิน</b> ตรงกันหรือคนละขั้ว จะได้ชื่อเทพ 1 ใน 2 ตัวของกลุ่มนั้น</li>
+    </ol>
     <div class="rule-table" role="table" aria-label="ตารางกติกาสิบเทพ">
       <div class="rule-row rule-head" role="row">
         <span role="columnheader">ความสัมพันธ์ธาตุ</span>
         <span role="columnheader">หยาง–หยินตรงกัน</span>
         <span role="columnheader">หยาง–หยินคนละขั้ว</span>
       </div>
-      <div class="rule-row" role="row">
-        <span role="cell">ธาตุเดียวกัน</span>
-        <span role="cell"><b>比肩</b><i>พี่คู่เสีย</i></span>
-        <span role="cell"><b>劫财</b><i>ผู้แย่งทรัพย์</i></span>
-      </div>
-      <div class="rule-row" role="row">
-        <span role="cell">ตัวคุณหล่อเลี้ยง</span>
-        <span role="cell"><b>食神</b><i>เทพแห่งการสร้างสรรค์</i></span>
-        <span role="cell"><b>伤官</b><i>เทพแห่งการท้วง</i></span>
-      </div>
-      <div class="rule-row" role="row">
-        <span role="cell">ตัวคุณควบคุม</span>
-        <span role="cell"><b>偏财</b><i>ทรัพย์อ้อน</i></span>
-        <span role="cell"><b>正财</b><i>ทรัพย์จริง</i></span>
-      </div>
-      <div class="rule-row" role="row">
-        <span role="cell">ควบคุมคุณ</span>
-        <span role="cell"><b>七杀</b><i>ผู้พิชิต</i></span>
-        <span role="cell"><b>正官</b><i>อำมาตร์</i></span>
-      </div>
-      <div class="rule-row" role="row">
-        <span role="cell">หล่อเลี้ยงคุณ</span>
-        <span role="cell"><b>偏印</b><i>ปัญญาเกราะ</i></span>
-        <span role="cell"><b>正印</b><i>ปัญญาประกาศ</i></span>
-      </div>
+      ${ruleRows}
     </div>
-
     <p style="color:var(--ink-3);font-size:0.88rem;margin:16px 0 0">
-      จำง่าย ๆ: ดูธาตุก่อนให้ได้ "กลุ่ม" ของบทบาท แล้วค่อยดูหยาง–หยินว่าตรงกันหรือคนละขั้วเพื่อเลือกชื่อในกลุ่มนั้น
-      เสาหยางคือ แก้ไม้ ปิ่งไฟ อู้ดิน เกิงโลหะ เหรินน้ำ · เสาหยินคือ อี้ไม้ ติ่งไฟ จี้ดิน ซิ่งโลหะ กุ้ยน้ำ
+      กดที่ชื่อเทพเพื่อข้ามไปอ่านคำอธิบาย<br>
+      เสาหยางคือ เจี่ยไม้ ปิ่งไฟ อู้ดิน เกิงโลหะ เหรินน้ำ · เสาหยินคือ อี่ไม้ ติงไฟ จี่ดิน ซินโลหะ กุ่ยน้ำ
     </p>
   </div>
 
+  ${groups}
+
+  <div class="note tg-balance">
+    <b>ไม่มีเทพตัวไหนดีหรือร้ายในตัวเอง</b><br>
+    ชื่ออย่าง "เจ็ดสังหาร" หรือ "ทำร้ายขุนนาง" ฟังดูแรง แต่เป็นที่มาของความเด็ดขาดและความคิดใหม่ ๆ ส่วนเทพที่ชื่อฟังดูดี ถ้ามีมากเกินไปก็ถ่วงได้เหมือนกัน เวลาอ่านดวงจึงต้องดูทั้งดวงพร้อมกัน ไม่ตัดสินจากตัวเดียว
+  </div>
+
   <div class="section-head">
-    <div class="kicker">ตัวอย่าง</div>
-    <h2>เมื่อเสาวันคือ แก้ไม้ (甲)</h2>
-    <p>เสาทั้งสิบจะได้บทบาทตามนี้ — ของจริงแต่ละคนจะอิงเสาวันของตัวเอง</p>
+    <h2>เมื่อเสาวันคือ เจี่ยไม้ (甲)</h2>
+    <p>เสาทั้งสิบจะได้บทบาทตามนี้ — ในการใช้งานจริง แต่ละคนจะอิงเสาวันของตัวเอง</p>
   </div>
   <div class="rank-list">${rows}</div>
 
   <div class="note" style="margin-top:26px">
-    เว็บนี้ใช้กติกาสิบเทพนี้เป็นฐานคำนวณคะแนนของทุกคู่ — คะแนนสูงเมื่อเสานั้นทำหน้าที่ที่เสริมกับบุคลิกภาพของคุณ ไม่ว่าจะเป็นปัญญาที่คอยสนับสนุน หรืออำนาจที่คุมให้อยู่ในร่าง
+    เว็บนี้ใช้กติกาสิบเทพนี้เป็นฐานคำนวณคะแนนของทุกคู่ — คะแนนสูงเมื่อเสานั้นทำหน้าที่ที่เสริมกับบุคลิกภาพของคุณ ไม่ว่าจะเป็นแรงหนุนที่คอยสนับสนุน หรืออำนาจที่คุมให้อยู่ในร่องในรอย
   </div>
+
+  <div class="section-head tg-faq-head"><h2>คำถามที่พบบ่อย</h2></div>
+  <div class="tg-faqs">${faq}</div>
 </section>`;
 
   return { body };
@@ -709,9 +832,9 @@ export function aboutPage() {
   const body = `
 <section class="section wrap wrap-narrow">
   <div class="section-head">
-    <div class="kicker">ที่มา</div>
+    ${sectionMark('about')}
     <h1>ข้อมูลนี้มาจากไหน</h1>
-    <p>เว็บนี้ไม่ได้เป็นการทำนาย แต่เป็นการอ่าน "ภาษา" สองภาษาควบคู่กัน</p>
+    <p>เว็บนี้เป็นส่วนความรู้ BaZi × MBTI ของ ${brandLink()} — ไม่ได้เป็นการทำนาย แต่เป็นการอ่าน "ภาษา" สองภาษาควบคู่กัน</p>
   </div>
 
   <div class="card" style="margin-bottom:18px">
@@ -720,10 +843,13 @@ export function aboutPage() {
       มาจากทฤษฎีบุคลิกภาพที่ใช้แบ่งคนออกเป็นสี่กลุ่ม (NT, NF, SJ, SP) ตามการรับรู้ข้อมูล และวิธีตัดสินใจ
       เว็บนี้ใช้กลุ่มเหล่านี้เป็นฐานว่า "พลังงานของแบบนี้หน้าไปทางไหน" แล้วเทียบกับธาตุที่ตรงกัน
     </p>
+    <p style="color:var(--ink-2)">
+      ภาพตัวละครและชื่อเรียกภาษาไทยของ MBTI ทั้ง 16 แบบ เป็นของ <a href="https://www.16personalities.com/th/" target="_blank" rel="noopener noreferrer" style="color:var(--brand-ink)">16Personalities</a> นำมาใช้โดยได้รับอนุญาต
+    </p>
   </div>
 
   <div class="card" style="margin-bottom:18px">
-    <h3>10 เสาแบบ bazi (天干)</h3>
+    <h3>10 เสาในศาสตร์ปาจื้อ (天干)</h3>
     <p style="color:var(--ink-2)">
       ในระบบดวงจรสี่เสา (ดวงปี ดวงเดือน ดวงวัน ดวงชั่วโมง) เสาวันเกิดหรือ "日主" เป็นตัวแทนพลังงานหลักของบุคลิกภาพ
       มีทั้งหมด 10 เสา เพราะธาตุทั้งห้าแยกเป็นหยาง (阳) กับหยิน (阴) เว็บนี้ใช้เสานี้เป็น "ธาตุของตัวเอง"
@@ -753,7 +879,7 @@ export function aboutPage() {
   <div class="card" style="margin-bottom:18px">
     <h3>คะแนน 160 คู่มาจากอะไร</h3>
     <p style="color:var(--ink-2)">
-      เว็บนี้ไม่ได้ตั้งคะแนนขึ้นเอง แต่ใช้กติกา <a href="/tengods/" style="color:var(--gold)">สิบเทพ (十神)</a> ของระบบ bazi จริง
+      เว็บนี้ไม่ได้ตั้งคะแนนขึ้นเอง แต่ใช้กติกา <a href="/tengods/" style="color:var(--brand-ink)">สิบเทพ (十神)</a> ของศาสตร์ปาจื้อ จริง
       คือดูความสัมพันธ์ธาตุ 5 ธาตุ และหยาง–หยินของเสา แล้วจะรู้ว่าเสานั้นทำหน้าที่อะไรต่อเสาวันของคุณ
       จากนั้นจึงเทียบบทบาทนั้นกับสิ่งที่บุคลิกภาพ MBTI ของคุณต้องการ
     </p>

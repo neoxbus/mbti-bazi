@@ -166,7 +166,7 @@ function sharedGround(type, stem) {
     return {
       kind: 'match',
       text: `จุดร่วม: ${CONCEPT_NOTE[concept]}`,
-      detail: `${type.nameTh} กับเสา${stem.thai} ต่างก็เรื่อง${match} — ตรงกับคุณสมบัติของธาตุ${el.thai}พอดี`,
+      detail: `${type.nameTh} กับเสา${stem.thai} ต่างก็เด่นเรื่อง "${match}" — ตรงกับคุณสมบัติของธาตุ${el.thai}พอดี`,
     };
   }
 
@@ -185,7 +185,7 @@ function reading(type, stem, score, band, relation, god) {
     high: 'ไหลลื่นกันดี',
     good: 'เข้ากันได้ดี',
     mixed: 'เข้ากันได้ แต่ต้องปรับตัว',
-    hard: 'ความต่างตรงกันค่อนข้างชัด ต้องระวัง',
+    hard: 'ต่างกันค่อนข้างชัด ต้องระวัง',
   }[band.key];
 
   // บทบาทสิบเทพของเสานี้ต่อเสาวันของ MBTI — หัวใจของระบบ bazi
@@ -195,25 +195,25 @@ function reading(type, stem, score, band, relation, god) {
   if (band.key === 'peak' || band.key === 'high' || band.key === 'good') {
     return [
       `${type.code} กับเสา${stem.thai} ${stem.hanzi} ${lead} (${score}/100) ${relation.note}`,
-      `เสา${stem.thai} คือ${el.core} — ${type.theme[stem.element]}`,
+      `ธาตุ${el.thai}ของเสานี้คือ${el.core} — ${type.theme[stem.element]}`,
       godLine,
       `สำหรับ ${type.nameTh} จุดที่เสานี้ช่วยได้มากที่สุดคือ ${type.strengths[0]} — ${stem.mbtiNote[type.group]}`,
-      `เสานี้ให้คุณ ${stem.gives} แต่ต้องระวังเรื่อง ${stem.shadow} โดยเฉพาะกับ ${type.code} ที่ ${type.watch[0]}`,
+      `จุดที่ ${type.code} ควรดูแลตัวเองเมื่อใช้พลังของเสานี้คือ "${type.watch[0]}"`,
     ];
   }
 
   // คะแนนต่ำ — เล่าในแง่ที่ต้องระวัง ไม่ใช่สมบูรณ์แบบ
   const tension = {
     mixed: `ธาตุ${el.thai}เป็นธาตุที่ ${type.code} ไม่ค่อยถนัด จึงต้องอาศัยการปรับตัวมากกว่าปกติ`,
-    hard: `ธาตุ${el.thai}ขัดกับจังหวะของ ${type.code} ค่อนข้างชัด พลังงานจะไหลผ่านกันไปมากกว่ากัน`,
+    hard: `ธาตุ${el.thai}ขัดกับจังหวะของ ${type.code} ค่อนข้างชัด พลังงานจะสวนทางกันมากกว่าเสริมกัน`,
   }[band.key];
 
   return [
     `${type.code} กับเสา${stem.thai} ${stem.hanzi} ${lead} (${score}/100) ${relation.note}`,
     `${tension} — ${el.core} ของเสานี้จึงกลายเป็นเรื่องที่ต้องจัดการ ไม่ใช่พลังงานที่ไหลมาให้`,
     godLine,
-    `จุดที่ชนกันคือ ${type.watch[0]} ของ ${type.code} กับ${stem.shadow} — จุดแข็งที่ต้องพึ่งคือ ${type.strengths[1]}`,
-    `ถ้ายังไม่พร้อมปรับ เสานี้ยังมีประโยชน์ในแง่ ${stem.gives} โดยเฉพาะกับด้านที่คุณยังไม่แน่น`,
+    `จุดที่ชนกันคือ "${type.watch[0]}" ของ ${type.code} กับด้านมืดของเสานี้ สิ่งที่ช่วยได้คือจุดแข็งเรื่อง "${type.strengths[1]}"`,
+    `แม้จะต้องปรับตัว เสานี้ก็ยังให้สิ่งที่มีค่า: ${stem.gives}`,
   ];
 }
 
@@ -221,18 +221,18 @@ function reading(type, stem, score, band, relation, god) {
 function advice(type, stem, band) {
   const map = {
     peak: `ใช้พลังของเสา${stem.thai}ได้เต็มที่ โดยเฉพาะในเรื่องที่คุณถนัด`,
-    high: `ลองมอบหมู่ที่ต้องใช้ทั้งความคิดและความลงมือให้เสา${stem.thai}ช่วยถ่วงน้ำหนัก`,
+    high: `ใช้เสา${stem.thai}ในงานที่ต้องทั้งคิดและลงมือ จะช่วยถ่วงให้สมดุล`,
     good: `เสา${stem.thai}ช่วยเก็บรายละเอียดที่คุณมองข้าม ลองใช้ในงานที่ต้องส่งต่อคนอื่น`,
-    mixed: `ระวับ${type.watch[0]} คุยกับเสา${stem.thai}ตรง ๆ ตั้งแต่แรก`,
-    hard: `ลองแยกบทบาทให้ชัด ให้เสา${stem.thai}ทำในส่วนที่ตัวเองไม่ถนัด และอย่าฝืนกัน`,
+    mixed: `ระวังเรื่อง "${type.watch[0]}" และตั้งความคาดหวังให้ชัดตั้งแต่แรก`,
+    hard: `แยกบทบาทให้ชัด ใช้เสา${stem.thai}เฉพาะในส่วนที่คุณไม่ถนัด และอย่าฝืน`,
   };
   // ผูกคำแนะนำกับจุดแข็งของบุคลิกภาพ เพื่อให้เห็นว่าควรใช้เสานี้กับด้านไหนของตัวเอง
   const use = {
-    peak: `ใช้ด้านที่คุณแข็งที่สุด — ${type.strengths[0]}`,
-    high: `ใช้คู่กับ${type.strengths[0]}`,
+    peak: `ใช้กับด้านที่คุณแข็งที่สุด — ${type.strengths[0]}`,
+    high: `ใช้คู่กับจุดแข็งเรื่อง "${type.strengths[0]}"`,
     good: `เหมาะกับงานที่ต้องใช้ทั้ง${type.strengths[0]}และ${type.strengths[1]}`,
-    mixed: `ระวับ${type.watch[0]}ของ${type.code}`,
-    hard: `อย่าฝืนใช้เสานี้กับงานที่ต้องใช้${type.strengths[0]}โดยเฉพาะ`,
+    mixed: `ค่อย ๆ ปรับ ไม่ต้องรีบ`,
+    hard: `ไม่เหมาะกับงานที่ต้องใช้ "${type.strengths[0]}" เป็นหลัก`,
   };
   return `${map[band.key]} (${use[band.key]})`;
 }

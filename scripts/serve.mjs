@@ -4,10 +4,13 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { networkInterfaces } from 'node:os';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dist = join(__dirname, '..', 'dist');
 const PORT = Number(process.env.PORT || 4173);
+// HOST=127.0.0.1 ถ้าต้องการให้เปิดได้เฉพาะเครื่องนี้ — ค่าเริ่มต้นเปิดให้ทั้งเครือข่ายภายในเข้าดูได้
+const HOST = process.env.HOST || '0.0.0.0';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -16,6 +19,8 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
   '.jpg': 'image/jpeg',
   '.txt': 'text/plain; charset=utf-8',
 };
@@ -57,4 +62,14 @@ createServer(async (req, res) => {
       res.end();
     }
   }
-}).listen(PORT, () => console.log(`เสิร์ฟที่ http://127.0.0.1:${PORT}`));
+}).listen(PORT, HOST, () => {
+  console.log(`เปิดดูบนเครื่องนี้:        http://localhost:${PORT}`);
+  if (HOST !== '0.0.0.0') return;
+  // ที่อยู่สำหรับเครื่องอื่นในเครือข่ายเดียวกัน (มือถือ / เครื่องเพื่อนร่วมงาน)
+  for (const list of Object.values(networkInterfaces())) {
+    for (const ni of list || []) {
+      if (ni.family === 'IPv4' && !ni.internal) console.log(`เปิดจากเครื่องอื่นในเครือข่าย: http://${ni.address}:${PORT}`);
+    }
+  }
+  console.log('กด Ctrl+C เพื่อปิด');
+});
