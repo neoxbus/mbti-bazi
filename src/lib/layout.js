@@ -1,4 +1,5 @@
 import { esc } from './html.js';
+import { icon } from './icons.js';
 
 // แบรนด์หลักคือ Destiny Code — เว็บนี้เป็นส่วนความรู้ BaZi × MBTI ภายใต้แบรนด์นั้น
 export const SITE = {
@@ -9,7 +10,7 @@ export const SITE = {
   // ส่วนท้ายเว็บและหน้า "ที่มา" จะลิงก์ไปให้เอง
   parentUrl: '',
   description:
-    'BaZi × MBTI โดย Destiny Code — อ่านความสอดคล้องระหว่าง MBTI 16 แบบ กับ 10 เสา (天干) ในศาสตร์ปาจื้อ ครบทั้ง 160 คู่ พร้อมคำนวณธาตุประจำตัวจากวันเกิด',
+    'BaZi × MBTI โดย Destiny Code — อ่านความสอดคล้องระหว่าง MBTI 16 แบบ กับ 10 เสา (天干) ในศาสตร์ปาจื้อ ครบทั้ง 160 ตัวตน พร้อมคำนวณธาตุประจำตัวจากวันเกิด',
 };
 
 // โดเมนไซต์ — ตั้งค่าผ่าน env SITE_URL ตอน build (บน Vercel ให้ใส่ใน Project Settings > Environment Variables)
@@ -27,15 +28,10 @@ export const SITE_URL = (
 const YEAR = new Date().getFullYear();
 
 // ช่องทางโซเชียลในส่วนท้าย — เพิ่มช่องทางใหม่ได้โดยเพิ่มบรรทัดในรายการนี้
-// icon ต้องมีชื่อตรงกับใน SOCIAL_ICONS ด้านล่าง
+// icon คือชื่อไอคอนในชุด useAnimations (src/vendor/useanimations/icons.json)
 const SOCIALS = [
   { label: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/DestinyCode168' },
 ];
-
-const SOCIAL_ICONS = {
-  facebook:
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21v-7.2h2.5l.4-3h-2.9V8.9c0-.9.3-1.5 1.5-1.5h1.5V4.7c-.3 0-1.200-.1-2.200-.1-2.200 0-3.700 1.300-3.700 3.800v2.400H8.200v3h2.500V21z"></path></svg>',
-};
 const OG_IMAGE = `${SITE_URL}/assets/brand/destiny-code-banner.webp`;
 
 // ชื่อแบรนด์ — เป็นลิงก์ไปเว็บหลักเมื่อมี parentUrl
@@ -45,12 +41,12 @@ export function brandLink(label = SITE.name) {
 
 const NAV = [
   { href: '/', label: 'หน้าแรก', key: 'home' },
-  { href: '/matrix/', label: 'ตาราง 160 คู่', key: 'matrix' },
-  { href: '/mbti/', label: '16 MBTI', key: 'mbti' },
-  { href: '/stems/', label: '10 เสา', key: 'stems' },
   { href: '/elements/', label: '5 ธาตุ', key: 'elements' },
+  { href: '/stems/', label: '10 เสา', key: 'stems' },
+  { href: '/mbti/', label: '16 MBTI', key: 'mbti' },
+  { href: '/matrix/', label: '160 ตัวตน', key: 'matrix' },
   { href: '/tengods/', label: 'สิบเทพ', key: 'tengods' },
-  { href: '/about/', label: 'ที่มา', key: 'about' },
+  { href: '/about/', label: 'ที่มา', key: 'about', footerOnly: true },
 ];
 
 export function layout({ title, description, active, body, scripts = '', bodyClass = '', head = '' }) {
@@ -89,21 +85,21 @@ ${head}</head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="/" aria-label="${esc(SITE.name)} — ${esc(SITE.section)} หน้าแรก">
+    <a class="brand" href="/" aria-label="${esc(SITE.section)} โดย ${esc(SITE.name)} — หน้าแรก">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-text"><span class="brand-name">${esc(SITE.name)}</span><span class="brand-section">${esc(SITE.section)}</span></span>
+      <span class="brand-text"><span class="brand-section">${SITE.section.split(' × ').map((w, i) => `<span class="bs-${i + 1}">${esc(w)}</span>`).join(' × ')}</span><span class="brand-by">โดย ${esc(SITE.name)}</span></span>
     </a>
     <button class="search-btn" id="searchBtn" type="button" aria-label="ค้นหาในเว็บนี้" aria-haspopup="dialog" title="ค้นหา — กด /">
-      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      ${icon('searchToX', 'toggle')}
       <span class="search-btn-text">ค้นหา</span>
     </button>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="สลับธีมสว่าง/มืด" title="สลับธีมสว่าง/มืด">
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+      <span class="icon-sun">${icon('sun')}</span>
+      <span class="icon-moon">${icon('moon')}</span>
     </button>
-    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="เปิดเมนู">☰</button>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="เปิดเมนู">${icon('menu2', 'toggle')}</button>
     <nav class="nav" id="siteNav">
-      ${NAV.map((n) => `<a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('\n      ')}
+      ${NAV.filter((n) => !n.footerOnly).map((n) => `<a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('\n      ')}
     </nav>
   </div>
 </header>
@@ -123,41 +119,42 @@ ${body}
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: สำรวจ">
       <h2 class="footer-head">สำรวจ</h2>
       <ul class="footer-list">
-        ${NAV.slice(0, 4).map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
+        ${NAV.slice(0, 5).map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
       </ul>
     </nav>
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: ความรู้">
       <h2 class="footer-head">ความรู้</h2>
       <ul class="footer-list">
-        ${NAV.slice(4).map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
+        ${NAV.slice(5).map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
       </ul>
       <p class="footer-note">คำอ่านทั้งหมดเป็นการตีความ ไม่ใช่คำทำนาย</p>
     </nav>
     ${SOCIALS.length ? `<div class="footer-col">
       <h2 class="footer-head">ติดตาม</h2>
       <div class="footer-social">
-        ${SOCIALS.map((s) => `<a class="social-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)} ของ ${esc(SITE.name)} (เปิดในแท็บใหม่)" title="${esc(s.label)}">${SOCIAL_ICONS[s.icon] || ''}</a>`).join('')}
+        ${SOCIALS.map((s) => `<a class="social-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)} ของ ${esc(SITE.name)} (เปิดในแท็บใหม่)" title="${esc(s.label)}">${icon(s.icon)}</a>`).join('')}
       </div>
       <p class="footer-note">ติดตามเนื้อหาใหม่ของ ${esc(SITE.name)}</p>
     </div>` : ''}
   </div>
   <div class="wrap footer-bottom">
-    <span>© ${YEAR} ${esc(SITE.name)} · Crafted with ❤️ Powered by ☕</span>
-    <span class="footer-bottom-right">${esc(SITE.section)}<span class="footer-sep" aria-hidden="true"></span>16 × 10 = 160 คู่</span>
+    <span>© ${YEAR} ${esc(SITE.name)} · Crafted with <span class="visually-hidden">love</span>${icon('heart2', 'view')} Powered by <span class="visually-hidden">coffee</span>${icon('coffee', 'view')}</span>
+    <span class="footer-bottom-right">${esc(SITE.section)}<span class="footer-sep" aria-hidden="true"></span>16 × 10 = 160 ตัวตน</span>
   </div>
 </footer>
 <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchTitle" hidden>
   <div class="search-panel">
     <h2 class="visually-hidden" id="searchTitle">ค้นหาในเว็บนี้</h2>
     <div class="search-field">
-      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
-      <input id="searchInput" type="search" placeholder="ค้นหา MBTI, เสา หรือคู่ — เช่น ENFJ, ไฟ หยิน, 甲" autocomplete="off" spellcheck="false" aria-label="พิมพ์คำค้นหา">
-      <button type="button" class="search-close" id="searchClose" aria-label="ปิดการค้นหา">✕</button>
+      ${icon('searchToX', 'toggle')}
+      <input id="searchInput" type="search" placeholder="ค้นหา MBTI, เสา หรือตัวตน — เช่น ENFJ, ไฟ หยิน, 甲" autocomplete="off" spellcheck="false" aria-label="พิมพ์คำค้นหา">
+      <button type="button" class="search-close" id="searchClose" aria-label="ปิดการค้นหา">${icon('plusToX', 'toggle')}</button>
     </div>
     <div class="search-results" id="searchResults" aria-label="ผลการค้นหา"></div>
     <p class="search-foot"><kbd>Esc</kbd> ปิด · <kbd>↑</kbd><kbd>↓</kbd> เลือก · <kbd>Enter</kbd> เปิด</p>
   </div>
 </div>
+<script src="/assets/icons.js" defer></script>
 <script src="/assets/app.js" defer></script>
 <script src="/assets/search-index.js" defer></script>
 <script src="/assets/search.js" defer></script>

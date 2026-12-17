@@ -61,7 +61,7 @@
     var t = TYPE_MAP[p[0]];
     var s = STEM_MAP[p[1]];
     ALL.push({
-      group: 'คู่ MBTI × เสา',
+      group: '160 ตัวตน (MBTI × เสาธาตุ)',
       label: p[0] + ' × ' + s[2],
       hint: 'คะแนน ' + p[2] + '/100',
       url: p[3],
@@ -124,6 +124,12 @@
     if (cursor >= 0 && hits[cursor]) hits[cursor].scrollIntoView({ block: 'nearest' });
   }
 
+  function animate(opened) {
+    if (!window.uaToggle) return;
+    window.uaToggle(btn.querySelector('.ua'), opened);
+    if (closeBtn) window.uaToggle(closeBtn.querySelector('.ua'), opened, !opened);
+  }
+
   function open() {
     lastFocused = document.activeElement;
     modal.hidden = false;
@@ -131,10 +137,12 @@
     input.value = '';
     render('');
     input.focus();
+    animate(true);
   }
 
   function close() {
     modal.hidden = true;
+    animate(false);
     document.body.classList.remove('search-open');
     if (lastFocused && lastFocused.focus) lastFocused.focus();
   }

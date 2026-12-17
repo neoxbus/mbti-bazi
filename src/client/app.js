@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  // ไอคอนมาจาก assets/icons.js ถ้าไฟล์นั้นโหลดไม่ได้ ข้อความยังใช้ได้ตามปกติ
+  var icon = window.uaIcon || function () { return ''; };
+
   // ---------- เมนูมือถือ ----------
   var toggle = document.getElementById('navToggle');
   var nav = document.getElementById('siteNav');
@@ -9,7 +12,8 @@
     toggle.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.textContent = open ? '✕' : '☰';
+      toggle.setAttribute('aria-label', open ? 'ปิดเมนู' : 'เปิดเมนู');
+      if (window.uaToggle) window.uaToggle(toggle.querySelector('.ua'), open);
     });
   }
 
@@ -31,6 +35,7 @@
       rootEl.setAttribute('data-theme', next);
       try { localStorage.setItem('theme', next); } catch (e) {}
       labelTheme();
+      if (window.uaReplay) themeBtn.querySelectorAll('.ua').forEach(window.uaReplay);
     });
   }
   // ถ้าผู้ใช้ยังไม่เคยเลือกเอง ให้เปลี่ยนตามเครื่องเมื่อเครื่องสลับโหมด
@@ -182,7 +187,7 @@
           '<p class="daily-why">วันนี้ชวนคุณเรื่อง' + esc(t.god.theme) + ' เพราะธาตุของวันเป็น <a href="/tengods/">' + esc(t.god.name) + ' (' + t.god.hanzi + ')</a> ของคุณ</p>' +
         '</div><div class="daily-try"><b>ลองวันนี้</b><p>' + esc(t.tryThis) + '</p></div></div>' +
         '<p class="daily-me">คุณคือ ' + esc(me.t) + ' · ' + stemName(me.s) +
-          ' <a href="/pair/' + me.t.toLowerCase() + '-' + me.s + '/">อ่านคู่ของคุณ →</a>' +
+          ' <a href="/pair/' + me.t.toLowerCase() + '-' + me.s + '/">อ่านตัวตนของคุณ ' + icon('arrowRight') + '</a>' +
           ' <button type="button" id="dailyForget">ลืมข้อมูลนี้</button></p>';
     }
 
@@ -254,7 +259,7 @@
         '<div class="result-body">' +
           '<div class="advice-box"><b>ลองทำสัปดาห์นี้</b><br>' + esc(p.tryThis) + '</div>' +
           '<p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">' +
-          '<a class="btn btn-primary" href="' + esc(p.url) + '">อ่านคู่นี้แบบเต็ม →</a>' +
+          '<a class="btn btn-primary" href="' + esc(p.url) + '">อ่านตัวตนนี้แบบเต็ม ' + icon('arrowRight') + '</a>' +
           '<button class="btn" type="button" id="copyResult">คัดลอกลิงก์เพื่อส่งให้เพื่อน</button>' +
           '</p>' +
           (daily && !daily.isMine(state.type, state.stem)
@@ -293,7 +298,8 @@
       copyBtn = e.target;
       var url = location.origin + location.pathname + location.search;
       var done = function () {
-        copyBtn.textContent = 'คัดลอกแล้ว ✓';
+        copyBtn.innerHTML = 'คัดลอกแล้ว ' + icon('check');
+        if (window.uaReplay && copyBtn.querySelector('.ua')) window.uaReplay(copyBtn.querySelector('.ua'));
         setTimeout(function () { copyBtn.textContent = 'คัดลอกลิงก์เพื่อส่งให้เพื่อน'; }, 2000);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -338,7 +344,7 @@
           setNote('คำนวณวันนี้ไม่ได้ — ลองเลือกวันเกิดใหม่', true);
           return;
         }
-        setNote('วันเกิด ' + d + ' ' + monthName + ' พ.ศ. ' + (y + 543) + ' → ธาตุประจำตัวของคุณคือ ธาตุ' + calc.elementTh + ' · ' + calc.polarityTh +
+        setNote('วันเกิด ' + d + ' ' + monthName + ' พ.ศ. ' + (y + 543) + ' — ธาตุประจำตัวของคุณคือ ธาตุ' + calc.elementTh + ' · ' + calc.polarityTh +
           ' (' + calc.stem + ') · ปีนักษัตร' + calc.zodiac, false);
         pickStem(calc.stemKey, true);
       };

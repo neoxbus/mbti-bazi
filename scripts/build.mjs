@@ -7,6 +7,7 @@ import { TYPES } from '../src/data/mbti.js';
 import { STEMS } from '../src/data/stems.js';
 import { ALL_PAIRS } from '../src/data/pairs.js';
 import { layout, SITE_URL } from '../src/lib/layout.js';
+import { iconsJs } from '../src/lib/icons.js';
 import { searchIndexJs } from '../src/lib/search-index.js';
 import {
   homePage,
@@ -64,7 +65,7 @@ mkdirSync(dist, { recursive: true });
   page('index.html', {
     title: null,
     description:
-      'อ่านความสอดคล้องระหว่าง MBTI 16 แบบ กับ 10 เสา (天干) ในศาสตร์ปาจื้อ ครบ 160 คู่ พร้อมคำนวณธาตุประจำตัวจากวันเกิด',
+      'อ่านความสอดคล้องระหว่าง MBTI 16 แบบ กับ 10 เสา (天干) ในศาสตร์ปาจื้อ ครบทั้ง 160 ตัวตน พร้อมคำนวณธาตุประจำตัวจากวันเกิด',
     active: 'home',
     body,
     scripts,
@@ -75,8 +76,8 @@ mkdirSync(dist, { recursive: true });
 {
   const { body } = matrixPage();
   page('matrix/index.html', {
-    title: 'ตาราง 160 คู่ MBTI × 10 เสา',
-    description: 'ตารางคะแนนความสอดคล้องของ MBTI 16 แบบ กับ 10 เสาในศาสตร์ปาจื้อ ครบทุกคู่',
+    title: '160 ตัวตน จาก MBTI × 10 เสา',
+    description: 'ตารางคะแนนความสอดคล้องของ MBTI 16 แบบ กับ 10 เสาในศาสตร์ปาจื้อ ครบทั้ง 160 ตัวตน',
     active: 'matrix',
     body,
   });
@@ -164,7 +165,7 @@ for (const p of ALL_PAIRS) {
   const { body } = aboutPage();
   page('about/index.html', {
     title: 'ที่มาของข้อมูล',
-    description: 'ที่มาของข้อมูล MBTI 16 แบบ กับ 10 เสาในศาสตร์ปาจื้อ และวิธีคำนวณคะแนน 160 คู่',
+    description: 'ที่มาของข้อมูล MBTI 16 แบบ กับ 10 เสาในศาสตร์ปาจื้อ และวิธีคำนวณคะแนนของทั้ง 160 ตัวตน',
     active: 'about',
     body,
   });
@@ -189,6 +190,7 @@ write(
 mkdirSync(join(dist, 'assets'), { recursive: true });
 cpSync(join(root, 'src/styles/site.css'), join(dist, 'assets/site.css'));
 cpSync(join(root, 'src/styles/fonts.css'), join(dist, 'assets/fonts.css'));
+writeFileSync(join(dist, 'assets/icons.js'), iconsJs(), 'utf8');
 cpSync(join(root, 'src/client/app.js'), join(dist, 'assets/app.js'));
 cpSync(join(root, 'src/client/search.js'), join(dist, 'assets/search.js'));
 
