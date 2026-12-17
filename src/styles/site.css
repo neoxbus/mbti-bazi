@@ -2700,7 +2700,7 @@ html { scroll-padding-top: calc(var(--header-h) + var(--header-gap) + 20px); }
 /* ลูกศรวิ่งออกแล้ววนกลับเข้ามา ต้องกักไว้ไม่ให้ทับข้อความข้าง ๆ */
 .ua[data-ua^='arrow'] { overflow: hidden; }
 
-/* ---------- ปุ่ม "ดูดวงปาจื้อ" ในแถบบน ---------- */
+/* ---------- ปุ่ม "ถอดรหัสปาจื้อ" ในแถบบน ---------- */
 .nav-cta, .nav a.nav-cta {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
   min-height: 40px; padding: 0 18px 0 14px; border-radius: 999px;

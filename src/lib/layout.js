@@ -50,7 +50,7 @@ const NAV = [
 ];
 
 // ปุ่มชวนไปหน้าดูดวง — อยู่ระหว่างเมนูกับช่องค้นหา บนจอเล็กย้ายไปอยู่ในเมนู
-const CTA = { href: '/bazi-calculator/', label: 'ดูดวงปาจื้อ', key: 'bazi' };
+const CTA = { href: '/bazi-calculator/', label: 'ถอดรหัสปาจื้อ', key: 'bazi' };
 const ctaLink = (cls, active) => `<a class="nav-cta ${cls}" href="${CTA.href}"${active === CTA.key ? ' aria-current="page"' : ''}>${icon('explore')}${esc(CTA.label)}</a>`;
 
 export function layout({ title, description, active, body, scripts = '', bodyClass = '', head = '' }) {

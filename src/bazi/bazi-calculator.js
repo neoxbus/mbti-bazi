@@ -163,7 +163,7 @@ function phase(p, attrs, top, sub, now) {
 }
 
 function panelLuck(c) {
-  if (state.live) return '<div class="note">วัยจรนับจากวันเกิดและเพศกำเนิด กรอกข้อมูลของคุณด้านบนแล้วกด "ดูดวงของฉัน" เพื่อดูส่วนนี้</div>';
+  if (state.live) return '<div class="note">วัยจรนับจากวันเกิดและเพศกำเนิด กรอกข้อมูลของคุณด้านบนแล้วกด "ถอดรหัสของฉัน" เพื่อดูส่วนนี้</div>';
   const now = new Date().getFullYear();
   const sel = state.luck === null ? null : c.luck[state.luck];
   const y = Math.floor(c.startMonths / 12);
@@ -273,8 +273,8 @@ function draw() {
   $('bzResult').innerHTML = `
   <div class="bz-top">
     <div><h2>${live ? 'ดวงของเวลานี้' : 'ดวงปาจื้อของคุณ'}</h2><p>${facts}</p>
-      ${live ? '<p>นี่คือตัวอย่างผังจากวันและเวลาปัจจุบัน กรอกวันเกิดด้านบนเพื่อดูดวงของคุณเอง</p>' : ''}</div>
-    ${live ? '' : `<div class="bz-tools"><button type="button" class="btn" id="bzPrint">${icon('printer')} พิมพ์หรือบันทึก PDF</button><button type="button" class="btn" id="bzNew">${icon('rotateCcw')} ดูดวงใหม่</button></div>`}
+      ${live ? '<p>นี่คือตัวอย่างผังจากวันและเวลาปัจจุบัน กรอกวันเกิดด้านบนเพื่อดูผังของคุณเอง</p>' : ''}</div>
+    ${live ? '' : `<div class="bz-tools"><button type="button" class="btn" id="bzPrint">${icon('printer')} พิมพ์หรือบันทึก PDF</button><button type="button" class="btn" id="bzNew">${icon('rotateCcw')} กรอกข้อมูลใหม่</button></div>`}
   </div>
   ${c.nearTerm ? `<div class="note bz-near">${icon('alertCircle')} ${f.knowTime ? 'เวลาเกิดนี้ห่างจากรอยต่อเดือนปาจื้อไม่ถึงหนึ่งชั่วโมง' : 'วันเกิดนี้ใกล้รอยต่อเดือนปาจื้อ'} ถ้าเวลาเกิดคลาดไป เสาเดือนหรือเสาปีอาจเปลี่ยน ลองเทียบกับสูติบัตรอีกครั้ง</div>` : ''}
 
