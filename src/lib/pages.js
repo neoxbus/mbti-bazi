@@ -632,7 +632,7 @@ export function pairPage(p) {
     </div>
 
     <details class="tg-faq coach-more">
-      <summary>อยากรู้ลึกกว่านี้: ธาตุและสิบเทพของตัวตนนี้</summary>
+      <summary>อยากรู้ลึกกว่านี้: ธาตุและสิบเทพของตัวตนนี้${icon('chevronDown')}</summary>
       <div class="coach-more-body">
         <p>${esc(p.relation.note)} ${esc(p.theme)}</p>
         <div class="god-card">
@@ -768,7 +768,7 @@ export function tengodsPage() {
     </div>
   </section>`).join('');
 
-  const faq = TEN_GOD_FAQ.map((x) => `<details class="tg-faq"><summary>${x.q}</summary><p>${x.a}</p></details>`).join('');
+  const faq = TEN_GOD_FAQ.map((x) => `<details class="tg-faq"><summary>${x.q}${icon('chevronDown')}</summary><p>${x.a}</p></details>`).join('');
 
   const body = `
 <div class="wrap" style="padding-top:8px">
@@ -863,7 +863,7 @@ export function aboutPage() {
     <p style="color:var(--ink-2)">
       กติกา "ดูธาตุก่อน แล้วดูหยาง–หยิน" เป็นกติกามาตรฐานของศาสตร์ปาจื้อ เราเทียบครบทั้ง 100 คู่ (ธาตุประจำตัว 10 × เสา 10) กับแหล่งอ้างอิงแล้ว ตรงกันทุกคู่
     </p>
-    <details class="tg-faq" style="margin-bottom:14px"><summary>ดูแหล่งอ้างอิง 5 แห่ง</summary>
+    <details class="tg-faq" style="margin-bottom:14px"><summary>ดูแหล่งอ้างอิง 5 แห่ง${icon('chevronDown')}</summary>
     <ul class="source-list" style="margin:0;padding:0 20px 18px">
       <li>${icon('externalLink')}<a href="https://www.daokeyi.com/ming/bazi/shishen/" target="_blank" rel="noopener">道可易 — ตารางสิบเทพ (十神对照表)</a> — ตารางห้าแถว × สองคอลัมน์ ตรงกันทุกช่อง</li>
       <li>${icon('externalLink')}<a href="https://guanyitang.com/wiki/shishen" target="_blank" rel="noopener">观易堂百科 — 十神详解</a> — ตารางสิบเสาวันครบ พร้อมอธิบายกติกาทีละขั้ว</li>

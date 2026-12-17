@@ -17,6 +17,8 @@ const UA =
 // ตัวอักษรจีนที่เว็บใช้จริงทั้งหมด — ดึงจากไฟล์ที่สร้างไว้ หรือกำหนดเองได้
 const CJK_TEXT = process.env.CJK_TEXT || [
   '丁七丑丙主乙亥伤偏克劫十午卯印命土壬天子官寅己巳干庚戊戌日木未杀正比水火生甲申癸相神肩财辛辰酉金阳阴食',
+  // หน้าเปิดดวงปาจื้อ: ราศีล่าง 納音 ดาวพิเศษ และคำศัพท์
+  '三上下中亡人会八六冲刃刑剑医半华合喜地城堂壁大太头字孤学害宿寡将局屋山平年建德忌恶扶抑文旁时昌星月杨松极林柏柘柳格桃桑榴沙河泉流海涧溪灯灾炉煞用白盖盘真石破禄空箔红罡羊自舆艳花蜡覆败贵路运钏钗锋长雳霹马驿魁鸾',
 ].join('');
 
 mkdirSync(fontDir, { recursive: true });
@@ -104,7 +106,9 @@ for (const family of ['IBM+Plex+Sans+Thai', 'IBM+Plex+Sans+Thai+Looped']) {
 const byHash = new Map();
 let bytes = 0;
 for (const f of jobs) {
-  const name = fileName(f.family, f.weight, f.tag);
+  // เว็บจริงให้เบราว์เซอร์จำฟอนต์ไว้ 1 ปี ชุดอักษรจีนเปลี่ยนเมื่อไร ชื่อไฟล์ต้องเปลี่ยนตาม
+  const tag = f.tag === 'subset' ? `subset-${createHash('sha256').update(CJK_TEXT).digest('hex').slice(0, 8)}` : f.tag;
+  const name = fileName(f.family, f.weight, tag);
   const dest = join(fontDir, name);
   if (!existsSync(dest)) {
     const res = await fetch(f.url, { headers: { 'User-Agent': UA } });

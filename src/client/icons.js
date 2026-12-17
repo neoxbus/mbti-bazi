@@ -45,7 +45,7 @@
 
   var last = null;
   document.addEventListener('pointerover', function (e) {
-    var host = e.target.closest ? e.target.closest('a, button, .ua') : null;
+    var host = e.target.closest ? e.target.closest('a, button, summary, .ua') : null;
     if (host === last) return;
     last = host;
     if (!host) return;

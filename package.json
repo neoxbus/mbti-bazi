@@ -1,6 +1,6 @@
 {
   "name": "mbti-bazi-16x10",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "private": true,
   "description": "เว็บไซต์ 16 MBTI x 10 ธาตุ (bazi)",
   "type": "module",
@@ -12,6 +12,7 @@
     "check:matrix": "node scripts/test-matrix-filter.mjs",
     "check:fonts": "node scripts/test-font-fallback.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "check:bazi": "node scripts/test-bazi-chart.mjs",
     "check:brand": "node scripts/check-brand.mjs",
     "verify": "node scripts/verify-tengods.mjs",
     "shot": "node scripts/shot.mjs",

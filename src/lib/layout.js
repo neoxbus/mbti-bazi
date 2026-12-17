@@ -49,6 +49,10 @@ const NAV = [
   { href: '/about/', label: 'ที่มา', key: 'about', footerOnly: true },
 ];
 
+// ปุ่มชวนไปหน้าดูดวง — อยู่ระหว่างเมนูกับช่องค้นหา บนจอเล็กย้ายไปอยู่ในเมนู
+const CTA = { href: '/bazi-calculator/', label: 'ดูดวงปาจื้อ', key: 'bazi' };
+const ctaLink = (cls, active) => `<a class="nav-cta ${cls}" href="${CTA.href}"${active === CTA.key ? ' aria-current="page"' : ''}>${icon('explore')}${esc(CTA.label)}</a>`;
+
 export function layout({ title, description, active, body, scripts = '', bodyClass = '', head = '' }) {
   const pageTitle = title ? `${title} — ${SITE.section} | ${SITE.name}` : `${SITE.section} — ${SITE.name}`;
   return `<!DOCTYPE html>
@@ -89,6 +93,7 @@ ${head}</head>
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-text"><span class="brand-section">${SITE.section.split(' × ').map((w, i) => `<span class="bs-${i + 1}">${esc(w)}</span>`).join(' × ')}</span><span class="brand-by">โดย ${esc(SITE.name)}</span></span>
     </a>
+    ${ctaLink('nav-cta--bar', active)}
     <button class="search-btn" id="searchBtn" type="button" aria-label="ค้นหาในเว็บนี้" aria-haspopup="dialog" title="ค้นหา — กด /">
       ${icon('searchToX', 'toggle')}
       <span class="search-btn-text">ค้นหา</span>
@@ -100,6 +105,7 @@ ${head}</head>
     <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="เปิดเมนู">${icon('menu2', 'toggle')}</button>
     <nav class="nav" id="siteNav">
       ${NAV.filter((n) => !n.footerOnly).map((n) => `<a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('\n      ')}
+      ${ctaLink('nav-cta--menu', active)}
     </nav>
   </div>
 </header>
@@ -119,7 +125,7 @@ ${body}
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: สำรวจ">
       <h2 class="footer-head">สำรวจ</h2>
       <ul class="footer-list">
-        ${NAV.slice(0, 5).map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
+        ${[...NAV.slice(0, 5), CTA].map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
       </ul>
     </nav>
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: ความรู้">

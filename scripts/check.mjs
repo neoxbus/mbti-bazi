@@ -95,11 +95,14 @@ for (const file of htmlFiles) {
   if (!html.includes('/assets/search-index.js')) problems.push(`${page}: ไม่ได้โหลดดัชนีค้นหา`);
 }
 
+// หน้าที่ตั้งใจยังไม่เปิดตัว (noindex) ไม่ต้องมีลิงก์มาหาและไม่ต้องอยู่ใน sitemap
+const hidden = (file) => readFileSync(file, 'utf8').includes('<meta name="robots" content="noindex">');
+
 // 9) ทุกหน้าต้องเข้าถึงได้จากหน้าอื่นด้วยลิงก์
 const reachable = new Set([...seenTargets].map((u) => u.replace(/\/$/, '') || '/'));
 for (const file of htmlFiles) {
   const page = toUrl(file).replace(/\/$/, '') || '/';
-  if (page === '/404.html') continue;
+  if (page === '/404.html' || hidden(file)) continue;
   if (!reachable.has(page)) problems.push(`${page}: ไม่มีใครลิงก์มาหา — เข้าไม่ถึง`);
 }
 
@@ -113,7 +116,7 @@ if (!existsSync(sitemapPath)) {
   const paths = new Set(urls.map((u) => u.replace(/^https?:\/\/[^/]+/, '').replace(/\/$/, '') || '/'));
   for (const file of htmlFiles) {
     const page = toUrl(file).replace(/\/$/, '') || '/';
-    if (page === '/404.html') continue;
+    if (page === '/404.html' || hidden(file)) continue;
     if (!paths.has(page)) problems.push(`${page}: ไม่อยู่ใน sitemap.xml`);
   }
 }

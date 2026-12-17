@@ -7,6 +7,7 @@ import { TYPES } from '../src/data/mbti.js';
 import { STEMS } from '../src/data/stems.js';
 import { ALL_PAIRS } from '../src/data/pairs.js';
 import { layout, SITE_URL } from '../src/lib/layout.js';
+import { baziCalculatorPage } from '../src/lib/bazi-page.js';
 import { iconsJs } from '../src/lib/icons.js';
 import { searchIndexJs } from '../src/lib/search-index.js';
 import {
@@ -127,6 +128,14 @@ for (const s of STEMS) {
   });
 }
 
+// ---------- ดูดวงปาจื้อ ----------
+page('bazi-calculator/index.html', {
+  title: 'ดูดวงปาจื้อ สี่เสา',
+  description: 'ดูดวงปาจื้อสี่เสาจากวัน เวลา และที่เกิด พร้อมเวลาสุริยะจริง สิบเทพ วัยจร และดาวพิเศษ',
+  active: 'bazi',
+  ...baziCalculatorPage(),
+});
+
 // ---------- หน้าคู่ทั้งหมด 160 คู่ ----------
 for (const p of ALL_PAIRS) {
   const { body } = pairPage(p);
@@ -193,6 +202,8 @@ cpSync(join(root, 'src/styles/fonts.css'), join(dist, 'assets/fonts.css'));
 writeFileSync(join(dist, 'assets/icons.js'), iconsJs(), 'utf8');
 cpSync(join(root, 'src/client/app.js'), join(dist, 'assets/app.js'));
 cpSync(join(root, 'src/client/search.js'), join(dist, 'assets/search.js'));
+
+cpSync(join(root, 'src/bazi'), join(dist, 'assets/bazi'), { recursive: true });
 
 // ดัชนีสำหรับช่องค้นหา — สร้างจากข้อมูลจริงทุกครั้งที่ build
 writeFileSync(join(dist, 'assets/search-index.js'), searchIndexJs(), 'utf8');

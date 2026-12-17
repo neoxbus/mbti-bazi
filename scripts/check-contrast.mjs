@@ -9,7 +9,7 @@ import { createConnection } from 'node:net';
 const CHROME = 'C:/Users/somsak/AppData/Local/hermes/tools/chromium-1208/chrome-win64/chrome.exe';
 const BASE = 'http://127.0.0.1:4173';
 const PAGES = [
-  '/', '/matrix/', '/pair/intj-xin/', '/pair/esfp-gui/', '/mbti/intj/', '/mbti/isfp/',
+  '/', '/bazi-calculator/', '/matrix/', '/pair/intj-xin/', '/pair/esfp-gui/', '/mbti/intj/', '/mbti/isfp/',
   '/stems/jia/', '/stems/gui/', '/elements/', '/tengods/', '/about/', '/404.html',
 ];
 const WIDTHS = [1440, 768, 390];
@@ -107,11 +107,18 @@ const AUDIT = `(() => {
       return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
+  // color-mix() คืนค่าเป็น color(srgb 0.9 0.9 0.9 / 1) — แปลงเป็น rgb ก่อนวัด
+  const toRgb = (c) => {
+    if (!String(c).startsWith('color(srgb')) return c;
+    const m = c.match(/[0-9.]+(e-?[0-9]+)?/g).map(Number);
+    const rgb = m.slice(0, 3).map((v) => Math.round(v * 255)).join(', ');
+    return m.length > 3 ? 'rgba(' + rgb + ', ' + m[3] + ')' : 'rgb(' + rgb + ')';
+  };
   const bgOf = (el) => {
     const layers = [];
     let node = el;
     while (node && node !== document.documentElement) {
-      const c = getComputedStyle(node).backgroundColor;
+      const c = toRgb(getComputedStyle(node).backgroundColor);
       if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') {
         layers.push(c);
         if (alphaOf(c) >= 1) break;
