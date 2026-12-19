@@ -1963,6 +1963,45 @@ html { scroll-padding-top: calc(var(--header-h) + var(--header-gap) + 20px); }
 .finder-alt { margin: 22px 0 0; text-align: center; color: var(--ink-2); font-size: 0.95rem; }
 .finder-alt a { color: var(--brand-ink); font-weight: 600; }
 .finder-alt a:hover { text-decoration: underline; }
+.result-more { margin: 16px 0 0; color: var(--ink-2); font-size: 0.95rem; }
+.result-more a { color: var(--brand-ink); font-weight: 600; white-space: nowrap; }
+.result-more a:hover { text-decoration: underline; }
+.result-more .ua { width: 18px; height: 18px; vertical-align: -4px; }
+
+/* ---------- หน้าแรก: จุดชวนไปถอดรหัสปาจื้อ ---------- */
+.hero .lede + .hero-actions { margin-top: 28px; }
+.hero-actions .ua { width: 20px; height: 20px; }
+.hero-free { margin: 14px 0 0; color: var(--ink-3); font-size: 0.9rem; }
+.bz-promo-wrap { padding-top: 40px; padding-bottom: 0; }
+.bz-promo {
+  position: relative; max-width: 980px; margin: 0 auto; padding: 30px 34px; border-radius: 28px;
+  display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center;
+  border: 1px solid color-mix(in srgb, var(--brand) 38%, var(--line-soft));
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 60%),
+    radial-gradient(120% 140% at 100% 100%, color-mix(in srgb, var(--brand-2) 16%, transparent), transparent 60%),
+    var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.bz-promo-mark { display: block; margin-bottom: 6px; color: var(--brand-ink); font-family: var(--font-hanzi, inherit); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.08em; }
+.bz-promo h2 { margin: 0 0 10px; font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
+.bz-promo p { margin: 0; color: var(--ink-2); max-width: 560px; text-wrap: pretty; }
+.bz-promo-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 8px 26px; color: var(--ink); font-size: 0.95rem; }
+.bz-promo-list li { display: flex; align-items: center; gap: 8px; }
+.bz-promo-list .ua { width: 18px; height: 18px; flex: none; color: var(--brand-2-ink); }
+.bz-promo-act { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.bz-promo-act .btn { white-space: nowrap; }
+.bz-promo-note { color: var(--ink-3); font-size: 0.84rem; }
+@media (max-width: 820px) {
+  .bz-promo { grid-template-columns: 1fr; padding: 26px 22px; gap: 22px; }
+  .bz-promo-act { align-items: stretch; }
+  .bz-promo-act .btn { justify-content: center; }
+}
+@media (max-width: 420px) {
+  .bz-promo-list { grid-template-columns: 1fr; }
+  .hero-actions .btn { width: 100%; justify-content: center; }
+}
+@media print { .nav-cta--float { display: none !important; } }
 .brand-strip { padding-top: 48px; padding-bottom: 20px; }
 .brand-strip .hero-stats { margin-top: 0; }
 
@@ -2718,7 +2757,17 @@ html { scroll-padding-top: calc(var(--header-h) + var(--header-gap) + 20px); }
   .site-header .nav-cta--bar { margin-left: auto; }
   .site-header .search-btn { margin-left: 0; }
 }
+.nav-cta--float { display: none; }
 @media (max-width: 520px) {
+  /* แถบบนไม่มีที่พอ จึงให้ปุ่มลอยอยู่ด้านล่างจอ ใกล้นิ้วโป้ง */
+  .nav-cta--float {
+    display: inline-flex; position: fixed; z-index: 40; left: 0; right: 0; margin: 0 auto; width: fit-content;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    min-height: 48px; padding: 0 22px 0 18px; font-size: 0.98rem;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset, 0 10px 28px rgba(17, 19, 33, 0.45), 0 6px 18px rgba(128, 86, 232, 0.4);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+  }
+  .nav-cta--float.is-hidden { opacity: 0; visibility: hidden; transform: translateY(14px); pointer-events: none; }
   .site-header .nav-cta--bar { display: none; }
   .site-header .search-btn { margin-left: auto; }
   .site-header .nav a.nav-cta--menu { display: flex; min-height: 48px; margin-top: 8px; border-radius: 14px; }

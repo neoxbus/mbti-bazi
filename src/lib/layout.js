@@ -49,7 +49,7 @@ const NAV = [
   { href: '/about/', label: 'ที่มา', key: 'about', footerOnly: true },
 ];
 
-// ปุ่มชวนไปหน้าดูดวง — อยู่ระหว่างเมนูกับช่องค้นหา บนจอเล็กย้ายไปอยู่ในเมนู
+// ปุ่มชวนไปหน้าถอดรหัสปาจื้อ — อยู่ระหว่างเมนูกับช่องค้นหา บนจอเล็กเป็นปุ่มลอยด้านล่างจอ และมีในเมนูด้วย
 const CTA = { href: '/bazi-calculator/', label: 'ถอดรหัสปาจื้อ', key: 'bazi' };
 const ctaLink = (cls, active) => `<a class="nav-cta ${cls}" href="${CTA.href}"${active === CTA.key ? ' aria-current="page"' : ''}>${icon('explore')}${esc(CTA.label)}</a>`;
 
@@ -109,6 +109,7 @@ ${head}</head>
     </nav>
   </div>
 </header>
+${active === CTA.key ? '' : ctaLink('nav-cta--float', active)}
 <main>
 ${body}
 </main>

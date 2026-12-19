@@ -159,6 +159,11 @@ export function homePage() {
   <p class="lede">
     MBTI บอกวิธีที่คุณคิด ธาตุประจำตัวบอกพลังพื้นฐานในมุมปาจื้อ ลองดูว่าสองด้านนี้ช่วยกันตรงไหน และตรงไหนที่ควรดูแล <span class="nowrap">ไม่ต้องมีพื้นฐานมาก่อน</span>
   </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary btn-lg" href="/bazi-calculator/">${icon('explore')} ถอดรหัสปาจื้อของคุณ</a>
+    <a class="btn btn-lg" href="#finder">เทียบ MBTI กับธาตุ</a>
+  </div>
+  <p class="hero-free">ดูผังดวงสี่เสาได้ฟรี ไม่ต้องสมัครสมาชิก</p>
 </section>
 
 <section class="wrap daily-section" id="today" aria-labelledby="dailyTitle">
@@ -215,6 +220,26 @@ export function homePage() {
     <div class="finder-result" id="finderResult" aria-live="polite"></div>
   </div>
   <p class="finder-alt">อยากเห็นภาพรวม <a href="/matrix/">เปิดดูทั้ง 160 ตัวตน ${icon('arrowRight')}</a></p>
+</section>
+
+<section class="section wrap bz-promo-wrap" aria-labelledby="bzPromoTitle">
+  <div class="bz-promo">
+    <div class="bz-promo-text">
+      <span class="bz-promo-mark" lang="zh" aria-hidden="true">八字</span>
+      <h2 id="bzPromoTitle">ธาตุประจำตัว <span class="nowrap">เป็นแค่หนึ่งในสี่เสา</span></h2>
+      <p>ผังปาจื้อเต็มมีสี่เสา คือปี เดือน วัน และเวลาเกิด กรอกวัน เวลา และที่เกิด แล้วดูผังดวงของคุณได้ฟรี <span class="nowrap">พร้อมคำอธิบายเบื้องต้น</span></p>
+      <ul class="bz-promo-list">
+        <li>${icon('check')} สี่เสาและธาตุครบทั้งผัง</li>
+        <li>${icon('check')} สิบเทพของแต่ละเสา</li>
+        <li>${icon('check')} วัยจรทุก 10 ปี และปีจร</li>
+        <li>${icon('check')} ดาวพิเศษและปฏิกิริยา</li>
+      </ul>
+    </div>
+    <div class="bz-promo-act">
+      <a class="btn btn-primary btn-lg" href="/bazi-calculator/">ถอดรหัสปาจื้อของคุณ ${icon('arrowRight')}</a>
+      <span class="bz-promo-note">คำนวณในเครื่องของคุณ ไม่เก็บวันเกิด</span>
+    </div>
+  </div>
 </section>
 
 <section class="section wrap brand-strip">

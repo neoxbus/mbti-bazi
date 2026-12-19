@@ -5,6 +5,23 @@
   // ไอคอนมาจาก assets/icons.js ถ้าไฟล์นั้นโหลดไม่ได้ ข้อความยังใช้ได้ตามปกติ
   var icon = window.uaIcon || function () { return ''; };
 
+  // ---------- ปุ่มลอย "ถอดรหัสปาจื้อ" บนมือถือ ----------
+  // ซ่อนเมื่อบนจอมีปุ่มหรือลิงก์ไปหน้าเดียวกันให้กดอยู่แล้ว จะได้ไม่ซ้ำกัน
+  var floatCta = document.querySelector('.nav-cta--float');
+  if (floatCta && 'IntersectionObserver' in window) {
+    var inView = [];
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var at = inView.indexOf(en.target);
+        if (en.isIntersecting && at < 0) inView.push(en.target);
+        if (!en.isIntersecting && at >= 0) inView.splice(at, 1);
+      });
+      floatCta.classList.toggle('is-hidden', inView.length > 0);
+    });
+    var others = document.querySelectorAll('main a[href="/bazi-calculator/"], .site-footer');
+    for (var oi = 0; oi < others.length; oi++) watch.observe(others[oi]);
+  }
+
   // ---------- เมนูมือถือ ----------
   var toggle = document.getElementById('navToggle');
   var nav = document.getElementById('siteNav');
@@ -266,6 +283,7 @@
             ? '<p class="daily-save"><button class="btn" type="button" id="saveMine">นี่คือฉัน จำไว้</button>' +
               '<span>กลับมาดูข้อคิดใหม่ได้ทุกวัน จำไว้ในเครื่องนี้เท่านั้น ไม่เก็บวันเกิด</span></p>'
             : '') +
+          '<p class="result-more">ธาตุประจำตัวเป็นหนึ่งในสี่เสา <a href="/bazi-calculator/">ถอดรหัสปาจื้อทั้งสี่เสาของคุณ ' + icon('arrowRight') + '</a></p>' +
         '</div>';
       result.classList.add('show');
       result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
