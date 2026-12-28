@@ -51,6 +51,8 @@ const NAV = [
 
 // ปุ่มชวนไปหน้าถอดรหัสปาจื้อ — อยู่ระหว่างเมนูกับช่องค้นหา บนจอเล็กเป็นปุ่มลอยด้านล่างจอ และมีในเมนูด้วย
 const CTA = { href: '/bazi-calculator/', label: 'ถอดรหัสปาจื้อ', key: 'bazi' };
+// ปฏิทินดวง (เว็บ Chinese Calendar) — เว็บอีกตัวของ Destiny Code อยู่คนละโดเมน จึงเปิดในแท็บใหม่
+export const CALENDAR = { url: 'https://chinese-calendar-pied.vercel.app/', label: 'ปฏิทินดวง' };
 const ctaLink = (cls, active) => `<a class="nav-cta ${cls}" href="${CTA.href}"${active === CTA.key ? ' aria-current="page"' : ''}>${icon('explore')}${esc(CTA.label)}</a>`;
 
 export function layout({ title, description, active, body, scripts = '', bodyClass = '', head = '' }) {
@@ -127,6 +129,7 @@ ${body}
       <h2 class="footer-head">สำรวจ</h2>
       <ul class="footer-list">
         ${[...NAV.slice(0, 5), CTA].map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
+        <li><a href="${CALENDAR.url}" target="_blank" rel="noopener">${esc(CALENDAR.label)}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></li>
       </ul>
     </nav>
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: ความรู้">

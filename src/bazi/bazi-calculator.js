@@ -162,6 +162,8 @@ function phase(p, attrs, top, sub, now) {
     <span class="bz-ph-c" ${color(branchEl(p.branch))}><b class="bz-char" lang="zh">${BRANCHES[p.branch]}</b><small>${BRANCH_TH[p.branch][1]}</small></span></button>`;
 }
 
+const CAL_LINK = `<p class="result-more bz-cal">อยากรู้ว่าวันนี้ควรทำหรือควรเลี่ยงอะไร <a href="https://chinese-calendar-pied.vercel.app/" target="_blank" rel="noopener">เปิดปฏิทินดวง ${icon('arrowRight')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></p>`;
+
 function panelLuck(c) {
   if (state.live) return '<div class="note">วัยจรนับจากวันเกิดและเพศกำเนิด กรอกข้อมูลของคุณด้านบนแล้วกด "ถอดรหัสของฉัน" เพื่อดูส่วนนี้</div>';
   const now = new Date().getFullYear();
@@ -172,7 +174,7 @@ function panelLuck(c) {
   let out = `<p class="bz-lead">วัยจรคือบรรยากาศของชีวิตที่เปลี่ยนทุก 10 ปี ของคุณเริ่มเมื่ออายุราว ${start} เลือกช่วงวัยเพื่อวางทับดวงด้านบน แล้วเลือกปีที่อยากดู</p>
     <h3 class="bz-h">วัยจร 10 ปี ${zh('大运')}</h3>
     <div class="bz-phases is-8">${c.luck.map((p, i) => phase(p, `data-luck="${i}" aria-pressed="${state.luck === i}"`, `อายุ ${p.age}`, `${be(p.from)}–${be(p.to)}`, now >= p.from && now <= p.to)).join('')}</div>`;
-  if (!sel) return out;
+  if (!sel) return out + CAL_LINK;
 
   const years = Array.from({ length: 10 }, (_, i) => sel.from + i);
   const annual = state.annual ? yearPillarOf(state.annual) : null;
@@ -189,7 +191,7 @@ function panelLuck(c) {
       ${annual ? `<p>พ.ศ. ${be(state.annual)} เป็นปี${BRANCH_TH[annual.branch][1]} นำบทบาท <b>${godName(yearGod)}</b> เข้ามาเสริม ${D.gods[yearGod].role}</p>` : ''}
     </div>
     <h3 class="bz-h">สิ่งที่ช่วงนี้ทำกับดวงเดิม</h3>${interactionList(list)}`;
-  return out;
+  return out + CAL_LINK;
 }
 
 function panelStars(c) {

@@ -1,5 +1,5 @@
 import { esc, scoreRing, scoreBar } from '../lib/html.js';
-import { brandLink } from '../lib/layout.js';
+import { brandLink, CALENDAR } from '../lib/layout.js';
 import { elementRing } from '../lib/ring.js';
 import { TYPES, GROUPS } from '../data/mbti.js';
 import { STEMS } from '../data/stems.js';
@@ -238,6 +238,7 @@ export function homePage() {
     <div class="bz-promo-act">
       <a class="btn btn-primary btn-lg" href="/bazi-calculator/">ถอดรหัสปาจื้อของคุณ ${icon('arrowRight')}</a>
       <span class="bz-promo-note">คำนวณในเครื่องของคุณ ไม่เก็บวันเกิด</span>
+      <a class="bz-promo-cal" href="${CALENDAR.url}" target="_blank" rel="noopener">ดูฤกษ์วันนี้ใน${CALENDAR.label} ${icon('arrowRight')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a>
     </div>
   </div>
 </section>
