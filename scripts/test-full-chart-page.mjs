@@ -19,40 +19,50 @@ try {
   check('หน้าเดิม: กรอกใหม่แล้วฟอร์มว่าง', await b.run("document.getElementById('bzNew').click(); return [document.getElementById('bzDay').value, document.activeElement.id]"), ['', 'bzDay']);
 
   // ---------- หน้าผังฉบับเต็ม ----------
+  const freeze = (at) => `const Real = Date; window.Date = class extends Real { constructor(...a) { super(...(a.length ? a : ['${at}'])); } };`;
   const S = { day: 26, month: 12, year: 2026, hour: 11, minute: 28, gender: 'male' };
   const lefts = (sel) => `[...document.querySelectorAll('${sel}')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)`;
   for (const width of [1280, 768, 375]) {
     await b.open('/full-bazi-chart/', width);
     check(`${width}: ก่อนกรอกไม่มีผัง`, await b.run("return document.querySelectorAll('[data-pillar]').length"), 0);
-    await b.run(fillForm(S));
+    await b.run(`${freeze('2026-12-29T12:00')} ${fillForm(S)}`);
     check(`${width}: เสาเรียง ยาม วัน เดือน ปี`, await b.run(`return ${lefts('[data-pillar]')}.map((e) => e.dataset.pillar)`), ['hour', 'day', 'month', 'year']);
     check(`${width}: ไม่ล้นแนวนอน`, await b.run('return document.documentElement.scrollWidth <= innerWidth'), true);
     check(`${width}: สี่เสาอยู่ในจอครบ`, await b.run("return [...document.querySelectorAll('[data-pillar]')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })"), true);
-    check(`${width}: วัยจรช่วงแรกอยู่ขวาสุด ม.ค. อยู่ซ้ายสุด`, await b.run(`return [${lefts('[data-cycle]')}.filter((e) => e.dataset.cycle !== 'before').pop().dataset.cycle, ${lefts('[data-month]')}[0].dataset.month, ${lefts('[data-cycle]')}.pop().dataset.cycle]`), ['0', '1', 'before']);
+    check(`${width}: วัยจรช่วงแรกอยู่ขวาสุด เดือนแรกอยู่ซ้ายสุด`, await b.run(`return [${lefts('[data-cycle]')}.filter((e) => e.dataset.cycle !== 'before').pop().dataset.cycle, ${lefts('[data-month]')}[0].dataset.month, ${lefts('[data-cycle]')}.pop().dataset.cycle]`), ['0', '7', 'before']);
     check(`${width}: ช่องที่เลือกอยู่ในกรอบที่มองเห็น`, await b.run("return [...document.querySelectorAll('.fc-scroll [aria-pressed=true]')].map((e) => { const r = e.getBoundingClientRect(), f = e.closest('.fc-scroll').getBoundingClientRect(); return r.left >= f.left - 1 && r.right <= f.right + 1; })"), [true, true]);
   }
   await b.open('/full-bazi-chart/');
-  check('สี่เสาถูกต้อง', await b.run(`${fillForm(S)} return [...document.querySelectorAll('[data-pillar]')].map((p) => [...p.querySelectorAll('.fc-char')].map((c) => c.textContent).join('')).join(' ')`), '庚午 甲戌 庚子 丙午');
+  check('สี่เสาถูกต้อง', await b.run(`${freeze('2026-12-29T12:00')} ${fillForm(S)} return [...document.querySelectorAll('[data-pillar]')].map((p) => [...p.querySelectorAll('.fc-char')].map((c) => c.textContent).join('')).join(' ')`), '庚午 甲戌 庚子 丙午');
   check('ภาพนักษัตรในสี่เสา', await b.run("return document.querySelectorAll('[data-pillar] svg.zodiac').length"), 4);
   // ---------- ภาพก้านฟ้า และการแยกราศีบนกับราศีล่าง ----------
   const count = (sel) => `document.querySelectorAll('${sel}').length`;
-  check('ภาพก้านฟ้าในเรือนและแถบจร ไม่มีในสี่เสาใหญ่', await b.run(`return ['[data-palace]', 'button[data-cycle]:not(.fc-before)', '[data-year]', '[data-month]'].map((s) => [...document.querySelectorAll(s)].every((e) => e.querySelectorAll('.fc-up svg.stem-badge').length === 1 && e.querySelectorAll('.fc-low svg.zodiac').length === 1)).concat(${count('[data-pillar] svg.stem-badge')})`), [true, true, true, true, 0]);
+  check('ภาพก้านฟ้าในเรือน แถบจร และสี่เสาใหญ่', await b.run(`return ['[data-palace]', 'button[data-cycle]:not(.fc-before)', '[data-year]', '[data-month]'].map((s) => [...document.querySelectorAll(s)].every((e) => e.querySelectorAll('.fc-up svg.stem-badge').length === 1 && e.querySelectorAll('.fc-low svg.zodiac').length === 1)).concat(${count('[data-pillar] svg.stem-badge')})`), [true, true, true, true, 4]);
   check('ภาพก้านฟ้าตรงกับอักษร', await b.run("return [...document.querySelectorAll('.fc-up')].every((e) => e.querySelector('svg.stem-badge').innerHTML.includes('badge-' + { 甲: 'jia', 乙: 'yi', 丙: 'bing', 丁: 'ding', 戊: 'wu', 己: 'ji', 庚: 'geng', 辛: 'xin', 壬: 'ren', 癸: 'gui' }[e.querySelector('.fc-mid').textContent] + '-'))"), true);
   check('ราศีล่างเริ่มระดับเดียวกันทุกช่อง', await b.run("return ['.fc-palaces', '#fcLuck', '#fcAnnual', '#fcMonths'].map((s) => new Set([...document.querySelectorAll(s + ' .fc-low')].map((e) => Math.round(e.getBoundingClientRect().top))).size)"), [1, 1, 1, 1]);
   check('สี่เสามีหัวราศีบนและราศีล่าง', await b.run("return [...document.querySelectorAll('[data-pillar]')].map((e) => [...e.querySelectorAll('.fc-half b')].map((x) => x.textContent).join('/'))"), Array(4).fill('ราศีบน/ราศีล่าง'));
-  check('สี่เสาลงสีตามธาตุทั้งครึ่งบนและครึ่งล่าง', await b.run(`return [...document.querySelectorAll('[data-pillar]')].every((p) => [['.is-up', '.fc-stem', 3], ['.is-low', '.fc-branch', 6]].every(([half, main, n]) => {
+  check('สี่เสาลงสีตามธาตุทั้งครึ่งบนและครึ่งล่าง', await b.run(`return [...document.querySelectorAll('[data-pillar]')].every((p) => [['.is-up', '.fc-stem', 4], ['.is-low', '.fc-branch', 6]].every(([half, main, n]) => {
     const rows = [...p.querySelectorAll(half)], el = getComputedStyle(p.querySelector(main)).getPropertyValue('--el');
     return rows.length === n && rows.every((r) => getComputedStyle(r).getPropertyValue('--half') === el && getComputedStyle(r).backgroundColor !== getComputedStyle(p).backgroundColor); }))`), true);
+  check('สี่เสาใช้ภาพก้านฟ้าแทนลายน้ำ และตรงกับอักษร', await b.run("return [document.querySelectorAll('.fc-art').length, [...document.querySelectorAll('[data-pillar]')].map((p) => p.querySelector('svg.stem-badge')?.innerHTML.match(/badge-(\\w+)-large/)?.[1])]"), [0, ['geng', 'jia', 'geng', 'bing']]);
   check('เรือนสามช่อง', await b.run("return [...document.querySelectorAll('[data-palace]')].map((e) => e.dataset.palace)"), ['body', 'conception', 'life']);
   const annual = "[...document.querySelectorAll('[data-year]')].map((e) => Number(e.dataset.year)).sort()";
-  check('เริ่มที่ก่อนเข้าวัยจร', await b.run(`return [document.querySelector('[data-cycle][aria-pressed=true]').dataset.cycle, ${annual}]`), ['before', [2026, 2027, 2028, 2029]]);
-  check('กดวัยจรที่ 2 แล้วปีจรเปลี่ยน', await b.run(`document.querySelector('[data-cycle="1"]').click(); const y = ${annual}; return [y[0], y[9], y.length, document.activeElement.dataset.cycle]`), [2040, 2049, 10, '1']);
+  check('เริ่มที่ก่อนเข้าวัยจร', await b.run(`return [document.querySelector('[data-cycle][aria-pressed=true]').dataset.cycle, ${annual}]`), ['before', [2026, 2027, 2028, 2029, 2030, 2031]]);
+  check('กดวัยจรที่ 2 แล้วปีจรเปลี่ยน', await b.run(`document.querySelector('[data-cycle="1"]').click(); const y = ${annual}; return [y[0], y[10], y.length, document.activeElement.dataset.cycle]`), [2040, 2050, 11, '1']);
   check('กดปีแล้วเดือนจรเปลี่ยน', await b.run(`document.querySelector('[data-year="2041"]').click(); return document.getElementById('fcMonthsHead').textContent.includes('2584')`), true);
+  // ---------- ปีจรและเดือนจร 11 แท่ง ----------
+  await b.open('/full-bazi-chart/');
+  const mid = (sel) => `(() => { const l = ${lefts(sel)}; return [l.length, l.findIndex((e) => e.classList.contains('is-now'))]; })()`;
+  check('ปีและเดือนปัจจุบันอยู่กลาง 11 แท่ง', await b.run(`${freeze('2026-12-29T12:00')} ${fillForm({ day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' })} return [${mid('[data-year]')}, ${mid('[data-month]')}, document.querySelector('[data-year][aria-pressed=true]').dataset.year]`), [[11, 5], [11, 5], '2026']);
+  check('กดปีที่อยู่คนละวัยจร วัยจรเปลี่ยนตาม แถวปีไม่ขยับ', await b.run(`const at = () => document.querySelector('[data-cycle][aria-pressed=true]').dataset.cycle; const a = at(), y = ${annual}; const far = [...document.querySelectorAll('[data-year]')].map((e) => e.dataset.year).sort(); document.querySelector('[data-year="' + far[0] + '"]').click(); const p = at(); document.querySelector('[data-year="' + far[10] + '"]').click(); return [p !== a || at() !== a, JSON.stringify(y) === JSON.stringify(${annual}), document.activeElement.dataset.year]`), [true, true, '2031']);
   // ---------- ปฏิกิริยาระหว่างเสา ----------
+  await b.open('/full-bazi-chart/');
   const cards = (g) => `document.querySelectorAll('[data-act^="${g}-"]').length`;
   await b.run(fillForm(S));
   check('ก่อนวัยจร: กลุ่มวัยจรบอกว่ายังไม่เข้า', await b.run(`return [${cards('natal')}, ${cards('luck')}, document.querySelector('[data-group=luck]').textContent.includes('ยังไม่เข้าวัยจรแรก')]`), [9, 0, true]);
   check('วัยจร 辛丑: 6 การ์ด', await b.run(`document.querySelector('[data-cycle="0"]').click(); return ${cards('luck')}`), 6);
+  check('การ์ดปฏิกิริยามีภาพครบทุกอักษร ทั้งสามกลุ่ม', await b.run(`return ['natal', 'luck', 'annual'].map((g) => { const cells = [...document.querySelectorAll('[data-act^="' + g + '-"] .fc-act-c')];
+    return cells.length > 0 && cells.every((e) => e.querySelectorAll('甲乙丙丁戊己庚辛壬癸'.includes(e.querySelector('b').textContent) ? 'svg.stem-badge' : 'svg.zodiac').length === 1 && e.querySelectorAll('svg').length === 1); })`), [true, true, true]);
   check('เปลี่ยนวัยจรแล้วรายการเปลี่ยน', await b.run(`const a = document.querySelector('[data-group=luck]').textContent; document.querySelector('[data-cycle="1"]').click(); const z = document.querySelector('[data-group=luck]').textContent; document.querySelector('[data-cycle="0"]').click(); return a !== z`), true);
   check('แถบเสาเรียงลำดับ', await b.run(`return ${lefts('[data-at]')}.map((e) => e.dataset.at)`), ['annual', 'luck', 'hour', 'day', 'month', 'year']);
   const linked = "const on = [...document.querySelectorAll('[data-at][aria-current=true]')]; const box = document.getElementById('fcLink').getBoundingClientRect(); const want = on.map((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 - box.left; }); const got = document.getElementById('fcLink').dataset.x.split(',').map(Number); return [on.map((e) => e.dataset.at), got.length === want.length && got.every((x, i) => Math.abs(x - want[i]) <= 2) && document.querySelectorAll('#fcLink path').length === 1]";
@@ -96,9 +106,9 @@ try {
   check('โทรศัพท์: แชร์ไม่ได้ให้ดาวน์โหลดแทน', await b.run(share("throw new DOMException('x', 'NotAllowedError');")), ['full-bazi-chart.jpg', 1, false]);
   // ---------- จากการตรวจรอบสุดท้าย ----------
   // ตรึงวันของเครื่อง แล้วดูว่าเดือนจรเปิดมาที่เดือนปาจื้อปัจจุบัน (เปลี่ยนที่สารท ไม่ใช่วันที่ 1)
-  for (const [at, want] of [['2026-12-29T12:00', ['12', true]], ['2026-12-03T12:00', ['11', true]], ['2027-01-02T12:00', [null, true]]]) {
+  for (const [at, want] of [['2026-12-29T12:00', ['12', true]], ['2026-12-03T12:00', ['11', true]], ['2027-01-02T12:00', ['12', true]]]) {
     await b.open('/full-bazi-chart/', 375);
-    check(`375: เดือนจรเปิดที่เดือนปัจจุบัน ${at.slice(0, 10)}`, await b.run(`const Real = Date; window.Date = class extends Real { constructor(...a) { super(...(a.length ? a : ['${at}'])); } }; ${fillForm(S)}
+    check(`375: เดือนจรเปิดที่เดือนปัจจุบัน ${at.slice(0, 10)}`, await b.run(`${freeze(at)} ${fillForm(S)}
       const f = document.getElementById('fcMonths'), e = f.querySelector('.is-now'); if (!e) return [null, f.scrollLeft === 0];
       const r = e.getBoundingClientRect(), k = f.getBoundingClientRect(); return [e.dataset.month, r.left >= k.left - 1 && r.right <= k.right + 1];`), want);
   }

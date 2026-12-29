@@ -6,7 +6,7 @@ import { chartOf, STEMS, BRANCHES, termTime } from '../src/bazi/engine.js';
 import { TEN_GODS } from '../src/data/tengods.js';
 import { zodiacArt, BADGE_COLORS } from '../src/fullchart/zodiac-art.js';
 import { STAGES } from '../src/fullchart/text.js';
-import { fullChartOf, annualOf, monthsOf, currentSelection, phaseInteractions } from '../src/fullchart/chart.js';
+import { fullChartOf, annualOf, monthsOf, yearsAround, monthsAround, pickCycle, currentSelection, phaseInteractions } from '../src/fullchart/chart.js';
 
 const { Solar } = createRequire(import.meta.url)('../src/vendor/lunar-javascript/lunar.js');
 let failed = 0;
@@ -118,8 +118,21 @@ const A = full(2000, 1, 1, 22, 30, 'male');
 check('ดิถีคนละตัวกับเวลาปักกิ่ง', [gz(A.pillars.day), A.pillars.year.god], ['戊午', 'peer.opposite']);
 const N = full(1999, 12, 31, 23, 30, 'male');
 check('31 ธ.ค. นับอายุจากปีท้องถิ่น', [N.luck.cycles[0].from, N.luck.cycles[0].age, N.luck.before[0]], [2008, 10, 1999]);
-check('เลือกช่วงปัจจุบัน', currentSelection(S, 2045), { cycle: 1, year: 2045 });
-check('ก่อนวัยจรแรก', currentSelection(S, 2027), { cycle: 'before', year: 2027 });
+check('เลือกช่วงปัจจุบัน', currentSelection(S, 2045), { cycle: 1, year: 2045, center: 2045 });
+check('ก่อนวัยจรแรก', currentSelection(S, 2027), { cycle: 'before', year: 2027, center: 2027 });
+const adult = full(1990, 8, 15, 14, 30, 'female');
+const span = (l) => [l[0], l[5], l[l.length - 1], l.length];
+const ym = (l) => l.map((m) => `${m.year}-${m.month}`);
+check('ปีจร 11 แท่ง ปีปัจจุบันตรงกลาง', span(yearsAround(adult, 2026)), [2021, 2026, 2031, 11]);
+check('ปีจรไม่ย้อนก่อนปีเกิด', yearsAround(S, 2027), [2026, 2027, 2028, 2029, 2030, 2031, 2032]);
+check('กดวัยจรอื่น ปีจรครอบทั้งช่วง', [pickCycle(S, 1, 2026), span(yearsAround(S, 2045))], [{ cycle: 1, year: 2045, center: 2045 }, [2040, 2045, 2050, 11]]);
+check('กดกลับมาวัยจรปัจจุบัน ได้ปีปัจจุบัน', pickCycle(adult, currentSelection(adult, 2026).cycle, 2026).year, 2026);
+check('กดก่อนเข้าวัยจร เริ่มที่ปีเกิด', [pickCycle(S, 'before', 2045).year, yearsAround(S, pickCycle(S, 'before', 2045).center)[0]], [2026, 2026]);
+for (const [at, year, want] of [['2026-12-29T12:00', 2026, ['2026-7', '2026-12', '2027-5']], ['2026-12-03T12:00', 2026, ['2026-6', '2026-11', '2027-4']], ['2027-01-02T12:00', 2027, ['2026-7', '2026-12', '2027-5']], ['2026-12-29T12:00', 2030, ['2030-2', '2030-7', '2030-12']]]) {
+  const l = monthsAround(year, 0, Solar, new Date(at));
+  check(`เดือนจร 11 แท่ง วันที่ ${at.slice(0, 10)} ปี ${year}`, [ym(l)[0], ym(l)[5], ym(l)[10], l.length, ym(l.filter((m) => m.now))], [...want, 11, year === 2030 ? [] : [want[1]]]);
+}
+check('เดือนจรข้ามปีใช้เสาของปีนั้น', monthsAround(2026, 0, Solar, new Date('2026-12-29T12:00')).map(gz).join(' '), [...monthsOf(2026, 0, Solar).slice(6), ...monthsOf(2027, 0, Solar).slice(0, 5)].map(gz).join(' '));
 const old = full(1900, 1, 1, 12, 0, 'male');
 check('เกินช่วงที่ 10', [currentSelection(old, 2026).cycle, currentSelection(old, 2026).year], [9, old.luck.cycles[9].to]);
 const U = full(2026, 12, 26, 11, 28, 'male', { knowTime: false });

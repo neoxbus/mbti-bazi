@@ -2,7 +2,7 @@
 import { STEMS, BRANCHES, ELEMENTS, stemElement, branchElement, isYang } from '../bazi/engine.js';
 import { initBirthForm, toBirth, hm, signed } from '../bazi/form.js';
 import { ELEMENT_TH, BRANCH_TH, NAYIN, STARS, STAR_GROUP, USEFUL_TIP, INTERACTIONS, INTERACTION_ORDER } from '../bazi/text.js';
-import { fullChartOf, annualOf, monthsOf, currentSelection, phaseInteractions } from './chart.js';
+import { fullChartOf, annualOf, yearsAround, monthsAround, pickCycle, currentSelection, phaseInteractions } from './chart.js';
 import { zodiacArt } from './zodiac-art.js';
 import { stemArt } from '../badges/badge-art.js';
 import { renderChart, saveJpg } from './export-jpg.js';
@@ -31,7 +31,7 @@ const row = (key, html, cls = '') => `<div class="fc-row ${cls}"><span class="fc
 const half = (key, cls) => `<div class="fc-half ${cls}"><b>${ROW_TH[key][1]}</b> ${zh(ROW_TH[key][0])}</div>`;
 const months = (n) => D.months[n - 1];
 
-let state = null; // { chart, form, cycle: ลำดับวัยจรหรือ 'before', year, act: การ์ดปฏิกิริยาที่เลือก }
+let state = null; // { chart, form, cycle: ลำดับวัยจรหรือ 'before', year, center: ปีที่อยู่กลางแถวปีจร }
 
 /* ---------- สี่เสาและเรือน ---------- */
 
@@ -43,8 +43,8 @@ function pillar(key, p) {
   return `<div class="fc-pillar${key === 'day' ? ' is-day' : ''}" data-pillar="${key}" style="--up:${D.elements[stemEl(p.stem)].color};--low:${D.elements[branchEl(p.branch)].color}">${head}
     ${half('stem', 'is-up')}
     ${row('god', key === 'day' ? '<b>ดิถี (ตัวคุณ)</b>' : `<b>${god(p.god)}</b>`, 'is-up')}
-    <div class="fc-stem is-up" ${color(stemEl(p.stem))}><svg class="fc-art" viewBox="0 0 220 70" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true">${D.stemArt[p.stem]}</svg>
-      <b class="fc-char" lang="zh">${STEMS[p.stem]}</b><span>${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}</span></div>
+    <div class="fc-animal is-up">${stemArt(p.stem, 'large')}</div>
+    <div class="fc-stem is-up" ${color(stemEl(p.stem))}><b class="fc-char" lang="zh">${STEMS[p.stem]}</b><span>${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}</span></div>
     ${half('branch', 'is-low')}
     <div class="fc-animal is-low">${zodiacArt(p.branch)}<span>${BRANCH_TH[p.branch][1]} (${BRANCH_TH[p.branch][2]})</span></div>
     <div class="fc-branch is-low" ${color(branchEl(p.branch))}><b class="fc-char" lang="zh">${BRANCHES[p.branch]}</b><span>${ELEMENT_TH[branchEl(p.branch)]} · ${yinYang(p.branch)}</span></div>
@@ -116,13 +116,6 @@ function phase(p, tag, attrs, top, sub, { now = false } = {}) {
     ${lower(p, BRANCH_TH[p.branch][1], `<span class="fc-g">${god(p.branchGod)}</span><span class="fc-g fc-stage">${stage[1]} ${zh(stage[0])}</span>`)}</${tag}>`;
 }
 
-const yearsOf = () => {
-  const { luck } = state.chart;
-  if (state.cycle === 'before') return luck.before;
-  const { from } = luck.cycles[state.cycle];
-  return Array.from({ length: 10 }, (_, i) => from + i);
-};
-
 // วาดแถวใหม่โดยไม่ให้แถบเลื่อนและจุดโฟกัสหายไป
 function strip(id, html, keep) {
   const box = $(id);
@@ -147,20 +140,23 @@ function drawLuck(keep) {
 function drawAnnual(keep) {
   const now = thisYear();
   const c = state.chart;
-  $('fcAnnualHead').innerHTML = `${label(SECTION_TH.annual)} <small>${state.cycle === 'before' ? 'ก่อนเข้าวัยจรแรก' : `ในวัยจรอายุ ${c.luck.cycles[state.cycle].age}–${c.luck.cycles[state.cycle].age + 9}`}</small>`;
-  strip('fcAnnual', yearsOf().map((y) => phase(annualOf(y, c.dayMaster, window.Solar), 'button', `type="button" data-year="${y}" aria-pressed="${state.year === y}"`, be(y), `${y} · อายุ ${y - state.form.year + 1}`, { now: y === now })).reverse().join(''), keep);
+  $('fcAnnualHead').innerHTML = `${label(SECTION_TH.annual)} <small>${state.cycle === 'before' ? 'ปีที่เลือกยังไม่เข้าวัยจรแรก' : `ปีที่เลือกอยู่ในวัยจรอายุ ${c.luck.cycles[state.cycle].age}–${c.luck.cycles[state.cycle].age + 9}`}</small>`;
+  strip('fcAnnual', yearsAround(c, state.center).map((y) => phase(annualOf(y, c.dayMaster, window.Solar), 'button', `type="button" data-year="${y}" aria-pressed="${state.year === y}"`, be(y), `${y} · อายุ ${y - state.form.year + 1}`, { now: y === now })).reverse().join(''), keep);
 }
 
+const monthRange = (list) => [list[0], list[list.length - 1]].map((m) => `${months(m.month)} ${be(m.year)}`).join(' – ');
+
 function drawMonths() {
-  // เดือนปัจจุบันนับตามสารท จึงเทียบทั้งก้านและกิ่งของเสาเดือนวันนี้ (ต้นมกราคมยังเป็นเดือนของปีก่อน จึงไม่มีช่องไหนตรง)
-  const today = window.Solar.fromDate(new Date()).getLunar().getMonthInGanZhiExact();
-  $('fcMonthsHead').innerHTML = `${label(SECTION_TH.months)} <small>พ.ศ. ${be(state.year)} (${state.year})</small>`;
-  strip('fcMonths', monthsOf(state.year, state.chart.dayMaster, window.Solar).map((m) => phase(m, 'div', `data-month="${m.month}"`, months(m.month), `เดือน ${m.month}`, { now: STEMS[m.stem] + BRANCHES[m.branch] === today })).join(''), false);
+  const list = monthsAround(state.year, state.chart.dayMaster, window.Solar);
+  $('fcMonthsHead').innerHTML = `${label(SECTION_TH.months)} <small>${monthRange(list)}</small>`;
+  strip('fcMonths', list.map((m) => phase(m, 'div', `data-month="${m.month}"`, months(m.month), `${m.month}/${be(m.year)}`, { now: m.now })).join(''), false);
 }
 
 /* ---------- ปฏิกิริยาระหว่างเสา ---------- */
 
 const cycleNow = () => (state.cycle === 'before' ? null : state.chart.luck.cycles[state.cycle]);
+
+const charArt = (ch) => (STEMS.includes(ch) ? stemArt(STEMS.indexOf(ch)) : zodiacArt(BRANCHES.indexOf(ch)));
 
 function drawActs() {
   const c = state.chart;
@@ -175,7 +171,7 @@ function drawActs() {
     const [, name, tone, say] = INTERACTIONS[x.type];
     const parts = [...x.parts].sort((a, b) => STRIP.indexOf(a.at) - STRIP.indexOf(b.at));
     return `<button type="button" class="fc-act" data-act="${group}-${i}" data-parts="${parts.map((p) => p.at).join(',')}" aria-pressed="false">
-      <span class="fc-act-row">${parts.map((p) => `<span class="fc-act-c" ${color(p.element)}><b lang="zh">${p.char}</b><small>${PILLAR_SHORT[p.at]}</small></span>`).join('')}<span class="bz-dot is-${tone}">${name}</span></span>
+      <span class="fc-act-row">${parts.map((p) => `<span class="fc-act-c" ${color(p.element)}>${charArt(p.char)}<b lang="zh">${p.char}</b><small>${PILLAR_SHORT[p.at]}</small></span>`).join('')}<span class="bz-dot is-${tone}">${name}</span></span>
       <span class="fc-act-say">${say(zh(x.parts[0].char), zh(x.parts[1].char), x.element ? ELEMENT_TH[x.element] : '')}</span></button>`;
   };
   const group = ([key, title]) => {
@@ -325,9 +321,7 @@ $('fcResult').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.cycle) {
-    state.cycle = b.dataset.cycle === 'before' ? 'before' : Number(b.dataset.cycle);
-    const years = yearsOf();
-    state.year = years.includes(thisYear()) ? thisYear() : years[0];
+    Object.assign(state, pickCycle(state.chart, b.dataset.cycle === 'before' ? 'before' : Number(b.dataset.cycle), thisYear()));
     drawLuck(true);
     drawAnnual();
     drawMonths();
@@ -335,6 +329,8 @@ $('fcResult').addEventListener('click', (e) => {
     document.querySelector(`[data-cycle="${b.dataset.cycle}"]`).focus({ preventScroll: true });
   } else if (b.dataset.year) {
     state.year = Number(b.dataset.year);
+    const { cycle } = currentSelection(state.chart, state.year); // แถวปีจรคร่อมสองวัยจรได้
+    if (cycle !== state.cycle) { state.cycle = cycle; drawLuck(); }
     drawAnnual(true);
     drawMonths();
     drawActs();

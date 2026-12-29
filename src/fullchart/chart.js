@@ -135,11 +135,42 @@ export const annualOf = (year, dm, Solar) => ({ ...cell(parse(Solar.fromYmd(year
 export const monthsOf = (year, dm, Solar) => Array.from({ length: 12 }, (_, i) => (
   { ...cell(parse(Solar.fromYmd(year, i + 1, 15).getLunar().getMonthInGanZhiExact()), dm), month: i + 1 }));
 
+const SIDE = 5; // จำนวนแท่งแต่ละข้างของแท่งกลาง
+
 export function currentSelection(chart, year) {
   const { cycles } = chart.luck;
-  if (year < cycles[0].from) return { cycle: 'before', year };
+  if (year < cycles[0].from) return { cycle: 'before', year, center: year };
   const i = cycles.findIndex((c) => year <= c.to);
-  return i < 0 ? { cycle: cycles.length - 1, year: cycles[cycles.length - 1].to } : { cycle: i, year };
+  const last = cycles.length - 1;
+  return i < 0 ? { cycle: last, year: cycles[last].to, center: cycles[last].from + SIDE } : { cycle: i, year, center: year };
+}
+
+// กดเลือกวัยจร: ช่วงปัจจุบันกลับมาที่ปีปัจจุบัน ช่วงอื่นตั้งกลางช่วงเพื่อให้ปีจรครอบทั้งสิบปี
+export function pickCycle(chart, cycle, thisYear) {
+  const now = currentSelection(chart, thisYear);
+  if (now.cycle === cycle) return now;
+  const { before, cycles } = chart.luck;
+  if (cycle === 'before') return { cycle, year: before[0], center: before[0] + SIDE };
+  const center = cycles[cycle].from + SIDE;
+  return { cycle, year: center, center };
+}
+
+// ปีจร 11 ปี มี center อยู่กลาง ตัดปีก่อนเกิดและปีหลังวัยจรสุดท้ายออก
+export function yearsAround(chart, center) {
+  const { before, cycles } = chart.luck;
+  const first = before.length ? before[0] : cycles[0].from;
+  return Array.from({ length: SIDE * 2 + 1 }, (_, i) => center - SIDE + i).filter((y) => y >= first && y <= cycles[cycles.length - 1].to);
+}
+
+// เดือนจร 11 เดือน: ปีนี้ให้เดือนปาจื้อปัจจุบัน (นับตามสารท) อยู่กลาง ปีอื่นให้เดือน 7 อยู่กลาง จึงเห็นเดือน 2–12 ของปีนั้น
+export function monthsAround(year, dm, Solar, today = new Date()) {
+  const cache = {};
+  const at = (n) => { const y = Math.floor(n / 12); cache[y] = cache[y] || monthsOf(y, dm, Solar); return { ...cache[y][n - y * 12], year: y }; };
+  const same = (m) => STEMS[m.stem] + BRANCHES[m.branch] === Solar.fromDate(today).getLunar().getMonthInGanZhiExact();
+  let now = today.getFullYear() * 12 + today.getMonth();
+  if (!same(at(now))) now -= 1; // ต้นเดือนก่อนถึงสารท ยังเป็นเดือนปาจื้อของเดือนก่อน
+  const center = year === today.getFullYear() ? now : year * 12 + 6;
+  return Array.from({ length: SIDE * 2 + 1 }, (_, i) => center - SIDE + i).map((n) => ({ ...at(n), now: n === now }));
 }
 
 export function phaseInteractions(chart, cycle, annual) {

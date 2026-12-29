@@ -1,8 +1,6 @@
 // หน้า /full-bazi-chart/ — ผังดวงปาจื้อฉบับเต็ม (คำนวณในเบราว์เซอร์ของผู้ใช้)
 import { birthFormHtml } from './birth-form.js';
 import { chartData } from './bazi-page.js';
-import { STEM_ART } from './stem-art.js';
-import { STEM_KEYS } from '../bazi/engine.js';
 
 export function fullChartPage() {
   const body = `<section class="wrap bz-intro">
@@ -23,10 +21,9 @@ ${birthFormHtml({ submitLabel: 'ตั้งดวง' })}
   <p>อยากอ่านคำอธิบายทีละเรื่อง <a class="bz-more" href="/bazi-calculator/">ถอดรหัสปาจื้อของคุณ</a></p>
   <div class="note bz-note">ผลทั้งหมดเป็นการตีความตามตำราเพื่อชวนสำรวจตัวเอง ไม่ใช่คำทำนาย และไม่ควรใช้ตัดสินใจเรื่องสำคัญแทนผู้เชี่ยวชาญ</div>
 </section>`;
-  const data = { ...chartData(), stemArt: STEM_KEYS.map((k) => STEM_ART[k]) };
   return {
     body,
     head: '<link rel="stylesheet" href="/assets/bazi/bazi-calculator.css">\n<link rel="stylesheet" href="/assets/fullchart/full-chart.css">\n',
-    scripts: `<script>window.__FC__ = ${JSON.stringify(data)};</script>\n<script src="/assets/vendor/lunar.js"></script>\n<script type="module" src="/assets/fullchart/full-chart.js"></script>`,
+    scripts: `<script>window.__FC__ = ${JSON.stringify(chartData())};</script>\n<script src="/assets/vendor/lunar.js"></script>\n<script type="module" src="/assets/fullchart/full-chart.js"></script>`,
   };
 }

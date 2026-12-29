@@ -25,7 +25,7 @@
 .fc-chart { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); gap: 18px; align-items: start; }
 .fc-side { order: -1; display: grid; gap: 14px; }
 .fc-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(10, auto); column-gap: 10px; }
-.fc-pillar { display: grid; grid-row: span 12; grid-template-rows: subgrid; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); text-align: center; line-height: 1.5; }
+.fc-pillar { display: grid; grid-row: span 13; grid-template-rows: subgrid; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); text-align: center; line-height: 1.5; }
 .fc-pillar.is-day { border: 2px solid var(--brand); box-shadow: 0 0 0 1px var(--brand-2); }
 .fc-pillar.is-empty { border-style: dashed; }
 .fc-pillar.is-empty p { grid-row: 2 / -1; margin: auto; padding: 16px 6px; color: var(--ink-3); font-size: 0.9rem; }
@@ -34,22 +34,18 @@
 /* หัวแบ่งครึ่ง: ราศีบนอยู่เหนือ ราศีล่างอยู่ใต้ คั่นด้วยร่องสีพื้นหน้า */
 .fc-half { padding: 4px 6px; border-top: 1px solid var(--line-soft); color: var(--ink-2); font-size: 0.8rem; line-height: 1.5; }
 .fc-half ~ .fc-half { border-top: 10px solid var(--bg); }
-/* พื้นสีตามธาตุของแต่ละครึ่ง: แถวทั่วไปอ่อน ช่องอักษรเข้มขึ้น หัวแบ่งครึ่งเข้มสุด */
+/* พื้นสีตามธาตุของแต่ละครึ่ง: สีเดียวกันทั้งครึ่งเหมือนช่องย่อ เข้มขึ้นเฉพาะหัวแบ่งครึ่ง */
 .is-up { --half: var(--up); }
 .is-low { --half: var(--low); }
 .is-up, .is-low { background: color-mix(in srgb, var(--half) var(--tint, 9%), var(--surface)); }
-.fc-stem, .fc-branch { --tint: 16%; }
 .fc-half { --tint: 24%; }
 .fc-row { padding: 9px 7px; border-top: 1px solid var(--line-soft); font-size: 0.9rem; }
 .fc-row > b { font-weight: 600; }
 .fc-label { display: block; color: var(--ink-3); font-size: 0.74rem; }
-.fc-stem, .fc-branch { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 6px; border-top: 1px solid var(--line-soft); color: var(--ink-2); font-size: 0.88rem; }
-.fc-stem { position: relative; min-height: 118px; }
-.fc-stem > b, .fc-stem > span { position: relative; }
-.fc-art { position: absolute; inset: auto 0 0; width: 100%; height: 72px; color: var(--el); opacity: 0.16; }
+.fc-stem, .fc-branch { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6px 12px; color: var(--ink-2); font-size: 0.88rem; }
 .fc-char { color: var(--el); font-size: 2.9rem; font-weight: 700; line-height: 1.15; }
-.fc-animal { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px; border-top: 1px solid var(--line-soft); color: var(--ink-2); font-size: 0.88rem; }
-.fc-animal .zodiac { width: 72px; height: 72px; }
+.fc-animal { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px 6px; border-top: 1px solid var(--line-soft); color: var(--ink-2); font-size: 0.88rem; }
+.fc-animal svg { width: 72px; height: 72px; }
 .fc-hidden { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 3px; }
 .fc-hidden > span { flex: 1 1 52px; max-width: 80px; line-height: 1.35; }
 .fc-hidden b { display: block; color: var(--el); font-size: 1.3rem; }
@@ -132,6 +128,9 @@ button.fc-phase:hover { border-color: var(--brand); }
 .fc-act:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
 .fc-act-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fc-act-c { min-width: 58px; padding: 5px 8px; border-radius: 11px; background: color-mix(in srgb, var(--el) 9%, var(--surface)); text-align: center; line-height: 1.3; }
+.fc-act-c { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 6px; }
+.fc-act-c svg { width: 28px; height: 28px; }
+.fc-act-c small { grid-column: 1 / -1; }
 .fc-act-c b { display: block; color: var(--el); font-family: var(--font-hanzi); font-size: 1.4rem; }
 .fc-act-c small { color: var(--ink-2); font-size: 0.76rem; }
 .fc-act-say { color: var(--ink-2); font-size: 0.93rem; line-height: 1.75; }
@@ -171,7 +170,7 @@ button.fc-phase:hover { border-color: var(--brand); }
   .fc-row { padding: 7px 3px; font-size: 0.76rem; }
   .fc-row .bz-zh { display: block; }
   .fc-stem, .fc-branch, .fc-animal { font-size: 0.76rem; padding-left: 2px; padding-right: 2px; }
-  .fc-animal .zodiac { width: 56px; height: 56px; }
+  .fc-animal svg { width: 56px; height: 56px; }
   .fc-char { font-size: 2.3rem; }
   .fc-hidden > span { flex-basis: 100%; }
   .fc-stars { font-size: 0.74rem; }

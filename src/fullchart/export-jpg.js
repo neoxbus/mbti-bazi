@@ -2,7 +2,7 @@
 import { STEMS, BRANCHES, ELEMENTS, stemElement, branchElement, isYang } from '../bazi/engine.js';
 import { hm } from '../bazi/form.js';
 import { ELEMENT_TH, BRANCH_TH, NAYIN, STARS, INTERACTIONS, INTERACTION_ORDER } from '../bazi/text.js';
-import { annualOf, monthsOf, phaseInteractions } from './chart.js';
+import { annualOf, yearsAround, monthsAround, phaseInteractions } from './chart.js';
 import { zodiacArt } from './zodiac-art.js';
 import { stemArt } from '../badges/badge-art.js';
 import {
@@ -66,7 +66,7 @@ function wrap(ctx, o, width) {
   return lines;
 }
 
-// บล็อกคือรายการของ { t, size } หรือ { img, size } หรือ { cols: [บล็อก] } หรือ { gap } วางซ้อนจากบนลงล่าง คืนความสูงที่ใช้
+// บล็อกคือรายการของ { t, size } หรือ { img, size } หรือ { chips: [{ img, t }], size } หรือ { cols: [บล็อก] } หรือ { gap } วางซ้อนจากบนลงล่าง คืนความสูงที่ใช้
 function block(ctx, items, x, y, width, { draw = false, align = 'center' } = {}) {
   let top = y;
   for (const o of items) {
@@ -74,6 +74,24 @@ function block(ctx, items, x, y, width, { draw = false, align = 'center' } = {})
     if (o.cols) {
       const w = width / o.cols.length;
       top += Math.max(...o.cols.map((c, i) => block(ctx, c, x + i * w, top, w, { draw, align })));
+    } else if (o.chips) {
+      // ภาพเล็กคู่ข้อความเรียงต่อกัน ขึ้นบรรทัดใหม่เมื่อเต็มความกว้าง (ชิดซ้าย)
+      ctx.font = fontOf(o);
+      const lh = o.size * 1.7, side = o.size * 1.35;
+      let left = x;
+      for (const c of o.chips) {
+        const w = side + 7 + ctx.measureText(c.t).width;
+        if (left > x && left + w > x + width) { left = x; top += lh; }
+        if (draw) {
+          ctx.drawImage(c.img, left, top + (lh - side) / 2, side, side);
+          ctx.fillStyle = o.color;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(c.t, left + side + 7, top + lh * 0.5 + o.size * 0.34);
+        }
+        left += w + 20;
+      }
+      top += lh;
     } else if (o.img) {
       if (draw) ctx.drawImage(o.img, align === 'center' ? x + (width - o.size) / 2 : x, top, o.size, o.size);
       top += o.size;
@@ -106,7 +124,7 @@ function box(ctx, x, y, w, h, r, fill, stroke, lw = 2) {
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
 }
 
-// คอลัมน์ที่แถวตรงกันทุกช่อง: cols = [{ rows: [{ items, tint, art, head }], border }]
+// คอลัมน์ที่แถวตรงกันทุกช่อง: cols = [{ rows: [{ items, tint, head, join }], border }]
 function table(ctx, cols, x, y, w, { gap, pad, C, draw, rules = false }) {
   const n = Math.max(...cols.map((c) => c.rows.length));
   const heights = Array.from({ length: n }, (_, r) => Math.max(0, ...cols.map((c) => (c.rows[r] && !c.rows[r].fill ? block(ctx, c.rows[r].items, 0, 0, w - 12) + pad * 2 : 0))));
@@ -122,8 +140,7 @@ function table(ctx, cols, x, y, w, { gap, pad, C, draw, rules = false }) {
         const h = row.fill ? total - (top - y) : heights[r];
         if (row.head) { ctx.fillStyle = row.head; ctx.fillRect(left, top, w, h); }
         if (row.tint) { ctx.globalAlpha = row.deep || 0.11; ctx.fillStyle = row.tint; ctx.fillRect(left, top, w, h); ctx.globalAlpha = 1; }
-        if (row.art) { const ah = w * 70 / 220; ctx.globalAlpha = 0.17; ctx.drawImage(row.art, left, top + h - ah, w, ah); ctx.globalAlpha = 1; }
-        if (rules && r) { ctx.fillStyle = C.soft; ctx.fillRect(left, top, w, 2); }
+        if (rules && r && !row.join) { ctx.fillStyle = C.soft; ctx.fillRect(left, top, w, 2); }
         const used = block(ctx, row.items, 0, 0, w - 12);
         block(ctx, row.items, left + 6, top + (row.top ? pad : (h - used) / 2), w - 12, { draw: true });
         top += h;
@@ -147,10 +164,10 @@ async function svgImage(svg, w, h) {
 async function loadImages(C) {
   const animals = await Promise.all(BRANCHES.map((_, i) => svgImage(zodiacArt(i), 260, 260)));
   const badges = await Promise.all(STEMS.map((_, i) => svgImage(stemArt(i), 260, 260)));
-  const stems = await Promise.all(D.stemArt.map((art, i) => svgImage(`<svg viewBox="0 0 220 70" color="${C[stemEl(i)]}" fill="currentColor">${art}</svg>`, 660, 210)));
+  const large = await Promise.all(STEMS.map((_, i) => svgImage(stemArt(i, 'large'), 264, 264)));
   let logo = null;
   try { logo = new Image(); logo.src = '/assets/brand/destiny-code-logo.webp'; await logo.decode(); } catch { logo = null; } // ไม่มีโลโก้ก็ยังบันทึกผังได้
-  return { animals, badges, stems, logo };
+  return { animals, badges, large, logo };
 }
 
 /* ---------- ทั้งผัง ---------- */
@@ -192,10 +209,11 @@ function paint(ctx, state, C, img, draw) {
       border: me ? headFill : null,
       rows: [head, half('stem', el(stemEl(p.stem))),
         { tint: el(stemEl(p.stem)), items: [lab('god'), val(me ? 'ดิถี (ตัวคุณ)' : god(p.god))] },
-        { tint: el(stemEl(p.stem)), deep: 0.17, art: img.stems[p.stem], items: [H(STEMS[p.stem], 104, el(stemEl(p.stem))), T(`${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}`, 26, C.ink2)] },
+        { tint: el(stemEl(p.stem)), items: [{ img: img.large[p.stem], size: 132 }] },
+        { tint: el(stemEl(p.stem)), join: true, items: [H(STEMS[p.stem], 104, el(stemEl(p.stem))), T(`${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}`, 26, C.ink2)] },
         split, half('branch', el(branchEl(p.branch))),
         { tint: el(branchEl(p.branch)), items: [{ img: img.animals[p.branch], size: 132 }, T(`${BRANCH_TH[p.branch][1]} (${BRANCH_TH[p.branch][2]})`, 27, C.ink2, { gap: 4 })] },
-        { tint: el(branchEl(p.branch)), deep: 0.17, items: [H(BRANCHES[p.branch], 104, el(branchEl(p.branch))), T(`${ELEMENT_TH[branchEl(p.branch)]} · ${yinYang(p.branch)}`, 26, C.ink2)] },
+        { tint: el(branchEl(p.branch)), join: true, items: [H(BRANCHES[p.branch], 104, el(branchEl(p.branch))), T(`${ELEMENT_TH[branchEl(p.branch)]} · ${yinYang(p.branch)}`, 26, C.ink2)] },
         { tint: el(branchEl(p.branch)), items: [lab('branchGod'), val(god(p.branchGod))] },
         { tint: el(branchEl(p.branch)), top: true, items: [lab('hidden'), { cols: p.hidden.map((h) => [H(STEMS[h.stem], 46, el(stemEl(h.stem))), T(ELEMENT_TH[stemEl(h.stem)], 21, C.ink2), T(D.gods[h.god].thai, 21, C.ink2, { lh: 1.35 })]) }] },
         { tint: el(branchEl(p.branch)), items: [lab('stage'), val(stage(p))] },
@@ -285,11 +303,12 @@ function paint(ctx, state, C, img, draw) {
   title(pair(SECTION_TH.luck), `เริ่มเมื่ออายุ ${age}${luck.approx ? ' โดยประมาณ' : ''} · อ่านจากขวาไปซ้าย · อายุนับแบบจีน`);
   strip(luck.cycles.map((p, i) => phase(p, `อายุ ${p.age}`, `${be(p.from)}–${be(p.to)}`, { on: state.cycle === i })).reverse(), luck.cycles.length);
   const cycle = state.cycle === 'before' ? null : luck.cycles[state.cycle];
-  const years = cycle ? Array.from({ length: 10 }, (_, i) => cycle.from + i) : luck.before;
-  title(pair(SECTION_TH.annual), cycle ? `ในวัยจรอายุ ${cycle.age}–${cycle.age + 9}` : 'ก่อนเข้าวัยจรแรก');
-  strip(years.map((v) => phase(annualOf(v, c.dayMaster, window.Solar), be(v), `${v} · อายุ ${v - f.year + 1}`, { on: v === state.year })).reverse(), Math.max(10, years.length));
-  title(pair(SECTION_TH.months), `พ.ศ. ${be(state.year)} (${state.year}) · เปลี่ยนที่สารทต้นเดือน ราววันที่ 4–8`);
-  strip(monthsOf(state.year, c.dayMaster, window.Solar).map((m) => phase(m, D.months[m.month - 1], `เดือน ${m.month}`, { size: 25 })), 12);
+  const years = yearsAround(c, state.center);
+  title(pair(SECTION_TH.annual), cycle ? `ปีที่เลือกอยู่ในวัยจรอายุ ${cycle.age}–${cycle.age + 9}` : 'ปีที่เลือกยังไม่เข้าวัยจรแรก');
+  strip(years.map((v) => phase(annualOf(v, c.dayMaster, window.Solar), be(v), `${v} · อายุ ${v - f.year + 1}`, { on: v === state.year })).reverse(), 11);
+  const monthList = monthsAround(state.year, c.dayMaster, window.Solar);
+  title(pair(SECTION_TH.months), `${[monthList[0], monthList[10]].map((m) => `${D.months[m.month - 1]} ${be(m.year)}`).join(' – ')} · เปลี่ยนที่สารทต้นเดือน ราววันที่ 4–8`);
+  strip(monthList.map((m) => phase(m, D.months[m.month - 1], `${m.month}/${be(m.year)}`, { on: m.now, size: 25 })), 11);
 
   // ปฏิกิริยา
   title(pair(SECTION_TH.acts), `วัยจร${cycle ? `อายุ ${cycle.age}–${cycle.age + 9}` : 'ยังไม่เริ่ม'} และปีจร พ.ศ. ${be(state.year)}`);
@@ -298,7 +317,7 @@ function paint(ctx, state, C, img, draw) {
   const lists = Object.entries(ACT_GROUP_TH).map(([k, t]) => [T(`${t} (${acts[k].length})`, 28, C.ink, { weight: 700 }),
     ...(acts[k].length ? [...acts[k]].sort((a, b) => INTERACTION_ORDER.indexOf(a.type) - INTERACTION_ORDER.indexOf(b.type)).flatMap((x) => [
       T(INTERACTIONS[x.type][1] + (x.element ? ` · ธาตุ${ELEMENT_TH[x.element]}` : ''), 25, C.ink, { weight: 600, dot: C[INTERACTIONS[x.type][2]], gap: 9, lh: 1.4 }),
-      T([...x.parts].sort((a, b) => ORDER.indexOf(a.at) - ORDER.indexOf(b.at)).map((p) => `${PILLAR_SHORT[p.at].replace(' (ดิถี)', '')} ${p.char}`).join(' · '), 24, C.ink2, { lh: 1.4 })])
+      { size: 24, color: C.ink2, chips: [...x.parts].sort((a, b) => ORDER.indexOf(a.at) - ORDER.indexOf(b.at)).map((p) => ({ t: `${PILLAR_SHORT[p.at].replace(' (ดิถี)', '')} ${p.char}`, img: STEMS.includes(p.char) ? img.badges[STEMS.indexOf(p.char)] : img.animals[BRANCHES.indexOf(p.char)] })) }])
       : [T(k === 'luck' && !cycle ? 'ยังไม่เข้าวัยจรแรก' : 'ไม่พบปฏิกิริยาเด่น', 24, C.ink3)])]);
   const actH = Math.max(...lists.map((x) => block(ctx, x, 0, 0, aw - 52))) + 48;
   lists.forEach((x, i) => { card(PAD + i * (aw + 18), y, aw, actH); put(x, PAD + i * (aw + 18) + 26, y + 24, aw - 52); });
