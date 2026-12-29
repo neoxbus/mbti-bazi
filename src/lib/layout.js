@@ -128,7 +128,7 @@ ${body}
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: สำรวจ">
       <h2 class="footer-head">สำรวจ</h2>
       <ul class="footer-list">
-        ${[...NAV.slice(0, 5), CTA].map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
+        ${[...NAV.slice(0, 5), CTA, { href: '/full-bazi-chart/', label: 'Full BaZi Chart' }].map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
         <li><a href="${CALENDAR.url}" target="_blank" rel="noopener">${esc(CALENDAR.label)}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></li>
       </ul>
     </nav>

@@ -1,0 +1,108 @@
+// ตรวจหน้าผังดวงฉบับเต็มและฟอร์มที่ใช้ร่วมกับหน้าถอดรหัสปาจื้อ — ใช้: npm run check:fullchart-page (ต้อง build ก่อน)
+import { writeFileSync } from 'node:fs';
+import { openBrowser, fillForm } from './browser.mjs';
+
+let failed = 0;
+const check = (name, got, want) => {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  if (!ok) failed++;
+  console.log(`  ${ok ? 'OK  ' : 'FAIL'} ${name}${ok ? '' : ` ได้ ${JSON.stringify(got)} ควรเป็น ${JSON.stringify(want)}`}`);
+};
+const b = await openBrowser();
+try {
+  // ---------- ฟอร์มร่วม บนหน้าเดิม ----------
+  await b.open('/bazi-calculator/');
+  check('หน้าเดิม: ฟอร์มว่างมีข้อความเตือน', await b.run("document.getElementById('bzForm').requestSubmit(); return document.getElementById('bzError').textContent"), 'เลือกวัน เดือน และปีเกิดให้ครบก่อนนะ');
+  check('หน้าเดิม: สี่เสา', await b.run(`${fillForm({ day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'male' })}
+    return [...document.querySelectorAll('#bzPillars .bz-pillar')].slice(0, 4).map((p) => [...p.querySelectorAll('.bz-char')].map((c) => c.textContent).join('')).sort()`), ['丁未', '壬子', '庚午', '甲申'].sort());
+  check('หน้าเดิม: แสดงเวลาสุริยะ', await b.run("return !document.getElementById('bzSolarBox').hidden"), true);
+  check('หน้าเดิม: กรอกใหม่แล้วฟอร์มว่าง', await b.run("document.getElementById('bzNew').click(); return [document.getElementById('bzDay').value, document.activeElement.id]"), ['', 'bzDay']);
+
+  // ---------- หน้าผังฉบับเต็ม ----------
+  const S = { day: 26, month: 12, year: 2026, hour: 11, minute: 28, gender: 'male' };
+  const lefts = (sel) => `[...document.querySelectorAll('${sel}')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)`;
+  for (const width of [1280, 768, 375]) {
+    await b.open('/full-bazi-chart/', width);
+    check(`${width}: ก่อนกรอกไม่มีผัง`, await b.run("return document.querySelectorAll('[data-pillar]').length"), 0);
+    await b.run(fillForm(S));
+    check(`${width}: เสาเรียง ยาม วัน เดือน ปี`, await b.run(`return ${lefts('[data-pillar]')}.map((e) => e.dataset.pillar)`), ['hour', 'day', 'month', 'year']);
+    check(`${width}: ไม่ล้นแนวนอน`, await b.run('return document.documentElement.scrollWidth <= innerWidth'), true);
+    check(`${width}: สี่เสาอยู่ในจอครบ`, await b.run("return [...document.querySelectorAll('[data-pillar]')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })"), true);
+    check(`${width}: วัยจรช่วงแรกอยู่ขวาสุด ม.ค. อยู่ซ้ายสุด`, await b.run(`return [${lefts('[data-cycle]')}.filter((e) => e.dataset.cycle !== 'before').pop().dataset.cycle, ${lefts('[data-month]')}[0].dataset.month, ${lefts('[data-cycle]')}.pop().dataset.cycle]`), ['0', '1', 'before']);
+    check(`${width}: ช่องที่เลือกอยู่ในกรอบที่มองเห็น`, await b.run("return [...document.querySelectorAll('.fc-scroll [aria-pressed=true]')].map((e) => { const r = e.getBoundingClientRect(), f = e.closest('.fc-scroll').getBoundingClientRect(); return r.left >= f.left - 1 && r.right <= f.right + 1; })"), [true, true]);
+  }
+  await b.open('/full-bazi-chart/');
+  check('สี่เสาถูกต้อง', await b.run(`${fillForm(S)} return [...document.querySelectorAll('[data-pillar]')].map((p) => [...p.querySelectorAll('.fc-char')].map((c) => c.textContent).join('')).join(' ')`), '庚午 甲戌 庚子 丙午');
+  check('ภาพนักษัตรในสี่เสา', await b.run("return document.querySelectorAll('[data-pillar] svg.zodiac').length"), 4);
+  check('เรือนสามช่อง', await b.run("return [...document.querySelectorAll('[data-palace]')].map((e) => e.dataset.palace)"), ['body', 'conception', 'life']);
+  const annual = "[...document.querySelectorAll('[data-year]')].map((e) => Number(e.dataset.year)).sort()";
+  check('เริ่มที่ก่อนเข้าวัยจร', await b.run(`return [document.querySelector('[data-cycle][aria-pressed=true]').dataset.cycle, ${annual}]`), ['before', [2026, 2027, 2028, 2029]]);
+  check('กดวัยจรที่ 2 แล้วปีจรเปลี่ยน', await b.run(`document.querySelector('[data-cycle="1"]').click(); const y = ${annual}; return [y[0], y[9], y.length, document.activeElement.dataset.cycle]`), [2040, 2049, 10, '1']);
+  check('กดปีแล้วเดือนจรเปลี่ยน', await b.run(`document.querySelector('[data-year="2041"]').click(); return document.getElementById('fcMonthsHead').textContent.includes('2584')`), true);
+  // ---------- ปฏิกิริยาระหว่างเสา ----------
+  const cards = (g) => `document.querySelectorAll('[data-act^="${g}-"]').length`;
+  await b.run(fillForm(S));
+  check('ก่อนวัยจร: กลุ่มวัยจรบอกว่ายังไม่เข้า', await b.run(`return [${cards('natal')}, ${cards('luck')}, document.querySelector('[data-group=luck]').textContent.includes('ยังไม่เข้าวัยจรแรก')]`), [9, 0, true]);
+  check('วัยจร 辛丑: 6 การ์ด', await b.run(`document.querySelector('[data-cycle="0"]').click(); return ${cards('luck')}`), 6);
+  check('เปลี่ยนวัยจรแล้วรายการเปลี่ยน', await b.run(`const a = document.querySelector('[data-group=luck]').textContent; document.querySelector('[data-cycle="1"]').click(); const z = document.querySelector('[data-group=luck]').textContent; document.querySelector('[data-cycle="0"]').click(); return a !== z`), true);
+  check('แถบเสาเรียงลำดับ', await b.run(`return ${lefts('[data-at]')}.map((e) => e.dataset.at)`), ['annual', 'luck', 'hour', 'day', 'month', 'year']);
+  const linked = "const on = [...document.querySelectorAll('[data-at][aria-current=true]')]; const box = document.getElementById('fcLink').getBoundingClientRect(); const want = on.map((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 - box.left; }); const got = document.getElementById('fcLink').dataset.x.split(',').map(Number); return [on.map((e) => e.dataset.at), got.length === want.length && got.every((x, i) => Math.abs(x - want[i]) <= 2) && document.querySelectorAll('#fcLink path').length === 1]";
+  const pick = "const c = [...document.querySelectorAll('[data-act^=\"natal-\"]')].find((e) => e.dataset.parts === 'month,year');";
+  check('กดการ์ด เดือน–ปี แล้วเชื่อมสองเสา', await b.run(`${pick} c.click(); ${linked}`), [['month', 'year'], true]);
+  check('การ์ดที่เลือกมีอันเดียว', await b.run("return [...document.querySelectorAll('[data-act][aria-pressed=true]')].map((e) => e.dataset.parts)"), ['month,year']);
+  await b.run("document.querySelector('[data-act=\"natal-0\"]').focus()");
+  await b.key('Enter', 'Enter', 13);
+  check('Enter บนการ์ด', await b.run("return [document.querySelector('[data-act][aria-pressed=true]').dataset.act, document.activeElement.dataset.act]"), ['natal-0', 'natal-0']);
+  check('การ์ดสามเสาเชื่อมครบ', await b.run(`${fillForm({ day: 15, month: 1, year: 1980, hour: 7, minute: 0, gender: 'male' })} const all = [...document.querySelectorAll('[data-act]')].filter((e) => e.dataset.parts.split(',').length > 2); if (!all.length) return 'ไม่มีการ์ดสามเสา'; all[0].click(); ${linked.replace('return [on.map((e) => e.dataset.at),', 'return [on.length === all[0].dataset.parts.split(",").length,')}`), [true, true]);
+  await b.open('/full-bazi-chart/', 375);
+  check('375: แถบเสาค้างบนจอ ไม่บังการ์ดที่เลือก', await b.run(`${fillForm(S)} document.querySelector('[data-cycle="0"]').click(); const all = [...document.querySelectorAll('[data-act]')]; const c = all[all.length - 2]; c.focus(); c.click(); await new Promise((r) => setTimeout(r, 700)); const s = document.querySelector('.fc-strip').getBoundingClientRect(), k = c.getBoundingClientRect(); return [s.top >= 0 && s.bottom < innerHeight, k.top >= s.bottom - 1 || k.bottom <= s.top, document.documentElement.scrollWidth <= innerWidth]`), [true, true, true]);
+  await b.open('/full-bazi-chart/');
+  check('ไม่รู้เวลาเกิด', await b.run(`${fillForm({ ...S, noTime: true })} return [document.querySelector('[data-pillar=hour]').textContent.includes('ไม่ทราบเวลา'), document.querySelectorAll('[data-palace]').length, document.getElementById('fcResult').textContent.includes('โดยประมาณ'), document.querySelectorAll('[data-at=hour]').length]`), [true, 1, true, 0]);
+  check('อายุเกินช่วงที่ 10 ไม่พัง', await b.run(`document.getElementById('bzNoTime').click(); ${fillForm({ ...S, year: 1900 })} return document.querySelector('[data-cycle][aria-pressed=true]').dataset.cycle`), '9');
+  check('ไม่มีวันเกิดใน URL หรือที่เก็บข้อมูล', await b.run("return [location.search, location.hash, /1900|2026|bz/i.test(JSON.stringify(localStorage))]"), ['', '', false]);
+  check('กรอกใหม่แล้วผังหาย', await b.run("document.getElementById('fcNew').click(); return [document.querySelectorAll('[data-pillar]').length, document.activeElement.id]"), [0, 'bzDay']);
+  check('โหลดไลบรารีไม่ได้ แจ้งผู้ใช้', await b.run(`window.Solar = undefined; ${fillForm(S)} return document.getElementById('bzError').textContent.includes('ไม่สำเร็จ')`), true);
+  // ---------- บันทึก JPG ----------
+  // ดักลิงก์ดาวน์โหลดแทนการบันทึกไฟล์จริง แล้วอ่านขนาดจากไฟล์ภาพที่ได้
+  const save = (theme) => `
+    if (!window.__saved) { window.__saved = []; const make = URL.createObjectURL; URL.createObjectURL = (x) => { window.__blob = x; return make.call(URL, x); };
+      HTMLAnchorElement.prototype.click = function () { window.__saved.push(this.download); }; }
+    document.querySelector('input[name="fcTheme"][value="${theme}"]').click();
+    document.getElementById('fcJpg').click();
+    for (let i = 0; i < 150 && document.querySelector('#fcJpg:disabled, #fcJpg[aria-disabled=true]'); i++) await new Promise((r) => setTimeout(r, 100));`;
+  const size = "const img = await createImageBitmap(window.__blob); return [window.__saved.pop(), window.__blob.type, img.width, img.width * img.height <= 16000000, img.height]";
+  const sizes = [];
+  for (const [name, width, d, theme] of [['ดวง S', 1280, S, 'light'], ['ดวง S', 375, S, 'dark'], ['ไม่รู้เวลา', 1280, { ...S, noTime: true }, 'dark'], ['ดาวเยอะ', 1280, { day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' }, 'light']]) {
+    await b.open('/full-bazi-chart/', width);
+    await b.run(fillForm(d));
+    const r = await b.run(save(theme) + size);
+    sizes.push(r.pop());
+    check(`JPG ${name} จอ ${width}`, r, ['full-bazi-chart.jpg', 'image/jpeg', 2000, true]);
+    if (process.env.JPG_DIR) writeFileSync(`${process.env.JPG_DIR}/jpg-${sizes.length}.jpg`, Buffer.from(await b.run("return await new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.readAsDataURL(window.__blob); })"), 'base64'));
+  }
+  check('JPG สูงเท่ากันจากจอคอมและโทรศัพท์', sizes[0] === sizes[1] && sizes[0] > 2000, true);
+  check('JPG สร้างไม่สำเร็จ แจ้งผู้ใช้', await b.run(`const real = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = (cb) => cb(null); ${save('light')} HTMLCanvasElement.prototype.toBlob = real; return [window.__saved.length, document.getElementById('fcJpgNote').textContent.includes('ไม่สำเร็จ')]`), [0, true]);
+  const share = (body) => `window.matchMedia = () => ({ matches: true }); navigator.canShare = () => true; navigator.share = async (x) => { window.__shared = x.files[0].name; ${body} }; ${save('light')} return [window.__shared, window.__saved.length, document.getElementById('fcJpgNote').textContent.includes('ไม่สำเร็จ')]`;
+  check('โทรศัพท์: ยกเลิกแชร์ไม่ใช่ข้อผิดพลาด', await b.run(share("throw new DOMException('x', 'AbortError');")), ['full-bazi-chart.jpg', 0, false]);
+  check('โทรศัพท์: แชร์ไม่ได้ให้ดาวน์โหลดแทน', await b.run(share("throw new DOMException('x', 'NotAllowedError');")), ['full-bazi-chart.jpg', 1, false]);
+  // ---------- จากการตรวจรอบสุดท้าย ----------
+  // ตรึงวันของเครื่อง แล้วดูว่าเดือนจรเปิดมาที่เดือนปาจื้อปัจจุบัน (เปลี่ยนที่สารท ไม่ใช่วันที่ 1)
+  for (const [at, want] of [['2026-12-29T12:00', ['12', true]], ['2026-12-03T12:00', ['11', true]], ['2027-01-02T12:00', [null, true]]]) {
+    await b.open('/full-bazi-chart/', 375);
+    check(`375: เดือนจรเปิดที่เดือนปัจจุบัน ${at.slice(0, 10)}`, await b.run(`const Real = Date; window.Date = class extends Real { constructor(...a) { super(...(a.length ? a : ['${at}'])); } }; ${fillForm(S)}
+      const f = document.getElementById('fcMonths'), e = f.querySelector('.is-now'); if (!e) return [null, f.scrollLeft === 0];
+      const r = e.getBoundingClientRect(), k = f.getBoundingClientRect(); return [e.dataset.month, r.left >= k.left - 1 && r.right <= k.right + 1];`), want);
+  }
+  const spy = "window.__text = []; const ft = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (x, ...a) { window.__text.push(x); return ft.call(this, x, ...a); };";
+  await b.open('/full-bazi-chart/', 1280);
+  await b.run(fillForm({ day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' }));
+  check('JPG ใช้ช่วงที่เลือกตอนกดปุ่ม', await b.run(`${spy} document.querySelector('[data-cycle="3"]').click(); const age = document.getElementById('fcAnnualHead').textContent.match(/\\d+–\\d+/)[0];
+    ${save('light').replace("getElementById('fcJpg').click();", "getElementById('fcJpg').click(); document.querySelector('[data-cycle=\"7\"]').click();")} return window.__text.join('').includes('ในวัยจรอายุ' + age) || window.__text.join(' ').replace(/ /g, '').includes('ในวัยจรอายุ' + age)`), true);
+  check('JPG บอกที่มาตรงกับหน้าเว็บ', await b.run("const s = window.__text.join('').replace(/ /g, ''); return [s.includes('สี่เสาวัยจรปีจรเดือนจรและวันจีนคำนวณด้วยlunar-javascript1.8.2'), s.includes('ส่วนอื่นคำนวณด้วย')]"), [true, false]);
+  check('บันทึกแล้วโฟกัสยังอยู่ที่ปุ่ม', await b.run(`document.getElementById('fcJpg').focus(); ${save('light')} return document.activeElement.id`), 'fcJpg');
+  check('กรอกข้อมูลใหม่แล้วไม่บันทึกภาพของดวงเดิม', await b.run("window.__saved.length = 0; document.getElementById('fcJpg').click(); document.getElementById('fcNew').click(); await new Promise((r) => setTimeout(r, 4000)); return window.__saved.length"), 0);
+  check('ลิงก์จากหน้าเดิมและท้ายเว็บ', await (async () => { await b.open('/bazi-calculator/'); return b.run(`${fillForm(S)} return [!!document.querySelector('#bzResult a[href="/full-bazi-chart/"]'), !!document.querySelector('.site-footer a[href="/full-bazi-chart/"]')]`); })(), [true, true]);
+  check('ไม่มี error', b.errors, []);
+} finally { await b.close(); }
+console.log(failed ? `\nไม่ผ่าน ${failed} ข้อ` : '\nผ่านทั้งหมด');
+process.exit(failed ? 1 : 0);

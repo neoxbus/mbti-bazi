@@ -5,13 +5,16 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createConnection } from 'node:net';
+import { fillForm } from './browser.mjs';
 
 const CHROME = 'C:/Users/somsak/AppData/Local/hermes/tools/chromium-1208/chrome-win64/chrome.exe';
 const BASE = 'http://127.0.0.1:4173';
 const PAGES = [
-  '/', '/bazi-calculator/', '/matrix/', '/pair/intj-xin/', '/pair/esfp-gui/', '/mbti/intj/', '/mbti/isfp/',
+  '/', '/bazi-calculator/', '/full-bazi-chart/', '/matrix/', '/pair/intj-xin/', '/pair/esfp-gui/', '/mbti/intj/', '/mbti/isfp/',
   '/stems/jia/', '/stems/gui/', '/elements/', '/tengods/', '/about/', '/404.html',
 ];
+// หน้าที่ต้องกรอกก่อนจึงมีเนื้อหาให้ตรวจ
+const PREPARE = { '/full-bazi-chart/': fillForm({ day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'male' }) };
 const WIDTHS = [1440, 768, 390];
 // ตรวจทั้งธีมมืดและธีมสว่าง (เว็บเลือกธีมตามการตั้งค่าของเครื่องเมื่อผู้ใช้ยังไม่เคยเลือก)
 const THEMES = ['dark', 'light'];
@@ -141,7 +144,7 @@ const AUDIT = `(() => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
     // ข้อความที่ล้นขอบจอ (ยกเว้นส่วนที่เลื่อนได้)
-    if (!el.closest('.matrix-scroll') && r.right > window.innerWidth + 2) {
+    if (!el.closest('.matrix-scroll, .fc-scroll') && !el.ownerSVGElement && r.right > window.innerWidth + 2) {
       out.overflow.push(el.tagName + '.' + String(el.className).slice(0, 24));
     }
     // คอนทราสต์ของข้อความจริง
@@ -182,6 +185,7 @@ try {
         if (ready === true) break;
         await sleep(100);
       }
+      if (PREPARE[pg]) await evaluate(`(() => { ${PREPARE[pg]} })()`);
       await sleep(400);
       const raw = await evaluate(AUDIT);
       if (!raw) { console.log(`  NO-RESULT ${pg} @${w}`); problems++; continue; }

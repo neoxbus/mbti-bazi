@@ -71,7 +71,7 @@ export const godOf = (dm, stem) => `${familyOf(dm, stemElement(stem))}.${isYang(
 
 /* ---------- ความเข้มแข็งและธาตุที่ช่วยปรับสมดุล ---------- */
 
-const familyElement = (dm, family) => mod(stemElement(dm) + FAMILIES.indexOf(family), 5);
+export const familyElement = (dm, family) => mod(stemElement(dm) + FAMILIES.indexOf(family), 5);
 
 // หลัก 扶抑: ชั่งพลังที่หนุนธาตุประจำตัวเทียบกับทั้งหมด เดือนเกิดหนัก 3 เท่าเพราะเป็นฤดูของดวง
 const STEP = [0, 20, 38, 46, 70, 100];
@@ -124,28 +124,28 @@ export function patternOf(p) {
 
 const B = (s) => [...s].map((c) => BRANCHES.indexOf(c));
 const byStem = (table) => table.split(' ').map(B);
-const NOBLE = byStem('丑未 子申 亥酉 亥酉 丑未 子申 丑未 寅午 卯巳 卯巳');
-const SCHOLAR = byStem('巳 午 申 酉 申 酉 亥 子 寅 卯');
+export const NOBLE = byStem('丑未 子申 亥酉 亥酉 丑未 子申 丑未 寅午 卯巳 卯巳');
+export const SCHOLAR = byStem('巳 午 申 酉 申 酉 亥 子 寅 卯');
 const TAIJI = byStem('子午 子午 卯酉 卯酉 辰戌丑未 辰戌丑未 寅亥 寅亥 巳申 巳申');
-const LU = byStem('寅 卯 巳 午 巳 午 申 酉 亥 子');
-const STUDY = byStem('亥 午 寅 酉 寅 酉 巳 子 申 卯');
+export const LU = byStem('寅 卯 巳 午 巳 午 申 酉 亥 子');
+export const STUDY = byStem('亥 午 寅 酉 寅 酉 巳 子 申 卯');
 const CARRIAGE = byStem('辰 巳 未 申 未 申 戌 亥 丑 寅');
-const RED = byStem('午 申 寅 未 辰 辰 戌 酉 子 申');
-const BLADE = { 0: B('卯'), 2: B('午'), 4: B('午'), 6: B('酉'), 8: B('子') };
+export const RED = byStem('午 申 寅 未 辰 辰 戌 酉 子 申');
+export const BLADE = { 0: B('卯'), 2: B('午'), 4: B('午'), 6: B('酉'), 8: B('子') };
 // ตามกลุ่มสามประสาน: 申子辰 · 巳酉丑 · 寅午戌 · 亥卯未
-const trine = (b) => b % 4;
-const PEACH = B('酉午卯子');
-const HORSE = B('寅亥申巳');
-const CANOPY = B('辰丑戌未');
-const GENERAL = B('子酉午卯');
-const ROBBERY = B('巳寅亥申');
+export const trine = (b) => b % 4;
+export const PEACH = B('酉午卯子');
+export const HORSE = B('寅亥申巳');
+export const CANOPY = B('辰丑戌未');
+export const GENERAL = B('子酉午卯');
+export const ROBBERY = B('巳寅亥申');
 const CALAMITY = B('午卯子酉');
-const LOST = B('亥申巳寅');
+export const LOST = B('亥申巳寅');
 const LONELY = B('寅寅巳巳巳申申申亥亥亥寅');
 const WIDOW = B('戌戌丑丑丑辰辰辰未未未戌');
 // 天德 นับตามเดือน 子…亥 บางเดือนเป็นราศีบน บางเดือนเป็นราศีล่าง · 月德 เป็นราศีบนเสมอ
-const HEAVEN_VIRTUE = [...'巳庚丁申壬辛亥甲癸寅丙乙'];
-const MONTH_VIRTUE = [...'壬庚丙甲'].map((c) => STEMS.indexOf(c));
+export const HEAVEN_VIRTUE = [...'巳庚丁申壬辛亥甲癸寅丙乙'];
+export const MONTH_VIRTUE = [...'壬庚丙甲'].map((c) => STEMS.indexOf(c));
 const DAYS = (s) => s.split(' ').map((x) => pillarOf(STEMS.indexOf(x[0]), BRANCHES.indexOf(x[1])).index);
 const KUIGANG = DAYS('庚辰 庚戌 壬辰 戊戌');
 const SOLITARY = DAYS('乙巳 丁巳 辛亥 戊申 甲寅 丙午 戊午 壬子');

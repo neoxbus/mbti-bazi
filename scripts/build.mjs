@@ -8,6 +8,7 @@ import { STEMS } from '../src/data/stems.js';
 import { ALL_PAIRS } from '../src/data/pairs.js';
 import { layout, SITE_URL } from '../src/lib/layout.js';
 import { baziCalculatorPage } from '../src/lib/bazi-page.js';
+import { fullChartPage } from '../src/lib/full-chart-page.js';
 import { iconsJs } from '../src/lib/icons.js';
 import { searchIndexJs } from '../src/lib/search-index.js';
 import {
@@ -136,6 +137,14 @@ page('bazi-calculator/index.html', {
   ...baziCalculatorPage(),
 });
 
+// ---------- ผังดวงฉบับเต็ม ----------
+page('full-bazi-chart/index.html', {
+  title: 'Full BaZi Chart Plotting ผังดวงปาจื้อฉบับเต็ม',
+  description: 'ตั้งผังดวงปาจื้อฉบับเต็มฟรี เห็นสี่เสา ราศีแฝง 12 ช่วงชีวิต สมดุลธาตุ ดาว วัยจร ปีจร และเดือนจรในหน้าเดียว มีคำไทยกำกับอักษรจีน',
+  active: 'fullchart',
+  ...fullChartPage(),
+});
+
 // ---------- หน้าคู่ทั้งหมด 160 คู่ ----------
 for (const p of ALL_PAIRS) {
   const { body } = pairPage(p);
@@ -204,6 +213,10 @@ cpSync(join(root, 'src/client/app.js'), join(dist, 'assets/app.js'));
 cpSync(join(root, 'src/client/search.js'), join(dist, 'assets/search.js'));
 
 cpSync(join(root, 'src/bazi'), join(dist, 'assets/bazi'), { recursive: true });
+cpSync(join(root, 'src/fullchart'), join(dist, 'assets/fullchart'), { recursive: true });
+mkdirSync(join(dist, 'assets/vendor'), { recursive: true });
+cpSync(join(root, 'src/vendor/lunar-javascript/lunar.js'), join(dist, 'assets/vendor/lunar.js'));
+cpSync(join(root, 'src/vendor/lunar-javascript/LICENSE'), join(dist, 'assets/vendor/lunar.LICENSE.txt'));
 
 // ดัชนีสำหรับช่องค้นหา — สร้างจากข้อมูลจริงทุกครั้งที่ build
 writeFileSync(join(dist, 'assets/search-index.js'), searchIndexJs(), 'utf8');

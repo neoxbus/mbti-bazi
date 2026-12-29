@@ -19,6 +19,8 @@ const CJK_TEXT = process.env.CJK_TEXT || [
   '丁七丑丙主乙亥伤偏克劫十午卯印命土壬天子官寅己巳干庚戊戌日木未杀正比水火生甲申癸相神肩财辛辰酉金阳阴食',
   // หน้าเปิดดวงปาจื้อ: ราศีล่าง 納音 ดาวพิเศษ และคำศัพท์
   '三上下中亡人会八六冲刃刑剑医半华合喜地城堂壁大太头字孤学害宿寡将局屋山平年建德忌恶扶抑文旁时昌星月杨松极林柏柘柳格桃桑榴沙河泉流海涧溪灯灾炉煞用白盖盘真石破禄空箔红罡羊自舆艳花蜡覆败贵路运钏钗锋长雳霹马驿魁鸾',
+  // หน้าผังฉบับเต็ม: 12 ช่วงชีวิต เรือน และหัวข้อ
+  '临二五元养冠音四墓宫帝带库支旺柱死沐浴病纳绝胎藏行衰身',
 ].join('');
 
 mkdirSync(fontDir, { recursive: true });
@@ -53,7 +55,11 @@ function parseFaces(css) {
 
 /** กด unicode-range ให้สั้นลง โดยเก็บเฉพาะช่วงที่มีจริง */
 function compactRange(range) {
-  const nums = (range.match(/U\+[0-9a-fA-F]+/g) || []).map((u) => parseInt(u.slice(2), 16));
+  // Google เขียนทั้งแบบตัวเดียว (U+4E01) และแบบช่วง (U+4E09-4E0B) ต้องเก็บให้ครบทั้งช่วง
+  const nums = [...range.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)].flatMap((m) => {
+    const from = parseInt(m[1], 16);
+    return Array.from({ length: parseInt(m[2] || m[1], 16) - from + 1 }, (_, i) => from + i);
+  });
   if (!nums.length) return 'U+0-10FFFF';
   nums.sort((a, b) => a - b);
   const out = [];
