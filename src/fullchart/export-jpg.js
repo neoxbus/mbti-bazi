@@ -4,6 +4,7 @@ import { hm } from '../bazi/form.js';
 import { ELEMENT_TH, BRANCH_TH, NAYIN, STARS, INTERACTIONS, INTERACTION_ORDER } from '../bazi/text.js';
 import { annualOf, monthsOf, phaseInteractions } from './chart.js';
 import { zodiacArt } from './zodiac-art.js';
+import { stemArt } from '../badges/badge-art.js';
 import {
   STAGES, PILLAR_SHORT, PILLAR_HAN, PALACE_TH, ROW_TH, SECTION_TH, FAMILY_TH, OTHER_TH, STAR_TABLE_TH, ACT_GROUP_TH,
 } from './text.js';
@@ -120,7 +121,7 @@ function table(ctx, cols, x, y, w, { gap, pad, C, draw, rules = false }) {
       c.rows.forEach((row, r) => {
         const h = row.fill ? total - (top - y) : heights[r];
         if (row.head) { ctx.fillStyle = row.head; ctx.fillRect(left, top, w, h); }
-        if (row.tint) { ctx.globalAlpha = 0.11; ctx.fillStyle = row.tint; ctx.fillRect(left, top, w, h); ctx.globalAlpha = 1; }
+        if (row.tint) { ctx.globalAlpha = row.deep || 0.11; ctx.fillStyle = row.tint; ctx.fillRect(left, top, w, h); ctx.globalAlpha = 1; }
         if (row.art) { const ah = w * 70 / 220; ctx.globalAlpha = 0.17; ctx.drawImage(row.art, left, top + h - ah, w, ah); ctx.globalAlpha = 1; }
         if (rules && r) { ctx.fillStyle = C.soft; ctx.fillRect(left, top, w, 2); }
         const used = block(ctx, row.items, 0, 0, w - 12);
@@ -145,10 +146,11 @@ async function svgImage(svg, w, h) {
 
 async function loadImages(C) {
   const animals = await Promise.all(BRANCHES.map((_, i) => svgImage(zodiacArt(i), 260, 260)));
+  const badges = await Promise.all(STEMS.map((_, i) => svgImage(stemArt(i), 260, 260)));
   const stems = await Promise.all(D.stemArt.map((art, i) => svgImage(`<svg viewBox="0 0 220 70" color="${C[stemEl(i)]}" fill="currentColor">${art}</svg>`, 660, 210)));
   let logo = null;
   try { logo = new Image(); logo.src = '/assets/brand/destiny-code-logo.webp'; await logo.decode(); } catch { logo = null; } // ไม่มีโลโก้ก็ยังบันทึกผังได้
-  return { animals, stems, logo };
+  return { animals, badges, stems, logo };
 }
 
 /* ---------- ทั้งผัง ---------- */
@@ -178,6 +180,8 @@ function paint(ctx, state, C, img, draw) {
   const pw = (IN - sideW - 26 - 14 * 3) / 4;
   const lab = (key) => T(ROW_TH[key][1], 21, C.ink3);
   const val = (t) => T(t, 27, C.ink, { weight: 600 });
+  const half = (key, tint) => ({ tint, deep: 0.24, items: [T(pair(ROW_TH[key]), 22, C.ink2, { weight: 600, lh: 1.2 })] });
+  const split = { head: C.bg, items: [] }; // ร่องคั่นราศีบนกับราศีล่าง
   const headFill = C === THEMES.light ? '#7a45cf' : '#8056e8';
   const cols = ['hour', 'day', 'month', 'year'].map((k) => {
     const p = c.pillars[k];
@@ -186,14 +190,15 @@ function paint(ctx, state, C, img, draw) {
     if (!p) return { rows: [head, { fill: true, items: [T('ไม่ทราบเวลา', 30, C.ink2, { weight: 600 }), T('จึงไม่แสดงเสานี้', 25, C.ink3)] }] };
     return {
       border: me ? headFill : null,
-      rows: [head,
-        { items: [lab('god'), val(me ? 'ดิถี (ตัวคุณ)' : god(p.god))] },
-        { tint: el(stemEl(p.stem)), art: img.stems[p.stem], items: [H(STEMS[p.stem], 104, el(stemEl(p.stem))), T(`${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}`, 26, C.ink2)] },
-        { items: [{ img: img.animals[p.branch], size: 132 }, T(`${BRANCH_TH[p.branch][1]} (${BRANCH_TH[p.branch][2]})`, 27, C.ink2, { gap: 4 })] },
-        { tint: el(branchEl(p.branch)), items: [H(BRANCHES[p.branch], 104, el(branchEl(p.branch))), T(`${ELEMENT_TH[branchEl(p.branch)]} · ${yinYang(p.branch)}`, 26, C.ink2)] },
-        { items: [lab('branchGod'), val(god(p.branchGod))] },
-        { top: true, items: [lab('hidden'), { cols: p.hidden.map((h) => [H(STEMS[h.stem], 46, el(stemEl(h.stem))), T(ELEMENT_TH[stemEl(h.stem)], 21, C.ink2), T(D.gods[h.god].thai, 21, C.ink2, { lh: 1.35 })]) }] },
-        { items: [lab('stage'), val(stage(p))] },
+      rows: [head, half('stem', el(stemEl(p.stem))),
+        { tint: el(stemEl(p.stem)), items: [lab('god'), val(me ? 'ดิถี (ตัวคุณ)' : god(p.god))] },
+        { tint: el(stemEl(p.stem)), deep: 0.17, art: img.stems[p.stem], items: [H(STEMS[p.stem], 104, el(stemEl(p.stem))), T(`${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}`, 26, C.ink2)] },
+        split, half('branch', el(branchEl(p.branch))),
+        { tint: el(branchEl(p.branch)), items: [{ img: img.animals[p.branch], size: 132 }, T(`${BRANCH_TH[p.branch][1]} (${BRANCH_TH[p.branch][2]})`, 27, C.ink2, { gap: 4 })] },
+        { tint: el(branchEl(p.branch)), deep: 0.17, items: [H(BRANCHES[p.branch], 104, el(branchEl(p.branch))), T(`${ELEMENT_TH[branchEl(p.branch)]} · ${yinYang(p.branch)}`, 26, C.ink2)] },
+        { tint: el(branchEl(p.branch)), items: [lab('branchGod'), val(god(p.branchGod))] },
+        { tint: el(branchEl(p.branch)), top: true, items: [lab('hidden'), { cols: p.hidden.map((h) => [H(STEMS[h.stem], 46, el(stemEl(h.stem))), T(ELEMENT_TH[stemEl(h.stem)], 21, C.ink2), T(D.gods[h.god].thai, 21, C.ink2, { lh: 1.35 })]) }] },
+        { tint: el(branchEl(p.branch)), items: [lab('stage'), val(stage(p))] },
         { items: [lab('nayin'), T(nayin(p), 26, C.ink)] },
         { top: true, items: [lab('stars'), ...(p.stars.length ? p.stars.map((s) => T(`${STARS[s][1]} ${STARS[s][0]}`, 23, C.ink, { dot: C[STARS[s][2]] })) : [T('ไม่มีดาวเด่น', 23, C.ink3)])] },
       ],
@@ -205,11 +210,12 @@ function paint(ctx, state, C, img, draw) {
   const palH = table(ctx, palaces.map((k) => {
     const p = c.palaces[k];
     return { rows: [
-      { head: C.head, items: [T(pair(PALACE_TH[k]), 25, C.ink, { weight: 700 })] }, { items: [T(god(p.god), 22, C.ink2)] },
-      { items: [H(STEMS[p.stem], 58, el(stemEl(p.stem))), T(`${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}`, 21, C.ink2)] },
-      { items: [{ img: img.animals[p.branch], size: 74 }] },
-      { items: [H(BRANCHES[p.branch], 58, el(branchEl(p.branch))), T(`${BRANCH_TH[p.branch][1]} · ${ELEMENT_TH[branchEl(p.branch)]}`, 21, C.ink2)] },
-      { items: [T(stage(p), 22, C.ink), T(nayin(p), 21, C.ink3)] }] };
+      { head: C.head, items: [T(pair(PALACE_TH[k]), 25, C.ink, { weight: 700 })] }, { tint: el(stemEl(p.stem)), items: [T(god(p.god), 22, C.ink2)] },
+      { tint: el(stemEl(p.stem)), items: [{ img: img.badges[p.stem], size: 74 }] },
+      { tint: el(stemEl(p.stem)), items: [H(STEMS[p.stem], 58, el(stemEl(p.stem))), T(`${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}`, 21, C.ink2)] },
+      split, { tint: el(branchEl(p.branch)), items: [{ img: img.animals[p.branch], size: 74 }] },
+      { tint: el(branchEl(p.branch)), items: [H(BRANCHES[p.branch], 58, el(branchEl(p.branch))), T(`${BRANCH_TH[p.branch][1]} · ${ELEMENT_TH[branchEl(p.branch)]}`, 21, C.ink2)] },
+      { tint: el(branchEl(p.branch)), items: [T(stage(p), 22, C.ink)] }, { items: [T(nayin(p), 21, C.ink3)] }] };
   }), PAD, y, palW, { gap: 12, pad: 7, C, draw });
   const branchName = (b) => `${BRANCHES[b]} ${BRANCH_TH[b][1]} (${ELEMENT_TH[branchEl(b)]})`;
   const fact = (title, value, dot) => [T(title, 25, C.ink2, { gap: 14 }), T(value, 30, C.ink, { weight: 600, dot })];
@@ -260,14 +266,15 @@ function paint(ctx, state, C, img, draw) {
 
   // วัยจร ปีจร เดือนจร
   const title = (t, note) => { y += put([T(t, 34, C.ink, { weight: 700 }), T(note, 24, C.ink2)], PAD, y, IN) + 10; };
-  const phase = (p, top, sub, { on = false, art = true, size = 27 } = {}) => ({
+  const phase = (p, top, sub, { on = false, size = 27 } = {}) => ({
     border: on ? headFill : null,
     rows: [{ head: on ? headFill : C.head, items: [T(top, size, on ? '#ffffff' : C.ink, { weight: 700, lh: 1.4 }), T(sub, 20, on ? '#ffffff' : C.ink2, { lh: 1.35 })] },
-      { items: [T(god(p.god), 21, C.ink2, { lh: 1.35 })] },
-      { items: [H(STEMS[p.stem], 54, el(stemEl(p.stem))), T(ELEMENT_TH[stemEl(p.stem)], 21, C.ink2, { lh: 1.35 })] },
-      ...(art ? [{ items: [{ img: img.animals[p.branch], size: 58 }] }] : []),
-      { items: [H(BRANCHES[p.branch], 54, el(branchEl(p.branch))), T(BRANCH_TH[p.branch][1], 21, C.ink2, { lh: 1.35 })] },
-      { items: [T(god(p.branchGod), 21, C.ink2, { lh: 1.35 })] }, { items: [T(stage(p), 21, C.ink, { lh: 1.35 })] }],
+      { tint: el(stemEl(p.stem)), items: [T(god(p.god), 21, C.ink2, { lh: 1.35 })] },
+      { tint: el(stemEl(p.stem)), items: [{ img: img.badges[p.stem], size: 60 }] },
+      { tint: el(stemEl(p.stem)), items: [H(STEMS[p.stem], 54, el(stemEl(p.stem))), T(ELEMENT_TH[stemEl(p.stem)], 21, C.ink2, { lh: 1.35 })] },
+      split, { tint: el(branchEl(p.branch)), items: [{ img: img.animals[p.branch], size: 60 }] },
+      { tint: el(branchEl(p.branch)), items: [H(BRANCHES[p.branch], 54, el(branchEl(p.branch))), T(BRANCH_TH[p.branch][1], 21, C.ink2, { lh: 1.35 })] },
+      { tint: el(branchEl(p.branch)), items: [T(god(p.branchGod), 21, C.ink2, { lh: 1.35 })] }, { tint: el(branchEl(p.branch)), items: [T(stage(p), 21, C.ink, { lh: 1.35 })] }],
   });
   const strip = (list, slots) => {
     const w = (IN - 10 * (slots - 1)) / slots;
@@ -282,7 +289,7 @@ function paint(ctx, state, C, img, draw) {
   title(pair(SECTION_TH.annual), cycle ? `ในวัยจรอายุ ${cycle.age}–${cycle.age + 9}` : 'ก่อนเข้าวัยจรแรก');
   strip(years.map((v) => phase(annualOf(v, c.dayMaster, window.Solar), be(v), `${v} · อายุ ${v - f.year + 1}`, { on: v === state.year })).reverse(), Math.max(10, years.length));
   title(pair(SECTION_TH.months), `พ.ศ. ${be(state.year)} (${state.year}) · เปลี่ยนที่สารทต้นเดือน ราววันที่ 4–8`);
-  strip(monthsOf(state.year, c.dayMaster, window.Solar).map((m) => phase(m, D.months[m.month - 1], `เดือน ${m.month}`, { art: false, size: 25 })), 12);
+  strip(monthsOf(state.year, c.dayMaster, window.Solar).map((m) => phase(m, D.months[m.month - 1], `เดือน ${m.month}`, { size: 25 })), 12);
 
   // ปฏิกิริยา
   title(pair(SECTION_TH.acts), `วัยจร${cycle ? `อายุ ${cycle.age}–${cycle.age + 9}` : 'ยังไม่เริ่ม'} และปีจร พ.ศ. ${be(state.year)}`);

@@ -4,6 +4,7 @@ import { initBirthForm, toBirth, hm, signed } from '../bazi/form.js';
 import { ELEMENT_TH, BRANCH_TH, NAYIN, STARS, STAR_GROUP, USEFUL_TIP, INTERACTIONS, INTERACTION_ORDER } from '../bazi/text.js';
 import { fullChartOf, annualOf, monthsOf, currentSelection, phaseInteractions } from './chart.js';
 import { zodiacArt } from './zodiac-art.js';
+import { stemArt } from '../badges/badge-art.js';
 import { renderChart, saveJpg } from './export-jpg.js';
 import {
   STAGES, PILLAR_SHORT, PILLAR_HAN, PALACE_TH, ROW_TH, SECTION_TH, FAMILY_TH, OTHER_TH, STAR_TABLE_TH, ACT_GROUP_TH, EXTRA, DIFFERENCES,
@@ -27,6 +28,7 @@ const label = ([han, thai]) => `${thai} ${zh(han)}`;
 const extra = `<span class="fc-extra">${EXTRA}</span>`;
 const god = (g) => `${D.gods[g].thai} ${zh(D.gods[g].hanzi)}`;
 const row = (key, html, cls = '') => `<div class="fc-row ${cls}"><span class="fc-label">${ROW_TH[key][1]}</span>${html}</div>`;
+const half = (key, cls) => `<div class="fc-half ${cls}"><b>${ROW_TH[key][1]}</b> ${zh(ROW_TH[key][0])}</div>`;
 const months = (n) => D.months[n - 1];
 
 let state = null; // { chart, form, cycle: ลำดับวัยจรหรือ 'before', year, act: การ์ดปฏิกิริยาที่เลือก }
@@ -38,29 +40,35 @@ function pillar(key, p) {
   if (!p) return `<div class="fc-pillar is-empty" data-pillar="${key}">${head}<p>ไม่ทราบเวลา<br>จึงไม่แสดงเสานี้</p></div>`;
   const ny = NAYIN[Math.floor(p.index / 2)];
   const stage = STAGES[p.stage];
-  return `<div class="fc-pillar${key === 'day' ? ' is-day' : ''}" data-pillar="${key}">${head}
-    ${row('god', key === 'day' ? '<b>ดิถี (ตัวคุณ)</b>' : `<b>${god(p.god)}</b>`)}
-    <div class="fc-stem" ${color(stemEl(p.stem))}><svg class="fc-art" viewBox="0 0 220 70" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true">${D.stemArt[p.stem]}</svg>
+  return `<div class="fc-pillar${key === 'day' ? ' is-day' : ''}" data-pillar="${key}" style="--up:${D.elements[stemEl(p.stem)].color};--low:${D.elements[branchEl(p.branch)].color}">${head}
+    ${half('stem', 'is-up')}
+    ${row('god', key === 'day' ? '<b>ดิถี (ตัวคุณ)</b>' : `<b>${god(p.god)}</b>`, 'is-up')}
+    <div class="fc-stem is-up" ${color(stemEl(p.stem))}><svg class="fc-art" viewBox="0 0 220 70" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true">${D.stemArt[p.stem]}</svg>
       <b class="fc-char" lang="zh">${STEMS[p.stem]}</b><span>${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}</span></div>
-    <div class="fc-animal">${zodiacArt(p.branch)}<span>${BRANCH_TH[p.branch][1]} (${BRANCH_TH[p.branch][2]})</span></div>
-    <div class="fc-branch" ${color(branchEl(p.branch))}><b class="fc-char" lang="zh">${BRANCHES[p.branch]}</b><span>${ELEMENT_TH[branchEl(p.branch)]} · ${yinYang(p.branch)}</span></div>
-    ${row('branchGod', `<b>${god(p.branchGod)}</b>`)}
-    ${row('hidden', `<div class="fc-hidden">${p.hidden.map((h) => `<span ${color(stemEl(h.stem))}><b lang="zh">${STEMS[h.stem]}</b><small>${ELEMENT_TH[stemEl(h.stem)]} · ${D.gods[h.god].thai}</small></span>`).join('')}</div>`)}
-    ${row('stage', `<b>${stage[1]} ${zh(stage[0])}</b>`)}
+    ${half('branch', 'is-low')}
+    <div class="fc-animal is-low">${zodiacArt(p.branch)}<span>${BRANCH_TH[p.branch][1]} (${BRANCH_TH[p.branch][2]})</span></div>
+    <div class="fc-branch is-low" ${color(branchEl(p.branch))}><b class="fc-char" lang="zh">${BRANCHES[p.branch]}</b><span>${ELEMENT_TH[branchEl(p.branch)]} · ${yinYang(p.branch)}</span></div>
+    ${row('branchGod', `<b>${god(p.branchGod)}</b>`, 'is-low')}
+    ${row('hidden', `<div class="fc-hidden">${p.hidden.map((h) => `<span ${color(stemEl(h.stem))}><b lang="zh">${STEMS[h.stem]}</b><small>${ELEMENT_TH[stemEl(h.stem)]} · ${D.gods[h.god].thai}</small></span>`).join('')}</div>`, 'is-low')}
+    ${row('stage', `<b>${stage[1]} ${zh(stage[0])}</b>`, 'is-low')}
     ${row('nayin', `<span>${ny[1]} ${zh(ny[0])}</span>`)}
     ${row('stars', p.stars.length ? `<ul class="fc-stars">${p.stars.map((s) => `<li class="is-${STARS[s][2]}">${STARS[s][1]} ${zh(STARS[s][0])}</li>`).join('')}</ul>` : '<span class="fc-dim">ไม่มีดาวเด่น</span>')}
   </div>`;
 }
 
+// ช่องย่อของเรือนและแถบจร แบ่งเป็นครึ่งบน (ราศีบน) กับครึ่งล่าง (ราศีล่าง)
+const upper = (p, note) => `<span class="fc-up" ${color(stemEl(p.stem))}><span class="fc-g">${god(p.god)}</span>${stemArt(p.stem)}
+    <span class="fc-c"><b class="fc-mid" lang="zh">${STEMS[p.stem]}</b><small>${note}</small></span></span>`;
+const lower = (p, note, rest) => `<span class="fc-low" ${color(branchEl(p.branch))}>${zodiacArt(p.branch)}
+    <span class="fc-c"><b class="fc-mid" lang="zh">${BRANCHES[p.branch]}</b><small>${note}</small></span>${rest}</span>`;
+
 function palace(key, p) {
   const stage = STAGES[p.stage];
   const ny = NAYIN[Math.floor(p.index / 2)];
   return `<div class="fc-palace" data-palace="${key}"><div class="fc-head"><b>${PALACE_TH[key][1]}</b> ${zh(PALACE_TH[key][0])}</div>
-    <span class="fc-g">${god(p.god)}</span>
-    <span class="fc-c" ${color(stemEl(p.stem))}><b class="fc-mid" lang="zh">${STEMS[p.stem]}</b><small>${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}</small></span>
-    ${zodiacArt(p.branch)}
-    <span class="fc-c" ${color(branchEl(p.branch))}><b class="fc-mid" lang="zh">${BRANCHES[p.branch]}</b><small>${BRANCH_TH[p.branch][1]} · ${ELEMENT_TH[branchEl(p.branch)]}</small></span>
-    <span class="fc-g">${stage[1]} ${zh(stage[0])}</span><span class="fc-dim">${ny[1]} ${zh(ny[0])}</span></div>`;
+    ${upper(p, `${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}`)}
+    ${lower(p, `${BRANCH_TH[p.branch][1]} · ${ELEMENT_TH[branchEl(p.branch)]}`, `<span class="fc-g">${stage[1]} ${zh(stage[0])}</span>`)}
+    <span class="fc-dim">${ny[1]} ${zh(ny[0])}</span></div>`;
 }
 
 /* ---------- สมดุล ค่าอื่น ๆ และดาว ---------- */
@@ -101,15 +109,11 @@ function starTable(c) {
 
 /* ---------- วัยจร ปีจร เดือนจร ---------- */
 
-function phase(p, tag, attrs, top, sub, { now = false, art = true } = {}) {
+function phase(p, tag, attrs, top, sub, { now = false } = {}) {
   const stage = STAGES[p.stage];
   return `<${tag} class="fc-phase${now ? ' is-now' : ''}" ${attrs}><span class="fc-ptop"><b>${top}</b><small>${sub}</small>${now ? '<em>ปัจจุบัน</em>' : ''}</span>
-    <span class="fc-g">${god(p.god)}</span>
-    <span class="fc-c" ${color(stemEl(p.stem))}><b class="fc-mid" lang="zh">${STEMS[p.stem]}</b><small>${ELEMENT_TH[stemEl(p.stem)]}</small></span>
-    ${art ? zodiacArt(p.branch) : ''}
-    <span class="fc-c" ${color(branchEl(p.branch))}><b class="fc-mid" lang="zh">${BRANCHES[p.branch]}</b><small>${BRANCH_TH[p.branch][1]}</small></span>
-    <span class="fc-g">${god(p.branchGod)}</span>
-    <span class="fc-g fc-stage">${stage[1]} ${zh(stage[0])}</span></${tag}>`;
+    ${upper(p, ELEMENT_TH[stemEl(p.stem)])}
+    ${lower(p, BRANCH_TH[p.branch][1], `<span class="fc-g">${god(p.branchGod)}</span><span class="fc-g fc-stage">${stage[1]} ${zh(stage[0])}</span>`)}</${tag}>`;
 }
 
 const yearsOf = () => {
@@ -151,7 +155,7 @@ function drawMonths() {
   // เดือนปัจจุบันนับตามสารท จึงเทียบทั้งก้านและกิ่งของเสาเดือนวันนี้ (ต้นมกราคมยังเป็นเดือนของปีก่อน จึงไม่มีช่องไหนตรง)
   const today = window.Solar.fromDate(new Date()).getLunar().getMonthInGanZhiExact();
   $('fcMonthsHead').innerHTML = `${label(SECTION_TH.months)} <small>พ.ศ. ${be(state.year)} (${state.year})</small>`;
-  strip('fcMonths', monthsOf(state.year, state.chart.dayMaster, window.Solar).map((m) => phase(m, 'div', `data-month="${m.month}"`, months(m.month), `เดือน ${m.month}`, { art: false, now: STEMS[m.stem] + BRANCHES[m.branch] === today })).join(''), false);
+  strip('fcMonths', monthsOf(state.year, state.chart.dayMaster, window.Solar).map((m) => phase(m, 'div', `data-month="${m.month}"`, months(m.month), `เดือน ${m.month}`, { now: STEMS[m.stem] + BRANCHES[m.branch] === today })).join(''), false);
 }
 
 /* ---------- ปฏิกิริยาระหว่างเสา ---------- */
@@ -287,7 +291,7 @@ function render() {
     </div>
     ${balance(c)}${starTable(c)}
     <h3 class="fc-h">${label(SECTION_TH.luck)} <small>เริ่มเมื่ออายุ ${startText(c.luck)}${c.luck.approx ? ' โดยประมาณ เพราะไม่ทราบเวลาเกิด' : ''}</small></h3>
-    <p class="fc-hint">อ่านจากขวาไปซ้าย กดช่วงวัยเพื่อเปลี่ยนชุดปีจร · อายุนับแบบจีน (ปีเกิดนับเป็น 1) หน้าถอดรหัสปาจื้อปัดเป็นปีเต็ม จึงอาจต่างกันราวหนึ่งปี</p>
+    <p class="fc-hint">อ่านจากขวาไปซ้าย กดช่วงวัยเพื่อเปลี่ยนชุดปีจร · ภาพสี่เหลี่ยมคือราศีบน ภาพวงกลมคือราศีล่าง · อายุนับแบบจีน (ปีเกิดนับเป็น 1) หน้าถอดรหัสปาจื้อปัดเป็นปีเต็ม จึงอาจต่างกันราวหนึ่งปี</p>
     <div class="fc-scroll" id="fcLuck" role="group" aria-label="วัยจร"></div>
     <h3 class="fc-h" id="fcAnnualHead"></h3><div class="fc-scroll" id="fcAnnual" role="group" aria-label="ปีจร"></div>
     <h3 class="fc-h" id="fcMonthsHead" aria-live="polite"></h3><div class="fc-scroll" id="fcMonths" role="group" aria-label="เดือนจร" tabindex="0"></div>

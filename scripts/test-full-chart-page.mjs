@@ -34,6 +34,15 @@ try {
   await b.open('/full-bazi-chart/');
   check('สี่เสาถูกต้อง', await b.run(`${fillForm(S)} return [...document.querySelectorAll('[data-pillar]')].map((p) => [...p.querySelectorAll('.fc-char')].map((c) => c.textContent).join('')).join(' ')`), '庚午 甲戌 庚子 丙午');
   check('ภาพนักษัตรในสี่เสา', await b.run("return document.querySelectorAll('[data-pillar] svg.zodiac').length"), 4);
+  // ---------- ภาพก้านฟ้า และการแยกราศีบนกับราศีล่าง ----------
+  const count = (sel) => `document.querySelectorAll('${sel}').length`;
+  check('ภาพก้านฟ้าในเรือนและแถบจร ไม่มีในสี่เสาใหญ่', await b.run(`return ['[data-palace]', 'button[data-cycle]:not(.fc-before)', '[data-year]', '[data-month]'].map((s) => [...document.querySelectorAll(s)].every((e) => e.querySelectorAll('.fc-up svg.stem-badge').length === 1 && e.querySelectorAll('.fc-low svg.zodiac').length === 1)).concat(${count('[data-pillar] svg.stem-badge')})`), [true, true, true, true, 0]);
+  check('ภาพก้านฟ้าตรงกับอักษร', await b.run("return [...document.querySelectorAll('.fc-up')].every((e) => e.querySelector('svg.stem-badge').innerHTML.includes('badge-' + { 甲: 'jia', 乙: 'yi', 丙: 'bing', 丁: 'ding', 戊: 'wu', 己: 'ji', 庚: 'geng', 辛: 'xin', 壬: 'ren', 癸: 'gui' }[e.querySelector('.fc-mid').textContent] + '-'))"), true);
+  check('ราศีล่างเริ่มระดับเดียวกันทุกช่อง', await b.run("return ['.fc-palaces', '#fcLuck', '#fcAnnual', '#fcMonths'].map((s) => new Set([...document.querySelectorAll(s + ' .fc-low')].map((e) => Math.round(e.getBoundingClientRect().top))).size)"), [1, 1, 1, 1]);
+  check('สี่เสามีหัวราศีบนและราศีล่าง', await b.run("return [...document.querySelectorAll('[data-pillar]')].map((e) => [...e.querySelectorAll('.fc-half b')].map((x) => x.textContent).join('/'))"), Array(4).fill('ราศีบน/ราศีล่าง'));
+  check('สี่เสาลงสีตามธาตุทั้งครึ่งบนและครึ่งล่าง', await b.run(`return [...document.querySelectorAll('[data-pillar]')].every((p) => [['.is-up', '.fc-stem', 3], ['.is-low', '.fc-branch', 6]].every(([half, main, n]) => {
+    const rows = [...p.querySelectorAll(half)], el = getComputedStyle(p.querySelector(main)).getPropertyValue('--el');
+    return rows.length === n && rows.every((r) => getComputedStyle(r).getPropertyValue('--half') === el && getComputedStyle(r).backgroundColor !== getComputedStyle(p).backgroundColor); }))`), true);
   check('เรือนสามช่อง', await b.run("return [...document.querySelectorAll('[data-palace]')].map((e) => e.dataset.palace)"), ['body', 'conception', 'life']);
   const annual = "[...document.querySelectorAll('[data-year]')].map((e) => Number(e.dataset.year)).sort()";
   check('เริ่มที่ก่อนเข้าวัยจร', await b.run(`return [document.querySelector('[data-cycle][aria-pressed=true]').dataset.cycle, ${annual}]`), ['before', [2026, 2027, 2028, 2029]]);

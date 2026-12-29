@@ -115,4 +115,6 @@ function badge(frame, key, { element, ...art }, size) {
 export const STEM_BADGES = Object.keys(STEMS);
 export const ELEMENT_BADGES = Object.keys(ELEMENTS); // เรียงตามวงจรหล่อเลี้ยง 木 → 火 → 土 → 金 → 水
 export const stemBadge = (key, size = 'large') => badge('square', key, STEMS[key], size);
+// ภาพเล็กของก้านฟ้าลำดับที่ i (0–9) สำหรับแทรกในหน้าเว็บ
+export const stemArt = (i) => stemBadge(STEM_BADGES[i], 'small').replace('<svg xmlns="http://www.w3.org/2000/svg" ', '<svg class="stem-badge" focusable="false" aria-hidden="true" ');
 export const elementBadge = (key, size = 'large') => badge('pentagon', key, ELEMENTS[key], size);
