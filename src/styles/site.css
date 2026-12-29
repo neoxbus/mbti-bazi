@@ -2776,3 +2776,41 @@ html { scroll-padding-top: calc(var(--header-h) + var(--header-gap) + 20px); }
   .site-header .search-btn { margin-left: auto; }
   .site-header .nav a.nav-cta--menu { display: flex; min-height: 48px; margin-top: 8px; border-radius: 14px; }
 }
+
+/* ---------- ภาพ badge คู่กับอักษรจีน: การ์ดเสา หัวหน้าเสา การ์ดธาตุ และวงแหวนห้าธาตุ ---------- */
+.glyph-pair { display: inline-flex; align-items: center; gap: 12px; }
+.glyph-pair .badge { display: block; flex: none; width: 60px; height: 60px; filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--accent) 35%, transparent)); }
+.glyph-pair .gp-hanzi { font-family: var(--font-hanzi); font-size: 2.9rem; font-weight: 600; line-height: 1; color: var(--accent); }
+.stem-tile { padding-bottom: 16px; }
+.stem-tile .glyph-pair { margin-bottom: 4px; }
+.stem-tile .gp-hanzi { text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-theme='light'] .stem-tile .gp-hanzi { text-shadow: none; }
+.glyph-pair--hero { gap: 16px; }
+.glyph-pair--hero .badge { width: 92px; height: 92px; }
+.pair-vs .glyph-pair--hero .hanzi { font-size: 3.6rem; }
+.glyph-pair--el { margin-bottom: 14px; }
+.glyph-pair--el .badge { width: 58px; height: 58px; }
+.el-card .glyph-pair--el .el-hanzi { margin: 0; font-size: 2.2rem; }
+.ring-node text { text-anchor: middle; }
+.ring-label .ring-hanzi { font-size: 19px; filter: none; }
+.ring-label .ring-name { font-size: 13px; font-family: var(--font); }
+@media (max-width: 520px) {
+  .stem-tile { padding-bottom: 12px; }
+  .stem-tile .glyph-pair { gap: 8px; }
+  .stem-tile .glyph-pair .badge { width: 46px; height: 46px; }
+  .stem-tile .gp-hanzi { font-size: 2.2rem; }
+  .glyph-pair--hero .badge { width: 76px; height: 76px; }
+  .pair-vs .glyph-pair--hero .hanzi { font-size: 3rem; }
+}
+.pair-vs:has(.glyph-pair--hero) { flex-direction: column; gap: 8px; }
+/* วงจรห้าธาตุ: สีเส้นตามหน้า badges.html — หล่อเลี้ยงสีม่วงแบรนด์ ควบคุมสีแดงอมชมพู */
+.element-ring { max-width: 440px; --ring-gen: #bba6f7; --ring-ctl: #ff9aa8; }
+:root[data-theme='light'] .element-ring { --ring-gen: #6136c9; --ring-ctl: #c02a4e; }
+.ring-gen { stroke: var(--ring-gen); stroke-width: 2.2; }
+.ring-ctl { stroke: var(--ring-ctl); stroke-width: 1.7; stroke-dasharray: 5 4; }
+.ring-arrow-gen { fill: var(--ring-gen); }
+.ring-arrow-ctl { fill: var(--ring-ctl); }
+.ring-label .ring-hanzi { font-size: 27px; }
+.ring-label .ring-name { font-size: 18px; font-weight: 600; fill: var(--ink); }
+.element-ring figcaption .key-gen { color: var(--ring-gen); font-weight: 600; }
+.element-ring figcaption .key-ctl { color: var(--ring-ctl); font-weight: 600; }

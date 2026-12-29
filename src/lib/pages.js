@@ -10,7 +10,12 @@ import { TEN_GOD_GUIDE, TEN_GOD_FAQ } from '../data/tengods-guide.js';
 import { TYPE_SIDE, STEM_SIDE } from '../data/coach/index.js';
 import { buildDaily } from '../data/daily.js';
 import { icon } from './icons.js';
-import { stemArt, stemIcon } from './stem-art.js';
+import { stemIcon } from './stem-art.js';
+import { stemBadge, elementBadge } from '../badges/badge-art.js';
+
+// ภาพ badge ของเสาและธาตุ วางคู่กับอักษรจีน — เป็นภาพประกอบ จึงซ่อนจากโปรแกรมอ่านหน้าจอ
+const inlineBadge = (svg) => svg.replace('<svg xmlns="http://www.w3.org/2000/svg" ', '<svg class="badge" aria-hidden="true" focusable="false" ');
+const stemMark = (s) => `<span class="glyph-pair">${inlineBadge(stemBadge(s.key))}<span class="gp-hanzi" lang="zh">${s.hanzi}</span></span>`;
 import { typeArt } from './type-art.js';
 
 const groupAccent = (g) => GROUPS[g].cssVar;
@@ -57,7 +62,7 @@ export function stemCard(s) {
 export function elementCard(k) {
   const el = ELEMENTS[k];
   return `<div class="card el-card" style="--accent:${el.cssVar}">
-    <span class="icon-tile el-hanzi">${el.hanzi}</span>
+    <span class="glyph-pair glyph-pair--el">${inlineBadge(elementBadge(k))}<span class="gp-hanzi el-hanzi" lang="zh">${el.hanzi}</span></span>
     <div class="el-name">${el.thai}</div>
     <p>${esc(el.core)}</p>
     <div class="cycle">${esc(el.seasons)}</div>
@@ -496,13 +501,12 @@ function stemTile(s) {
   const el = ELEMENTS[s.element];
   const yang = s.polarity === 'yang';
   return `<a class="stem-tile" href="/stems/${s.key}/">
-    <span class="st-hanzi">${s.hanzi}</span>
+    ${stemMark(s)}
     <span class="st-pol">${esc(s.thai)}</span>
     <span class="st-name">${esc(s.read)} (${s.pin}) · ${yang ? 'Yang' : 'Yin'} ${ELEMENT_EN[s.element]}</span>
-    <span class="st-title"><span class="st-icon" aria-hidden="true">${s.icon}</span> ${esc(s.title)}</span>
+    <span class="st-title">${esc(s.title)}</span>
     <span class="st-like">เปรียบเหมือน: ${esc(s.like)}</span>
     <span class="st-tags">${s.keywords.slice(0, 3).map((k) => `<span>${esc(k)}</span>`).join('')}</span>
-    <span class="st-art" aria-hidden="true">${stemArt(s.key)}</span>
   </a>`;
 }
 
@@ -528,7 +532,7 @@ export function stemPage(s) {
 <section class="section wrap">
   <div class="pair-hero" style="border-color:color-mix(in srgb, ${el.cssVar} 27%, transparent)">
     <div class="pair-vs">
-      <div class="hanzi" style="color:${el.cssVar}">${s.hanzi}</div>
+      <div class="glyph-pair glyph-pair--hero" style="--accent:${el.cssVar}">${inlineBadge(stemBadge(s.key))}<span class="gp-hanzi hanzi" lang="zh">${s.hanzi}</span></div>
       <div class="x">${esc(s.read)} (${s.pin})</div>
     </div>
     <div>

@@ -1,10 +1,12 @@
 // วงแหวนห้าธาตุ — แผนภาพ SVG นิ่ง แสดงวงจรหล่อเลี้ยง (相生) และวงจรควบคุม (相克)
 import { ELEMENTS, ELEMENT_ORDER, GENERATES, OVERCOMES } from '../data/elements.js';
+import { elementBadge } from '../badges/badge-art.js';
 
 const C = 180; // จุดศูนย์กลาง
-const R = 130; // รัศมีวงที่จุดธาตุวางอยู่
-const NODE_R = 32; // รัศมีจุดธาตุ
-const GAP = 38; // ระยะที่เส้นเว้นจากศูนย์กลางจุดธาตุ (รัศมีจุด + ช่องว่าง)
+const R = 118; // รัศมีวงที่จุดธาตุวางอยู่
+const NODE = 54; // ขนาดภาพ badge ของธาตุ
+const LABEL_R = R + 54; // ระยะของป้ายชื่อ อยู่นอกวง
+const GAP = 36; // ระยะที่เส้นเว้นจากศูนย์กลางจุดธาตุ (รัศมีจุด + ช่องว่าง)
 
 const n = (v) => Number(v.toFixed(1));
 const rad = (deg) => (deg * Math.PI) / 180;
@@ -35,10 +37,15 @@ export function elementRing() {
   const nodes = ELEMENT_ORDER.map((k) => {
     const el = ELEMENTS[k];
     const p = pos[k];
+    // ป้ายชื่อ: ธาตุด้านข้างวางชิดข้างภาพ ธาตุอื่นวางนอกวงตามแนวรัศมี
+    const cos = Math.cos(rad(p.angle));
+    const side = Math.abs(cos) > 0.9;
+    const l = side ? { x: n(p.x + Math.sign(cos) * (NODE / 2 + 8)), y: p.y } : point(p.angle, LABEL_R);
+    const anchor = side ? (cos > 0 ? 'start' : 'end') : 'middle';
+    const badge = elementBadge(k, 'small').replace('<svg xmlns="http://www.w3.org/2000/svg" ', `<svg x="${n(p.x - NODE / 2)}" y="${n(p.y - NODE / 2)}" width="${NODE}" height="${NODE}" `);
     return `<g class="ring-node">
-        <circle cx="${p.x}" cy="${p.y}" r="${NODE_R}" style="stroke:${el.cssVar}"></circle>
-        <text class="ring-hanzi" x="${p.x}" y="${n(p.y + 3)}" style="fill:${el.cssVar};color:${el.cssVar}">${el.hanzi}</text>
-        <text class="ring-name" x="${p.x}" y="${n(p.y + 20)}">${el.thai}</text>
+        ${badge}
+        <text class="ring-label" x="${l.x}" y="${n(l.y + 9)}" style="text-anchor:${anchor}"><tspan class="ring-hanzi" style="fill:${el.cssVar}">${el.hanzi}</tspan><tspan class="ring-name" dx="6">${el.thai}</tspan></text>
       </g>`;
   }).join('\n      ');
 
@@ -46,7 +53,7 @@ export function elementRing() {
   const ctlText = ELEMENT_ORDER.map((k) => `${ELEMENTS[k].thai}ควบคุม${ELEMENTS[OVERCOMES[k]].thai}`).join(' ');
 
   return `<figure class="element-ring">
-    <svg viewBox="0 0 360 360" role="img" aria-labelledby="ringTitle ringDesc">
+    <svg viewBox="-34 -12 428 364" role="img" aria-labelledby="ringTitle ringDesc">
       <title id="ringTitle">วงจรห้าธาตุ</title>
       <desc id="ringDesc">วงจรหล่อเลี้ยง: ${genText} วงจรควบคุม: ${ctlText}</desc>
       <defs>
@@ -57,6 +64,6 @@ export function elementRing() {
       ${gen}
       ${nodes}
     </svg>
-    <figcaption>เส้นวงนอก: หล่อเลี้ยง · เส้นประด้านใน: ควบคุม</figcaption>
+    <figcaption><span class="key-gen">เส้นวงนอก: หล่อเลี้ยง</span> · <span class="key-ctl">เส้นประด้านใน: ควบคุม</span></figcaption>
   </figure>`;
 }
