@@ -227,6 +227,8 @@ cpSync(join(root, 'src/assets/fonts'), join(dist, 'assets/fonts'), { recursive: 
 // ภาพแบรนด์ Destiny Code — โลโก้ (ใช้ทุกหน้า) และภาพ banner (ใช้เฉพาะหน้าแรกกับ og:image)
 cpSync(join(root, 'src/assets/brand'), join(dist, 'assets/brand'), { recursive: true });
 cpSync(join(root, 'src/assets/mbti'), join(dist, 'assets/mbti'), { recursive: true });
+// ภาพ 12 นักษัตร 10 ก้านฟ้า 5 ธาตุ และหน้าแสดงผล /assets/badges/badges.html
+cpSync(join(root, 'src/assets/badges'), join(dist, 'assets/badges'), { recursive: true });
 
 // favicon — วงแหวนไล่สีม่วง-ชมพูกับอักษร DC (โลโก้จริงย่อเหลือ 32px แล้วอ่านไม่ออก)
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">

@@ -19,6 +19,9 @@ function walk(dir) {
 }
 walk(dist);
 
+// หน้ารวมภาพสำหรับหยิบไฟล์ไปใช้ ไม่ใช่หน้าอ่านของเว็บ: ไม่มีช่องค้นหา และภาพเดียวกันแสดงซ้ำหลายขนาดจึงมี id ซ้ำ (นิยามเหมือนกันทุกตัว)
+const GALLERY = '/assets/badges/badges.html';
+
 const toUrl = (file) => '/' + relative(dist, file).replace(/\\/g, '/').replace(/index\.html$/, '');
 
 let linkCount = 0;
@@ -78,7 +81,7 @@ for (const file of htmlFiles) {
   // 6) id ต้องไม่ซ้ำในหน้าเดียวกัน (จอแตะงานผิดปกติเมื่อมี id ซ้ำ)
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   const dupIds = ids.filter((id, i) => ids.indexOf(id) !== i);
-  if (dupIds.length) {
+  if (dupIds.length && page !== GALLERY) {
     problems.push(`${page}: id ซ้ำ ${[...new Set(dupIds)].join(', ')}`);
   }
 
@@ -91,6 +94,7 @@ for (const file of htmlFiles) {
   }
 
   // 8) ทุกหน้าต้องมีช่องค้นหาและลิงก์ไปยังหน้าอื่น
+  if (page === GALLERY) continue;
   if (!html.includes('id="searchBtn"')) problems.push(`${page}: ไม่มีปุ่มค้นหา`);
   if (!html.includes('/assets/search-index.js')) problems.push(`${page}: ไม่ได้โหลดดัชนีค้นหา`);
 }
