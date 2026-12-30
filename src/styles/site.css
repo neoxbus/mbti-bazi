@@ -2814,3 +2814,55 @@ html { scroll-padding-top: calc(var(--header-h) + var(--header-gap) + 20px); }
 .ring-label .ring-name { font-size: 18px; font-weight: 600; fill: var(--ink); }
 .element-ring figcaption .key-gen { color: var(--ring-gen); font-weight: 600; }
 .element-ring figcaption .key-ctl { color: var(--ring-ctl); font-weight: 600; }
+
+/* ---------- ภาพ badge แทนภาพเงาเดิม ทั้งเว็บ: ปุ่มเลือกเสา หัวตาราง แถวจัดอันดับ หน้าคู่ และผลลัพธ์ ---------- */
+.badge-img { display: block; flex: none; }
+.glyph-pair .badge-img { filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--accent) 35%, transparent)); }
+.pick-grid--stems .ps-mark { display: inline-flex; align-items: center; gap: 7px; }
+.pick-grid--stems .pick { grid-template-columns: auto minmax(0, 1fr); }
+.pick-grid--stems .pick .hanzi { font-size: 1.3rem; }
+.matrix thead th .stem-head .badge-img { margin: 0 auto 3px; }
+.rank-item .rk-stem { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-hanzi); font-size: 1.35rem; font-weight: 600; line-height: 1; }
+.rank-item:has(.rk-stem) { grid-template-columns: 72px 1fr 92px 52px; }
+.rank-item.rank-item--god { grid-template-columns: 72px 1fr 150px; }
+.glyph-pair--duel { gap: 12px; }
+.pair-hero--duel .pair-vs .glyph-pair--duel .hanzi { font-size: 3.2rem; }
+.result-badge { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18)); }
+@media (max-width: 760px) {
+  .rank-item:has(.rk-stem) { grid-template-columns: 68px 1fr 44px; }
+  .rank-item.rank-item--god { grid-template-columns: 68px 1fr 96px; }
+  .rank-item .rk-stem .badge-img { width: 30px; height: 30px; }
+}
+@media (max-width: 520px) {
+  .pick-grid--stems .ps-mark { gap: 5px; }
+  .pick-grid--stems .ps-mark .badge-img { width: 28px; height: 28px; }
+  .pick-grid--stems .pick .hanzi { font-size: 1.1rem; }
+  .matrix thead th .stem-head .badge-img { width: 24px; height: 24px; }
+  .glyph-pair--duel .badge-img { width: 52px; height: 52px; }
+  .pair-hero--duel .pair-vs .glyph-pair--duel .hanzi { font-size: 2.6rem; }
+}
+.stat .k-el { display: flex; align-items: center; gap: 9px; font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+
+/* ---------- เมนูบน: "หน้าแรก" มีเฉพาะในเมนูจอเล็ก · ลิงก์ออกนอกเว็บมีไอคอนกำกับ ---------- */
+.site-header .nav a.nav-home { display: none; }
+.nav a.nav-ext { display: inline-flex; align-items: center; gap: 5px; }
+.nav a.nav-ext .ua { width: 15px; height: 15px; opacity: 0.75; }
+@media (max-width: 1100px) {
+  .site-header .nav a.nav-home { display: block; }
+  .site-header .nav a.nav-ext { display: flex; }
+}
+/* ---------- หน้าธาตุและเสา: ส่วนนำและปุ่มข้ามไปแต่ละส่วน ---------- */
+.page-intro { padding-top: 34px; }
+.page-jump { display: flex; justify-content: center; gap: 10px; margin: 18px 0 0; }
+#elements, #stems { scroll-margin-top: 90px; }
+/* ---------- หน้ากลางความรู้ ---------- */
+.kn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.kn-card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink); transition: transform 0.18s, border-color 0.18s; }
+.kn-card:hover { transform: translateY(-3px); border-color: var(--brand-ink); }
+.kn-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kn-mark { font-family: var(--font-hanzi); font-size: 1.9rem; font-weight: 600; line-height: 1; color: var(--brand-ink); }
+.kn-card h3 { margin: 6px 0 0; font-size: 1.15rem; }
+.kn-card p { margin: 0; color: var(--ink-2); font-size: 0.95rem; line-height: 1.7; }
+.kn-go { margin-top: auto; padding-top: 8px; color: var(--brand-ink); font-weight: 600; font-size: 0.92rem; }
+.kn-go .ua { width: 18px; height: 18px; vertical-align: -4px; }
+.kn-posts-head { margin-top: 44px; }

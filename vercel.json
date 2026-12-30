@@ -47,5 +47,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/elements/",
+      "destination": "/stems/#elements",
+      "permanent": true
+    }
   ]
 }

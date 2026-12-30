@@ -2,13 +2,13 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { chartOf, STEMS, BRANCHES, termTime } from '../src/bazi/engine.js';
+import { chartOf, STEMS, BRANCHES, NOBLE, DAY_NOBLE, NIGHT_NOBLE, interactionsOf, termTime } from '../src/bazi/engine.js';
 import { TEN_GODS } from '../src/data/tengods.js';
 import { zodiacArt, BADGE_COLORS } from '../src/fullchart/zodiac-art.js';
-import { STAGES } from '../src/fullchart/text.js';
-import { fullChartOf, annualOf, monthsOf, yearsAround, monthsAround, pickCycle, currentSelection, phaseInteractions } from '../src/fullchart/chart.js';
+import { STAGES, TERMS, TABLE_STARS } from '../src/fullchart/text.js';
+import { fullChartOf, annualOf, monthsOf, yearsAround, monthsAround, pickCycle, currentSelection, phaseInteractions, annualLifeOf, lifePalaceOf } from '../src/fullchart/chart.js';
 
-const { Solar } = createRequire(import.meta.url)('../src/vendor/lunar-javascript/lunar.js');
+const { Solar, Lunar } = createRequire(import.meta.url)('../src/vendor/lunar-javascript/lunar.js');
 let failed = 0;
 const check = (name, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want);
@@ -46,7 +46,10 @@ function verify(cases) {
     const same = fullChartOf(z, Solar);
     const lib = Solar.fromYmdHms(x.year, x.month, x.day, x.hour, x.minute, 0).getLunar().getEightChar();
     lib.setSect(x.lateZi === 'next' ? 1 : 2);
-    if (gz(same.palaces.life) !== lib.getMingGong() || gz(same.palaces.body) !== lib.getShenGong() || gz(same.palaces.conception) !== lib.getTaiYuan()) bad.palaces.push(tag);
+    // ลัคนา: ก่อนสารทกลางเดือนเท่ากับไลบรารี หลังจากนั้นถอยหนึ่งราศี (ตำรา 命理探源 นับเป็นเดือนถัดไป)
+    const past = Solar.fromYmdHms(x.year, x.month, x.day, x.hour, x.minute, 0).getLunar().getPrevJieQi(false).isQi();
+    const libLife = BRANCHES.indexOf(lib.getMingGong()[1]);
+    if (same.palaces.life.branch !== (past ? (libLife + 11) % 12 : libLife) || (!past && gz(same.palaces.life) !== lib.getMingGong()) || gz(same.palaces.body) !== lib.getShenGong() || gz(same.palaces.conception) !== lib.getTaiYuan()) bad.palaces.push(tag);
     for (const [k, n] of [['year', 'Year'], ['month', 'Month'], ['day', 'Day'], ['hour', 'Time']]) {
       const p = same.pillars[k];
       if (gz(p) !== lib[`get${n}`]()) bad.pillars.push(`${tag} ${n}`);
@@ -65,7 +68,30 @@ if (!isMainThread) {
 // ---------- ดวงในภาพอ้างอิง ----------
 const S = full(2026, 12, 26, 11, 28, 'male');
 check('สี่เสา', four(S), '丙午 庚子 甲戌 庚午');
-check('เรือน', [gz(S.palaces.life), gz(S.palaces.body), gz(S.palaces.conception)], ['己亥', '乙未', '辛卯']);
+check('เรือน', [gz(S.palaces.life), gz(S.palaces.body), gz(S.palaces.conception)], ['戊戌', '乙未', '辛卯']);
+// ตัวอย่างในตำรา 命理探源: 道光二十六年十二月十九日申时 หลัง大寒 ได้ 乙未
+{
+  const d = Lunar.fromYmd(1846, 12, 19).getSolar();
+  const m = Solar.fromYmdHms(d.getYear(), d.getMonth(), d.getDay(), 15, 30, 0).getLunar();
+  check('ลัคนาตามตัวอย่างในตำรา', gz(lifePalaceOf({ stem: 2 }, { branch: 1 }, { branch: 8 }, m.getPrevJieQi(false).isQi())), '乙未');
+}
+check('ลัคนาจรรายปีตรงภาพ 2569–2573', [2026, 2027, 2028, 2029, 2030].map((y) => gz(annualLifeOf(S, y))), ['戊戌', '丁酉', '丙申', '乙未', '甲午']);
+check('ลัคนาจร เกิดก่อนเริ่มฤดูใบไม้ผลิ นับจากปีปาจื้อ', (() => { const j = full(2027, 1, 10, 9, 0, 'male'); return [gz(j.pillars.year), gz(annualLifeOf(j, 2026)) === gz(j.palaces.life), (j.palaces.life.index - annualLifeOf(j, 2027).index + 60) % 60]; })(), ['丙午', true, 1]);
+check('สารทที่เกิด', [S.birthTerm.name, TERMS.findIndex((t) => t[0] === S.birthTerm.name) + 1, new Date(S.birthTerm.start).toISOString().slice(0, 10), S.birthTerm.approx], ['冬至', 22, '2026-12-22', false]);
+check('สารทที่เกิด ไม่รู้เวลาในวันเปลี่ยนสารท', full(2026, 12, 22, 0, 0, 'male', { knowTime: false }).birthTerm.approx, true);
+{
+  const names = new Set();
+  for (let m = 1; m <= 12; m++) for (const d of [1, 12, 27]) names.add(full(2025, m, d, 12, 0, 'male').birthTerm.name);
+  check('ชื่อสารทครบ 24 ตรงกับไลบรารี', [names.size, TERMS.length, [...names].filter((n) => !TERMS.some((t) => t[0] === n))], [24, 24, []]);
+}
+check('ผู้อุปถัมภ์กลางวันกับกลางคืนรวมกันได้ชุดเดิม', [...STEMS].filter((_, i) => [DAY_NOBLE[i][0], NIGHT_NOBLE[i][0]].sort().join() !== [...NOBLE[i]].sort().join()), []);
+{
+  const p = (s, at) => ({ at, stem: STEMS.indexOf(s[0]), branch: BRANCHES.indexOf(s[1]) });
+  const types = (a, z) => interactionsOf([p(a, 'year'), p(z, 'day')]).map((x) => [x.type, x.parts.map((q) => q.char).join('')]);
+  check('ราศีบนปะทะสี่คู่ ไม่ซ้ำกับควบคุม', [['甲子', '庚子'], ['辛丑', '乙丑'], ['丙寅', '壬寅'], ['癸卯', '丁卯']].map(([a, z]) => types(a, z)), [[['stemClash', '庚甲']], [['stemClash', '辛乙']], [['stemClash', '壬丙']], [['stemClash', '癸丁']]]);
+  check('ราศีบนที่ควบคุมแต่ไม่ปะทะ', types('甲子', '戊子'), [['stemControl', '甲戊']]);
+  check('ประสานแฝงสามคู่', [['甲寅', '甲寅', '丑'], ['甲寅', '甲申', '卯'], ['甲寅', '甲午', '亥']].map(([, z, o]) => interactionsOf([p(z, 'year'), { at: 'day', stem: 0, branch: BRANCHES.indexOf(o) }]).filter((x) => x.type === 'darkCombine').length), [1, 1, 1]);
+}
 check('คงบ๊วง ขุมคลัง ราศีลูก', [S.voids.map(b), b(S.treasury), S.child], [['申', '酉'], '辰', 'metal']);
 check('ราศีลูกของหญิง', full(2026, 12, 26, 11, 28, 'female').child, 'fire');
 check('วันจีน', [S.lunarDate.month, S.lunarDate.day, S.lunarDate.leap], [11, 18, false]);
@@ -83,7 +109,9 @@ check('ปีจร', [2026, 2030, 2041].map((y) => gz(annualOf(y, 0, Solar))), 
 check('เดือนจร 2026', monthsOf(2026, 0, Solar).map(gz).join(' '), '己丑 庚寅 辛卯 壬辰 癸巳 甲午 乙未 丙申 丁酉 戊戌 己亥 庚子');
 check('ดาวเดือน', targets(S.starTable.month), ['巳', '壬']);
 check('ดาวปี 桃花将星亡神华盖驿马劫煞', targets(S.starTable.year), ['卯', '午', '巳', '戌', '申', '亥']);
-check('ดาวดิถี 贵人文昌禄学堂红艳羊刃', targets(S.starTable.day), ['丑未', '巳', '寅', '亥', '午', '卯']);
+check('ดาวดิถี 阳贵阴贵文昌禄学堂天财十灵胞胎红艳羊刃', targets(S.starTable.day), ['未', '丑', '巳', '寅', '亥', '戊', '辰', '申', '午', '卯']);
+check('ดาวในตารางมีชื่อครบ', Object.values(S.starTable).flat().filter((x) => !TABLE_STARS[x.key]).map((x) => x.key), []);
+check('十灵 นับเฉพาะเสาวัน', [full(2026, 12, 26, 11, 28, 'male'), full(2027, 1, 25, 11, 28, 'male')].map((c) => [gz(c.pillars.day), c.starTable.day.find((x) => x.key === 'spirit').present]), [['甲戌', false], ['甲辰', true]]);
 check('ดาวที่มีในดวง', Object.values(S.starTable).flat().filter((x) => x.present).map((x) => x.key), ['general', 'canopy', 'red']);
 const acts = phaseInteractions(S, S.luck.cycles[0], annualOf(2030, 0, Solar));
 check('ปฏิกิริยา ดวงเกิดและวัยจร', [acts.natal.length, acts.luck.length], [9, 6]);

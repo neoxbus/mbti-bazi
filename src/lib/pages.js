@@ -10,11 +10,15 @@ import { TEN_GOD_GUIDE, TEN_GOD_FAQ } from '../data/tengods-guide.js';
 import { TYPE_SIDE, STEM_SIDE } from '../data/coach/index.js';
 import { buildDaily } from '../data/daily.js';
 import { icon } from './icons.js';
-import { stemIcon } from './stem-art.js';
 import { stemBadge, elementBadge } from '../badges/badge-art.js';
+import { KNOWLEDGE, POSTS } from '../data/knowledge.js';
 
 // ภาพ badge ของเสาและธาตุ วางคู่กับอักษรจีน — เป็นภาพประกอบ จึงซ่อนจากโปรแกรมอ่านหน้าจอ
 const inlineBadge = (svg) => svg.replace('<svg xmlns="http://www.w3.org/2000/svg" ', '<svg class="badge" aria-hidden="true" focusable="false" ');
+// ภาพ badge แบบไฟล์ภาพ ใช้ในจุดที่ซ้ำหลายครั้งต่อหน้า (ปุ่มเลือกเสา ตาราง แถวจัดอันดับ) — ไม่เกิน 48px ใช้ภาพแบบเส้นหนา
+const badgeImg = (dir, key, px) => `<img class="badge-img" src="/assets/badges/${dir}/${key}${px <= 48 ? '-small' : ''}.svg" width="${px}" height="${px}" alt="" loading="lazy" decoding="async">`;
+// อักษรจีนของเสาในแถวจัดอันดับ: ภาพ badge คู่กับอักษร
+const stemRk = (s) => `<span class="rk rk-stem" style="color:${ELEMENTS[s.element].cssVar}">${badgeImg('stems', s.key, 34)}<span lang="zh">${s.hanzi}</span></span>`;
 const stemMark = (s) => `<span class="glyph-pair">${inlineBadge(stemBadge(s.key))}<span class="gp-hanzi" lang="zh">${s.hanzi}</span></span>`;
 import { typeArt } from './type-art.js';
 
@@ -218,7 +222,7 @@ export function homePage() {
       <p class="finder-or">หรือเลือกเสาธาตุเอง ถ้ารู้อยู่แล้ว หรืออยากดูเสาธาตุอื่น</p>
       <div class="pick-grid pick-grid--stems">
         ${ELEMENT_ORDER.flatMap((e) => ['yang', 'yin'].map((p) => STEMS.find((s) => s.element === e && s.polarity === p))).map((s) => `<button class="pick" type="button" data-pick-stem="${s.key}" aria-pressed="false" title="${esc(s.thai)} · ${esc(s.gloss)}" style="--accent:${ELEMENTS[s.element].cssVar}">
-          <span class="hanzi">${s.hanzi}</span><span class="ps-text"><span class="ps-pol">${ELEMENTS[s.element].thai} · ${s.polarity === 'yang' ? 'หยาง' : 'หยิน'}</span><span class="ps-en">(${s.polarity === 'yang' ? 'Yang' : 'Yin'} ${ELEMENT_EN[s.element]})</span></span><span class="ps-art" aria-hidden="true">${stemIcon(s.key)}</span></button>`).join('')}
+          <span class="ps-mark">${badgeImg('stems', s.key, 34)}<span class="hanzi" lang="zh">${s.hanzi}</span></span><span class="ps-text"><span class="ps-pol">${ELEMENTS[s.element].thai} · ${s.polarity === 'yang' ? 'หยาง' : 'หยิน'}</span><span class="ps-en">(${s.polarity === 'yang' ? 'Yang' : 'Yin'} ${ELEMENT_EN[s.element]})</span></span></button>`).join('')}
       </div>
     </div>
 
@@ -324,7 +328,7 @@ export function matrixPage() {
   const head = STEMS.map((s) => {
     const el = ELEMENTS[s.element];
     return `<th data-element="${s.element}" scope="col" tabindex="0" data-gloss="${esc(s.thai)} · ${esc(s.gloss)}">
-      <span class="stem-head"><b style="color:${el.cssVar}">${s.hanzi}</b>
+      <span class="stem-head">${badgeImg('stems', s.key, 30)}<b style="color:${el.cssVar}" lang="zh">${s.hanzi}</b>
       <i style="color:${el.cssVar}">${el.thai} · ${s.polarity === 'yang' ? 'หยาง' : 'หยิน'}</i></span></th>`;
   }).join('');
 
@@ -402,7 +406,7 @@ export function mbtiPage(t) {
     const s = STEMS.find((x) => x.key === p.stem);
     const el = ELEMENTS[p.element];
     return `<a class="rank-item" href="/pair/${p.type.toLowerCase()}-${p.stem}/">
-      <span class="rk" style="color:${el.cssVar}">${s.hanzi}</span>
+      ${stemRk(s)}
       <span class="nm">${esc(s.thai)}<small>${p.god.hanzi} ${esc(p.god.thai)}</small></span>
       ${scoreBar(p.score)}
       <span class="sc">${p.score}</span>
@@ -450,7 +454,7 @@ export function mbtiPage(t) {
       <p style="color:var(--ink-2)">ยิ่งเลขสูง ยิ่งใช้พลังของธาตุนั้นได้เป็นธรรมชาติ</p>
       <div class="stat-grid" style="margin-top:16px">
         ${ELEMENT_ORDER.map((k) => `<div class="stat">
-          <div class="k" style="color:${ELEMENTS[k].cssVar}">${ELEMENTS[k].thai} ${ELEMENTS[k].hanzi}</div>
+          <div class="k k-el" style="color:${ELEMENTS[k].cssVar}">${badgeImg('elements', k, 34)}<span>${ELEMENTS[k].thai} <span lang="zh">${ELEMENTS[k].hanzi}</span></span></div>
           <div class="v">${t.affinity[k]}/100</div>
           ${scoreBar(t.affinity[k])}
         </div>`).join('')}
@@ -490,7 +494,7 @@ const ELEMENT_EN = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal',
 function stemBoard() {
   return `<div class="stem-board">
   ${ELEMENT_ORDER.map((e) => `<div class="stem-col" style="--accent:${ELEMENTS[e].cssVar}">
-    <h2 class="stem-col-title">ธาตุ${ELEMENTS[e].thai}</h2>
+    <h3 class="stem-col-title">ธาตุ${ELEMENTS[e].thai}</h3>
     ${['yang', 'yin'].map((p) => stemTile(STEMS.find((s) => s.element === e && s.polarity === p))).join('')}
   </div>`).join('')}
 </div>`;
@@ -526,7 +530,7 @@ export function stemPage(s) {
 
   const body = `
 <div class="wrap" style="padding-top:8px">
-  <nav class="breadcrumb"><a href="/">หน้าแรก</a><span class="sep">/</span><a href="/stems/">10 เสา</a><span class="sep">/</span><span>${esc(s.thai)}</span></nav>
+  <nav class="breadcrumb"><a href="/">หน้าแรก</a><span class="sep">/</span><a href="/stems/">ธาตุและเสา</a><span class="sep">/</span><span>${esc(s.thai)}</span></nav>
 </div>
 
 <section class="section wrap">
@@ -616,7 +620,7 @@ export function pairPage(p) {
       </div>
       <div class="duel-op" aria-hidden="true">×</div>
       <div class="pair-vs">
-        <div class="hanzi" style="color:${el.cssVar}">${s.hanzi}</div>
+        <div class="glyph-pair glyph-pair--duel" style="--accent:${el.cssVar}">${badgeImg('stems', s.key, 64)}<span class="gp-hanzi hanzi" lang="zh">${s.hanzi}</span></div>
         <div class="x">${esc(s.thai)}</div>
       </div>
       <div class="pair-score">
@@ -685,7 +689,7 @@ export function pairPage(p) {
       const os = STEMS.find((x) => x.key === o.stem);
       const oe = ELEMENTS[o.element];
       return `<a class="rank-item" href="/pair/${o.type.toLowerCase()}-${o.stem}/">
-        <span class="rk" style="color:${oe.cssVar}">${os.hanzi}</span>
+        ${stemRk(os)}
         <span class="nm">${esc(os.thai)}<small>${os.symbol}</small></span>
         ${scoreBar(o.score)}
         <span class="sc">${o.score}</span>
@@ -739,14 +743,51 @@ export function elementsPage() {
   return { body };
 }
 
+// ---------------- หน้าธาตุและเสา (รวม 5 ธาตุ กับ 10 เสา) ----------------
+export function elementsStemsPage() {
+  const part = (body, id) => body.replace('<section class="section wrap">', `<section class="section wrap" id="${id}">`).replace('<h1>', '<h2>').replace('</h1>', '</h2>');
+  const body = `
+<section class="wrap page-intro">
+  <div class="section-head">
+    <h1>ธาตุทั้งห้า และ 10 เสา</h1>
+    <p>ธาตุทั้ง 5 คือพื้นฐานของศาสตร์ปาจื้อ เมื่อแบ่งแต่ละธาตุเป็นหยางกับหยิน จึงได้ 10 เสา อ่านเรื่องธาตุก่อน แล้วค่อยดูว่าเสาแต่ละตัวต่างกันอย่างไร</p>
+    <p class="page-jump"><a class="btn" href="#elements">5 ธาตุ</a><a class="btn" href="#stems">10 เสา</a></p>
+  </div>
+</section>
+${part(elementsPage().body, 'elements')}
+${part(stemsIndexPage().body, 'stems')}`;
+  return { body };
+}
+
+// ---------------- หน้ากลางความรู้ ----------------
+export function knowledgePage() {
+  const card = (k) => `<a class="card kn-card" href="${k.href}">
+      <span class="kn-top"><span class="kn-mark" lang="zh" aria-hidden="true">${k.mark}</span><span class="chip kn-kind">${esc(k.kind)}</span></span>
+      <h3>${esc(k.title)}</h3>
+      <p>${esc(k.desc)}</p>
+      <span class="kn-go">อ่านต่อ ${icon('arrowRight')}</span>
+    </a>`;
+  const body = `
+<section class="section wrap">
+  <div class="section-head">
+    <h1>ความรู้</h1>
+    <p>รวมเรื่องพื้นฐานของศาสตร์ปาจื้อที่ใช้ในเว็บนี้ อ่านเรียงจากบนลงล่างได้ หรือเลือกเรื่องที่สงสัยก่อนก็ได้</p>
+  </div>
+  <div class="kn-grid">${KNOWLEDGE.map(card).join('')}</div>
+  ${POSTS.length ? `<div class="section-head kn-posts-head"><h2>บทความ</h2></div>
+  <div class="kn-grid">${POSTS.map(card).join('')}</div>` : ''}
+</section>`;
+  return { body };
+}
+
 // ---------------- หน้าสิบเทพ ----------------
 export function tengodsPage() {
   const dm = STEMS.find((s) => s.key === 'jia');
   const rows = STEMS.map((s) => {
     const g = tenGod(dm, s, GENERATES, OVERCOMES);
     const el = ELEMENTS[s.element];
-    return `<div class="rank-item" style="grid-template-columns: 58px 1fr 150px">
-      <span class="rk" style="color:${el.cssVar};font-size:1.4rem">${s.hanzi}</span>
+    return `<div class="rank-item rank-item--god">
+      ${stemRk(s)}
       <span class="nm">${esc(s.thai)}<small>${esc(g.role)}</small></span>
       <span style="text-align:right">
         <b style="color:var(--brand-ink)">${g.hanzi}</b>
@@ -801,9 +842,6 @@ export function tengodsPage() {
   const faq = TEN_GOD_FAQ.map((x) => `<details class="tg-faq"><summary>${x.q}${icon('chevronDown')}</summary><p>${x.a}</p></details>`).join('');
 
   const body = `
-<div class="wrap" style="padding-top:8px">
-  <nav class="breadcrumb"><a href="/">หน้าแรก</a><span class="sep">/</span><span>สิบเทพ</span></nav>
-</div>
 
 <section class="section wrap">
   <div class="section-head">

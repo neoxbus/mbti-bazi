@@ -11,7 +11,7 @@ const CHROME = 'C:/Users/somsak/AppData/Local/hermes/tools/chromium-1208/chrome-
 const BASE = 'http://127.0.0.1:4173';
 const PAGES = [
   '/', '/bazi-calculator/', '/full-bazi-chart/', '/matrix/', '/pair/intj-xin/', '/pair/esfp-gui/', '/mbti/intj/', '/mbti/isfp/',
-  '/stems/jia/', '/stems/gui/', '/elements/', '/tengods/', '/about/', '/404.html',
+  '/stems/jia/', '/stems/gui/', '/knowledge/', '/tengods/', '/about/', '/404.html',
 ];
 // หน้าที่ต้องกรอกก่อนจึงมีเนื้อหาให้ตรวจ
 const PREPARE = { '/full-bazi-chart/': fillForm({ day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'male' }) };

@@ -9,7 +9,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const options = (list, first) => `${first ? `<option value="">${first}</option>` : ''}${list.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}`;
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-export const birthFormHtml = ({ submitLabel }) => `  <form class="bz-form" id="bzForm" novalidate>
+export const birthFormHtml = ({ submitLabel, more = '' }) => `  <form class="bz-form" id="bzForm" novalidate>
     <fieldset class="bz-set">
       <legend><span class="step-num">1</span> วันเกิด</legend>
       <div class="bz-row">
@@ -49,5 +49,5 @@ export const birthFormHtml = ({ submitLabel }) => `  <form class="bz-form" id="b
 
     <div class="bz-error" id="bzError" role="alert"></div>
     <button class="btn btn-primary btn-lg bz-submit" type="submit">${submitLabel} ${icon('arrowRight')}</button>
-    <p class="bz-private">${icon('info')} คำนวณในเครื่องของคุณ ไม่มีการส่งหรือบันทึกวันเกิด</p>
+    <p class="bz-private">${icon('info')} คำนวณในเครื่องของคุณ ไม่ส่งวันเกิดไปไหน และไม่บันทึกไว้</p>${more}
   </form>`;

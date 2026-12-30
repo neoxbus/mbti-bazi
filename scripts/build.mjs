@@ -16,10 +16,10 @@ import {
   matrixPage,
   mbtiIndexPage,
   mbtiPage,
-  stemsIndexPage,
   stemPage,
   pairPage,
-  elementsPage,
+  elementsStemsPage,
+  knowledgePage,
   tengodsPage,
   aboutPage,
 } from '../src/lib/pages.js';
@@ -81,6 +81,7 @@ mkdirSync(dist, { recursive: true });
     title: '160 ตัวตน จาก MBTI × 10 เสา',
     description: 'ตารางคะแนนความสอดคล้องของ MBTI 16 แบบ กับ 10 เสาในศาสตร์ปาจื้อ ครบทั้ง 160 ตัวตน',
     active: 'matrix',
+    crumbs: [{ label: '160 ตัวตน' }],
     body,
   });
 }
@@ -92,6 +93,7 @@ mkdirSync(dist, { recursive: true });
     title: 'MBTI 16 แบบ',
     description: 'บุคลิกภาพ MBTI ทั้ง 16 แบบ พร้อมเสาธาตุในศาสตร์ปาจื้อ ที่เข้ากันในแต่ละแบบ',
     active: 'mbti',
+    crumbs: [{ label: '16 MBTI' }],
     body,
   });
 }
@@ -109,11 +111,12 @@ for (const t of TYPES) {
 
 // ---------- ดัชนีเสา ----------
 {
-  const { body } = stemsIndexPage();
+  const { body } = elementsStemsPage();
   page('stems/index.html', {
-    title: '10 เสา (天干) ในศาสตร์ปาจื้อ',
-    description: '10 เสาในศาสตร์ปาจื้อ — ไม้ ไฟ ดิน โลหะ น้ำ แบ่งหยางและหยิน',
+    title: 'ธาตุทั้งห้า และ 10 เสา (天干) ในศาสตร์ปาจื้อ',
+    description: 'ธาตุทั้งห้า ไม้ ไฟ ดิน โลหะ น้ำ กับวงจรหล่อเลี้ยงและควบคุม และ 10 เสาที่ได้จากการแบ่งหยางกับหยิน',
     active: 'stems',
+    crumbs: [{ label: 'ธาตุและเสา' }],
     body,
   });
 }
@@ -134,6 +137,7 @@ page('bazi-calculator/index.html', {
   title: 'ถอดรหัสปาจื้อของคุณ ดูดวงปาจื้อสี่เสาฟรี',
   description: 'ถอดรหัสปาจื้อของคุณฟรี ดูดวงปาจื้อสี่เสาจากวัน เวลา และที่เกิด เห็นผังดวง ธาตุ สิบเทพ และวัยจร พร้อมคำอธิบายเบื้องต้น',
   active: 'bazi',
+  crumbs: [{ label: 'ถอดรหัสปาจื้อ' }],
   ...baziCalculatorPage(),
 });
 
@@ -142,6 +146,7 @@ page('full-bazi-chart/index.html', {
   title: 'Full BaZi Chart Plotting ผังดวงปาจื้อฉบับเต็ม',
   description: 'ตั้งผังดวงปาจื้อฉบับเต็มฟรี เห็นสี่เสา ราศีแฝง 12 ช่วงชีวิต สมดุลธาตุ ดาว วัยจร ปีจร และเดือนจรในหน้าเดียว มีคำไทยกำกับอักษรจีน',
   active: 'fullchart',
+  crumbs: [{ label: 'ถอดรหัสปาจื้อ', href: '/bazi-calculator/' }, { label: 'ผังดวงฉบับเต็ม' }],
   ...fullChartPage(),
 });
 
@@ -156,13 +161,14 @@ for (const p of ALL_PAIRS) {
   });
 }
 
-// ---------- หน้าธาตุ ----------
+// ---------- หน้ากลางความรู้ ----------
 {
-  const { body } = elementsPage();
-  page('elements/index.html', {
-    title: 'ธาตุทั้งห้า และวงจรความสัมพันธ์ของธาตุ',
-    description: 'ไม้ ไฟ ดิน โลหะ น้ำ — วงจรหล่อเลี้ยงและวงจรควบคุมในศาสตร์ปาจื้อ',
-    active: 'elements',
+  const { body } = knowledgePage();
+  page('knowledge/index.html', {
+    title: 'ความรู้',
+    description: 'รวมความรู้พื้นฐานของศาสตร์ปาจื้อที่ใช้ในเว็บนี้ ธาตุทั้งห้า 10 เสา สิบเทพ และที่มาของข้อมูล',
+    active: 'knowledge',
+    crumbs: [{ label: 'ความรู้' }],
     body,
   });
 }
@@ -173,7 +179,8 @@ for (const p of ALL_PAIRS) {
   page('tengods/index.html', {
     title: 'สิบเทพ (十神) — บทบาทของเสาทั้งสิบ',
     description: 'สิบเทพในศาสตร์ปาจื้อคืออะไร — อธิบายครบทั้ง 10 บทบาท ความหมาย ข้อดี เรื่องที่ควรดูแล และวิธีหาจากธาตุประจำตัวของคุณ',
-    active: 'tengods',
+    active: 'knowledge',
+    crumbs: [{ label: 'ความรู้', href: '/knowledge/' }, { label: 'สิบเทพ' }],
     body,
   });
 }
@@ -184,7 +191,8 @@ for (const p of ALL_PAIRS) {
   page('about/index.html', {
     title: 'ที่มาของข้อมูล',
     description: 'ที่มาของข้อมูล MBTI 16 แบบ กับ 10 เสาในศาสตร์ปาจื้อ และวิธีคำนวณคะแนนของทั้ง 160 ตัวตน',
-    active: 'about',
+    active: 'knowledge',
+    crumbs: [{ label: 'ความรู้', href: '/knowledge/' }, { label: 'ที่มา' }],
     body,
   });
 }

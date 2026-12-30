@@ -92,7 +92,7 @@ for (const [k, c] of Object.entries(ELEMENT_COLORS)) {
 
 // วงแหวนห้าธาตุ (รอบที่ 2) — ตรวจเมื่อมีแล้วเท่านั้น จนกว่าจะเปิดใช้ด้วย --ring
 if (process.argv.includes('--ring')) {
-  for (const page of ['index.html', 'elements/index.html']) {
+  for (const page of ['index.html', 'stems/index.html']) {
     const html = readFileSync(join(dist, page), 'utf8');
     const count = (html.match(/class="element-ring"/g) || []).length;
     if (count !== 1) { problems.push(`${page}: ต้องมีวงแหวนห้าธาตุ 1 วง พบ ${count}`); continue; }

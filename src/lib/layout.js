@@ -39,23 +39,33 @@ export function brandLink(label = SITE.name) {
   return SITE.parentUrl ? `<a href="${esc(SITE.parentUrl)}">${esc(label)}</a>` : esc(label);
 }
 
+// ปฏิทินดวง (เว็บ Chinese Calendar) — เว็บอีกตัวของ Destiny Code อยู่คนละโดเมน จึงเปิดในแท็บใหม่
+export const CALENDAR = { url: 'https://chinese-calendar-pied.vercel.app/', label: 'ปฏิทินดวง' };
+
+// เมนูบน — menuOnly: ไม่แสดงในแถบบนจอกว้าง (โลโก้พากลับหน้าแรกอยู่แล้ว) แต่มีในเมนูของจอเล็ก · external: เปิดเว็บอื่นในแท็บใหม่
 const NAV = [
-  { href: '/', label: 'หน้าแรก', key: 'home' },
-  { href: '/elements/', label: '5 ธาตุ', key: 'elements' },
-  { href: '/stems/', label: '10 เสา', key: 'stems' },
+  { href: '/', label: 'หน้าแรก', key: 'home', menuOnly: true },
+  { href: '/stems/', label: 'ธาตุและเสา', key: 'stems' },
   { href: '/mbti/', label: '16 MBTI', key: 'mbti' },
   { href: '/matrix/', label: '160 ตัวตน', key: 'matrix' },
-  { href: '/tengods/', label: 'สิบเทพ', key: 'tengods' },
-  { href: '/about/', label: 'ที่มา', key: 'about', footerOnly: true },
+  { href: '/knowledge/', label: 'ความรู้', key: 'knowledge' },
+  { href: CALENDAR.url, label: CALENDAR.label, external: true },
 ];
+// รายการในส่วนท้ายเว็บ กลุ่ม "ความรู้"
+const FOOT_KNOWLEDGE = [
+  { href: '/knowledge/', label: 'ความรู้ทั้งหมด' },
+  { href: '/tengods/', label: 'สิบเทพ' },
+  { href: '/about/', label: 'ที่มา' },
+];
+const navLink = (n, active) => (n.external
+  ? `<a class="nav-ext" href="${n.href}" target="_blank" rel="noopener"><span data-day-element>${esc(n.label)}</span>${icon('externalLink')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a>`
+  : `<a href="${n.href}"${n.menuOnly ? ' class="nav-home"' : ''}${active === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`);
 
 // ปุ่มชวนไปหน้าถอดรหัสปาจื้อ — อยู่ระหว่างเมนูกับช่องค้นหา บนจอเล็กเป็นปุ่มลอยด้านล่างจอ และมีในเมนูด้วย
 const CTA = { href: '/bazi-calculator/', label: 'ถอดรหัสปาจื้อ', key: 'bazi' };
-// ปฏิทินดวง (เว็บ Chinese Calendar) — เว็บอีกตัวของ Destiny Code อยู่คนละโดเมน จึงเปิดในแท็บใหม่
-export const CALENDAR = { url: 'https://chinese-calendar-pied.vercel.app/', label: 'ปฏิทินดวง' };
 const ctaLink = (cls, active) => `<a class="nav-cta ${cls}" href="${CTA.href}"${active === CTA.key ? ' aria-current="page"' : ''}>${icon('explore')}${esc(CTA.label)}</a>`;
 
-export function layout({ title, description, active, body, scripts = '', bodyClass = '', head = '' }) {
+export function layout({ title, description, active, body, scripts = '', bodyClass = '', head = '', crumbs = null }) {
   const pageTitle = title ? `${title} — ${SITE.section} | ${SITE.name}` : `${SITE.section} — ${SITE.name}`;
   return `<!DOCTYPE html>
 <html lang="th">
@@ -106,14 +116,14 @@ ${head}</head>
     </button>
     <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="เปิดเมนู">${icon('menu2', 'toggle')}</button>
     <nav class="nav" id="siteNav">
-      ${NAV.filter((n) => !n.footerOnly).map((n) => `<a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('\n      ')}
+      ${NAV.map((n) => navLink(n, active)).join('\n      ')}
       ${ctaLink('nav-cta--menu', active)}
     </nav>
   </div>
 </header>
 ${active === CTA.key ? '' : ctaLink('nav-cta--float', active)}
 <main>
-${body}
+${crumbs ? breadcrumb(crumbs) : ''}${body}
 </main>
 <footer class="site-footer">
   <div class="wrap footer-grid">
@@ -128,14 +138,14 @@ ${body}
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: สำรวจ">
       <h2 class="footer-head">สำรวจ</h2>
       <ul class="footer-list">
-        ${[...NAV.slice(0, 5), CTA, { href: '/full-bazi-chart/', label: 'Full BaZi Chart' }].map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
-        <li><a href="${CALENDAR.url}" target="_blank" rel="noopener">${esc(CALENDAR.label)}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></li>
+        ${[...NAV.filter((n) => !n.external && n.key !== 'knowledge'), CTA, { href: '/full-bazi-chart/', label: 'Full BaZi Chart' }].map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
+        <li><a href="${CALENDAR.url}" target="_blank" rel="noopener"><span data-day-element>${esc(CALENDAR.label)}</span><span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></li>
       </ul>
     </nav>
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: ความรู้">
       <h2 class="footer-head">ความรู้</h2>
       <ul class="footer-list">
-        ${NAV.slice(5).map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
+        ${FOOT_KNOWLEDGE.map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
       </ul>
       <p class="footer-note">คำอ่านทั้งหมดเป็นการตีความ ไม่ใช่คำทำนาย</p>
     </nav>
@@ -179,5 +189,5 @@ export function breadcrumb(items) {
     parts.push('<span class="sep">/</span>');
     parts.push(it.href ? `<a href="${it.href}">${esc(it.label)}</a>` : `<span>${esc(it.label)}</span>`);
   });
-  return `<nav class="wrap breadcrumb" aria-label="เส้นทาง">${parts.join('')}</nav>`;
+  return `<div class="wrap" style="padding-top:8px"><nav class="breadcrumb" aria-label="เส้นทาง">${parts.join('')}</nav></div>\n`;
 }

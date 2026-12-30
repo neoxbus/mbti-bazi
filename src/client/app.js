@@ -5,6 +5,20 @@
   // ไอคอนมาจาก assets/icons.js ถ้าไฟล์นั้นโหลดไม่ได้ ข้อความยังใช้ได้ตามปกติ
   var icon = window.uaIcon || function () { return ''; };
 
+  // ---------- คำว่า "ปฏิทินดวง" ใช้สีธาตุของวันนี้ ----------
+  // ก้านฟ้าของวันวนทุก 10 วัน: (จำนวนวันนับจาก 1 ม.ค. 1970 + 7) % 10 โดย 0 = 甲 · ปาจื้อเริ่มวันใหม่ตอน 23:00 น. ตามเวลาในเครื่อง
+  (function () {
+    var marks = document.querySelectorAll('[data-day-element]');
+    if (!marks.length) return;
+    var n = new Date();
+    var days = Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 23 ? 1 : 0)) / 864e5);
+    var el = [['wood', 'ไม้'], ['fire', 'ไฟ'], ['earth', 'ดิน'], ['metal', 'โลหะ'], ['water', 'น้ำ']][Math.floor((((days + 7) % 10) + 10) % 10 / 2)];
+    for (var i = 0; i < marks.length; i++) {
+      marks[i].style.color = 'var(--' + el[0] + ')';
+      marks[i].parentNode.title = 'วันนี้เป็นวันธาตุ' + el[1];
+    }
+  })();
+
   // ---------- ปุ่มลอย "ถอดรหัสปาจื้อ" บนมือถือ ----------
   // ซ่อนเมื่อบนจอมีปุ่มหรือลิงก์ไปหน้าเดียวกันให้กดอยู่แล้ว จะได้ไม่ซ้ำกัน
   var floatCta = document.querySelector('.nav-cta--float');
@@ -269,6 +283,7 @@
         '<div class="result-head">' +
           '<div class="pair-score"><div class="num" style="color:' + tone + '">' + p.score + '</div>' +
           '<div class="band" style="color:' + tone + '">' + esc(p.bandLabel) + '</div></div>' +
+          '<img class="badge-img result-badge" src="/assets/badges/stems/' + state.stem + '.svg" width="56" height="56" alt="">' +
           '<div style="flex:1;min-width:220px">' +
           '<p class="result-title">' + esc(p.typeName) + ' × ' + esc(p.stemName) + '</p>' +
           '<p class="result-sub">' + esc(p.open) + '</p>' +

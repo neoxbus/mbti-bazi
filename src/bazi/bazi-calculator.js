@@ -3,15 +3,22 @@ import {
   chartOf, STEMS, BRANCHES, STEM_KEYS, ELEMENTS, hiddenStems, stemElement, branchElement, isYang, godOf, yearPillarOf, interactionsOf,
 } from './engine.js';
 import { PLACES } from './places.js';
-import { initBirthForm, toBirth, hm, signed } from './form.js';
+import { initBirthForm, viewSwitch, toBirth, hm, signed } from './form.js';
 import {
   ELEMENT_TH, PILLAR_TH, BRANCH_TH, NAYIN, STRENGTH, USEFUL_TIP, PATTERN_SELF, STARS, STAR_GROUP, INTERACTIONS, INTERACTION_ORDER,
 } from './text.js';
+import { zodiacArt } from '../fullchart/zodiac-art.js';
+import { stemArt, elementBadge } from '../badges/badge-art.js';
+import { exportJpg } from './jpg-kit.js';
+import { renderReading } from './reading-jpg.js';
 
 const D = window.__BZ__;
 const $ = (id) => document.getElementById(id);
 const icon = window.uaIcon || (() => '');
-const KEYS = ['year', 'month', 'day', 'hour'];
+const KEYS = ['year', 'month', 'day', 'hour']; // ลำดับที่ส่งให้ตัวคำนวณ
+// ลำดับที่แสดงจากซ้ายไปขวา ตรงกับผังเต็ม: ยามซ้ายสุด ปีขวาสุด
+const SHOWN = ['annual', 'luck', 'hour', 'day', 'month', 'year'];
+const PILLARS = SHOWN.slice(2);
 const HOUR = 3600000;
 
 const stemEl = (s) => ELEMENTS[stemElement(s)];
@@ -21,6 +28,14 @@ const zh = (t) => `<span class="bz-zh" lang="zh">${t}</span>`;
 const yinYang = (i) => (isYang(i) ? 'หยาง' : 'หยิน');
 const godName = (g) => D.gods[g].thai;
 const be = (y) => y + 543;
+
+// badge ชุดเดียวกับผังเต็ม ให้ id ภายในภาพไม่ซ้ำกัน เพราะบางแท็บซ่อนอยู่
+let badgeNo = 0;
+const unique = (svg) => { badgeNo += 1; return svg.replace(/(id="|url\(#)/g, `$1b${badgeNo}-`); };
+const stemPic = (s, size) => unique(stemArt(s, size));
+const elementPic = (el) => unique(elementBadge(el)).replace('<svg ', '<svg class="el-badge" focusable="false" aria-hidden="true" ');
+const animalPic = (b) => unique(zodiacArt(b));
+const charPic = (ch) => (STEMS.includes(ch) ? stemPic(STEMS.indexOf(ch)) : animalPic(BRANCHES.indexOf(ch)));
 
 const compute = (f) => chartOf(toBirth(f));
 
@@ -40,10 +55,12 @@ function pillarCard(key, p, dm, extra = '') {
     <div class="bz-p-head">${PILLAR_TH[key]}${extra}</div>
     <div class="bz-p-stem" ${color(stemEl(p.stem))}>
       <span class="bz-god">${isDay ? 'ตัวคุณ' : godName(godOf(dm, p.stem))}</span>
+      ${stemPic(p.stem, 'large')}
       <b class="bz-char" lang="zh">${STEMS[p.stem]}</b>
       <span class="bz-sub">${ELEMENT_TH[stemEl(p.stem)]} · ${yinYang(p.stem)}</span>
     </div>
     <div class="bz-p-branch" ${color(branchEl(p.branch))}>
+      ${animalPic(p.branch)}
       <b class="bz-char" lang="zh">${BRANCHES[p.branch]}</b>
       <span class="bz-sub">${BRANCH_TH[p.branch][1]} · ${ELEMENT_TH[branchEl(p.branch)]}</span>
       <span class="bz-nayin">${zh(ny[0])} ${ny[1]}</span>
@@ -80,7 +97,7 @@ function panelChart(c) {
   const maxE = Math.max(...Object.values(c.elements));
   const maxG = Math.max(...Object.values(c.gods));
   return `<div class="bz-two">
-    <div class="card"><h3>ห้าธาตุในดวง</h3>${ELEMENTS.map((e) => bar(`${zh(D.elements[e].hanzi)} ${ELEMENT_TH[e]}`, c.elements[e], maxE, e, c.elements[e])).join('')}
+    <div class="card"><h3>ห้าธาตุในดวง</h3>${ELEMENTS.map((e) => bar(`${elementPic(e)}${zh(D.elements[e].hanzi)} ${ELEMENT_TH[e]}`, c.elements[e], maxE, e, c.elements[e])).join('')}
       <p class="bz-small">นับจากราศีบน ราศีล่าง และธาตุที่ซ่อนอยู่ทั้งหมด</p></div>
     <div class="card"><h3>สิบเทพในดวง</h3>${Object.keys(D.gods).map((g) => bar(`${godName(g)} ${zh(D.gods[g].hanzi)}`, c.gods[g] || 0, maxG, null, c.gods[g] || '–')).join('')}
       <p class="bz-small"><a href="/tengods/">สิบเทพแต่ละตัวหมายถึงอะไร ${icon('arrowRight')}</a></p></div>
@@ -90,24 +107,20 @@ function panelChart(c) {
 
 function phase(p, attrs, top, sub, now) {
   return `<button type="button" class="bz-phase${now ? ' is-now' : ''}" ${attrs}><span class="bz-ph-top">${top}<small>${now ? '<span class="bz-now">ตอนนี้ · </span>' : ''}${sub}</small></span>
-    <span class="bz-ph-c" ${color(stemEl(p.stem))}><b class="bz-char" lang="zh">${STEMS[p.stem]}</b><small>${ELEMENT_TH[stemEl(p.stem)]}</small></span>
-    <span class="bz-ph-c" ${color(branchEl(p.branch))}><b class="bz-char" lang="zh">${BRANCHES[p.branch]}</b><small>${BRANCH_TH[p.branch][1]}</small></span></button>`;
+    <span class="bz-ph-c" ${color(stemEl(p.stem))}>${stemPic(p.stem)}<b class="bz-char" lang="zh">${STEMS[p.stem]}</b><small>${ELEMENT_TH[stemEl(p.stem)]}</small></span>
+    <span class="bz-ph-c" ${color(branchEl(p.branch))}>${animalPic(p.branch)}<b class="bz-char" lang="zh">${BRANCHES[p.branch]}</b><small>${BRANCH_TH[p.branch][1]}</small></span></button>`;
 }
 
 const CAL_LINK = `<p class="result-more bz-cal">อยากรู้ว่าวันนี้ควรทำหรือควรเลี่ยงอะไร <a href="https://chinese-calendar-pied.vercel.app/" target="_blank" rel="noopener">เปิดปฏิทินดวง ${icon('arrowRight')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></p>`;
 
-function panelLuck(c) {
-  if (state.live) return '<div class="note">วัยจรนับจากวันเกิดและเพศกำเนิด กรอกข้อมูลของคุณด้านบนแล้วกด "ถอดรหัสของฉัน" เพื่อดูส่วนนี้</div>';
-  const now = new Date().getFullYear();
-  const sel = state.luck === null ? null : c.luck[state.luck];
+function startAge(c) {
   const y = Math.floor(c.startMonths / 12);
   const m = c.startMonths % 12;
-  const start = [y ? `${y} ปี` : '', m ? `${m} เดือน` : ''].filter(Boolean).join(' ') || 'แรกเกิด';
-  let out = `<p class="bz-lead">วัยจรคือบรรยากาศของชีวิตที่เปลี่ยนทุก 10 ปี ของคุณเริ่มเมื่ออายุราว ${start} เลือกช่วงวัยเพื่อวางทับดวงด้านบน แล้วเลือกปีที่อยากดู</p>
-    <h3 class="bz-h">วัยจร 10 ปี ${zh('大运')}</h3>
-    <div class="bz-phases is-8">${c.luck.map((p, i) => phase(p, `data-luck="${i}" aria-pressed="${state.luck === i}"`, `อายุ ${p.age}`, `${be(p.from)}–${be(p.to)}`, now >= p.from && now <= p.to)).join('')}</div>`;
-  if (!sel) return out + CAL_LINK;
+  return [y ? `${y} ปี` : '', m ? `${m} เดือน` : ''].filter(Boolean).join(' ') || 'แรกเกิด';
+}
 
+// วัยจรที่เลือกและปีจรที่เลือก: ปีให้เลือก คำอ่าน และปฏิกิริยากับดวงเดิม
+function luckView(c, sel) {
   const years = Array.from({ length: 10 }, (_, i) => sel.from + i);
   const annual = state.annual ? yearPillarOf(state.annual) : null;
   const natal = KEYS.filter((k) => c.pillars[k]).map((k) => ({ at: k, ...c.pillars[k] }));
@@ -116,18 +129,32 @@ function panelLuck(c) {
   const list = interactionsOf([...natal, ...over], (ats) => ats.some((a) => a === 'luck' || a === 'annual'));
   const god = godOf(c.dayMaster, sel.stem);
   const yearGod = annual && godOf(c.dayMaster, annual.stem);
+  const says = `<p>วัยจร ${zh(STEMS[sel.stem] + BRANCHES[sel.branch])} นำบทบาท <b>${godName(god)}</b> เข้ามา ${D.gods[god].role}</p>
+      ${annual ? `<p>พ.ศ. ${be(state.annual)} เป็นปี${BRANCH_TH[annual.branch][1]} นำบทบาท <b>${godName(yearGod)}</b> เข้ามาเสริม ${D.gods[yearGod].role}</p>` : ''}`;
+  return { years, over, list, says };
+}
+
+function panelLuck(c) {
+  if (state.live) return '<div class="note">วัยจรนับจากวันเกิดและเพศกำเนิด กรอกข้อมูลของคุณด้านบนแล้วกด "ถอดรหัสของฉัน" เพื่อดูส่วนนี้</div>';
+  const now = new Date().getFullYear();
+  const sel = state.luck === null ? null : c.luck[state.luck];
+  let out = `<p class="bz-lead">วัยจรคือบรรยากาศของชีวิตที่เปลี่ยนทุก 10 ปี ของคุณเริ่มเมื่ออายุราว ${startAge(c)} เลือกช่วงวัยเพื่อวางทับดวงด้านบน แล้วเลือกปีที่อยากดู</p>
+    <h3 class="bz-h">วัยจร 10 ปี ${zh('大运')}</h3>
+    <div class="bz-phases is-8">${c.luck.map((p, i) => phase(p, `data-luck="${i}" aria-pressed="${state.luck === i}"`, `อายุ ${p.age}`, `${be(p.from)}–${be(p.to)}`, now >= p.from && now <= p.to)).join('')}</div>`;
+  if (!sel) return out + CAL_LINK;
+
+  const { years, says, list } = luckView(c, sel);
   out += `<h3 class="bz-h">ปีจรในช่วงอายุ ${sel.age}–${sel.age + 9} ${zh('流年')}</h3>
     <div class="bz-phases is-10">${years.map((yr) => phase(yearPillarOf(yr), `data-annual="${yr}" aria-pressed="${state.annual === yr}"`, be(yr), yr, yr === now)).join('')}</div>
     <div class="card bz-says"><h3>ช่วงนี้ชวนคุณเรื่องอะไร</h3>
-      <p>วัยจร ${zh(STEMS[sel.stem] + BRANCHES[sel.branch])} นำบทบาท <b>${godName(god)}</b> เข้ามา ${D.gods[god].role}</p>
-      ${annual ? `<p>พ.ศ. ${be(state.annual)} เป็นปี${BRANCH_TH[annual.branch][1]} นำบทบาท <b>${godName(yearGod)}</b> เข้ามาเสริม ${D.gods[yearGod].role}</p>` : ''}
+      ${says}
     </div>
     <h3 class="bz-h">สิ่งที่ช่วงนี้ทำกับดวงเดิม</h3>${interactionList(list)}`;
   return out + CAL_LINK;
 }
 
 function panelStars(c) {
-  const keys = KEYS.filter((k) => c.stars[k]);
+  const keys = PILLARS.filter((k) => c.stars[k]);
   const tags = (list) => (list.length
     ? list.map((s) => `<button type="button" class="bz-star is-${STARS[s][2]}" data-star="${s}" aria-pressed="false">${STARS[s][1]}</button>`).join('')
     : '<span class="bz-small">ไม่มีดาวเด่นในเสานี้</span>');
@@ -149,7 +176,7 @@ function interactionList(list) {
   }
   const one = (x) => {
     const [, label, tone, say] = INTERACTIONS[x.type];
-    const chars = x.parts.map((p) => `<span class="bz-act-c" ${color(p.element)}><b lang="zh">${p.char}</b><small>${PILLAR_TH[p.at]}</small></span>`).join('');
+    const chars = [...x.parts].sort((a, b) => SHOWN.indexOf(a.at) - SHOWN.indexOf(b.at)).map((p) => `<span class="bz-act-c" ${color(p.element)}>${charPic(p.char)}<b lang="zh">${p.char}</b><small>${PILLAR_TH[p.at]}</small></span>`).join('');
     return `<div class="card bz-act"><div class="bz-act-row">${chars}<span class="bz-dot is-${tone}">${label}</span></div>
       <p>${say(zh(x.parts[0].char), zh(x.parts[1].char), x.element ? ELEMENT_TH[x.element] : '')}</p></div>`;
   };
@@ -167,10 +194,10 @@ function drawPillars() {
   let over = '';
   if (sel) {
     over = pillarCard('luck', sel, dm, ` <small>อายุ ${sel.age}–${sel.age + 9}</small>`);
-    if (state.annual) over += pillarCard('annual', yearPillarOf(state.annual), dm, ` <small>${be(state.annual)}</small>`);
+    if (state.annual) over = pillarCard('annual', yearPillarOf(state.annual), dm, ` <small>${be(state.annual)}</small>`) + over;
     over = `<div class="bz-pillars is-overlay">${over}</div>`;
   }
-  $('bzPillars').innerHTML = `<div class="bz-pillars">${KEYS.map((k) => pillarCard(k, c.pillars[k], dm)).join('')}</div>${over}`;
+  $('bzPillars').innerHTML = `<div class="bz-pillars">${PILLARS.map((k) => pillarCard(k, c.pillars[k], dm)).join('')}</div>${over}`;
 }
 
 function drawPanel(id) {
@@ -188,35 +215,51 @@ function selectTab(id, focus) {
   }
 }
 
+function patternOf(c) {
+  return PATTERN_SELF[c.pattern]
+    || [`${D.gods[c.pattern].hanzi}格`, `โครงสร้าง${godName(c.pattern)}`, `พลังหลักของเดือนเกิดคือบทบาทนี้ ${D.gods[c.pattern].role}`];
+}
+
+function factsOf() {
+  const { chart: { time: t }, form: f, live } = state;
+  return [
+    `${f.day} ${D.months[f.month - 1]} พ.ศ. ${be(f.year)}${f.knowTime ? ` เวลา ${hm(t.local)} น.` : ' ไม่ทราบเวลาเกิด'}`,
+    live ? '' : (f.gender === 'male' ? 'ชาย' : 'หญิง'),
+    f.place.name,
+    t.used ? `เวลาสุริยะ ${hm(t.solar)} น. (${signed(t.total)})` : '',
+  ].filter(Boolean).join(' · ');
+}
+
+function nearText() {
+  const { chart: c, form: f } = state;
+  return c.nearTerm ? `${f.knowTime ? 'เวลาเกิดนี้ห่างจากรอยต่อเดือนปาจื้อไม่ถึงหนึ่งชั่วโมง' : 'วันเกิดนี้ใกล้รอยต่อเดือนปาจื้อ'} ถ้าเวลาเกิดคลาดไป เสาเดือนหรือเสาปีอาจเปลี่ยน ลองเทียบกับสูติบัตรอีกครั้ง` : '';
+}
+
 function draw() {
   const { chart: c, form: f, live } = state;
   const dm = c.dayMaster;
   const me = D.stems[dm];
   const s = c.strength;
   const t = c.time;
-  const pat = PATTERN_SELF[c.pattern]
-    || [`${D.gods[c.pattern].hanzi}格`, `โครงสร้าง${godName(c.pattern)}`, `พลังหลักของเดือนเกิดคือบทบาทนี้ ${D.gods[c.pattern].role}`];
-  const facts = [
-    `${f.day} ${D.months[f.month - 1]} พ.ศ. ${be(f.year)}${f.knowTime ? ` เวลา ${hm(t.local)} น.` : ' ไม่ทราบเวลาเกิด'}`,
-    live ? '' : (f.gender === 'male' ? 'ชาย' : 'หญิง'),
-    f.place.name,
-    t.used ? `เวลาสุริยะ ${hm(t.solar)} น. (${signed(t.total)})` : '',
-  ].filter(Boolean).join(' · ');
-  const use = (el, label) => `<div class="bz-use-i" ${color(el)}><span>${label}</span><b>${zh(D.elements[el].hanzi)} ${ELEMENT_TH[el]}</b></div>`;
+  const pat = patternOf(c);
+  const near = nearText();
+  const use = (el, label) => `<div class="bz-use-i" ${color(el)}>${elementPic(el)}<span>${label}</span><b>${zh(D.elements[el].hanzi)} ${ELEMENT_TH[el]}</b></div>`;
 
   $('bzResult').innerHTML = `
   <div class="bz-top">
-    <div><h2>${live ? 'ดวงของเวลานี้' : 'ดวงปาจื้อของคุณ'}</h2><p>${facts}</p>
+    <div><h2>${live ? 'ดวงของเวลานี้' : 'ดวงปาจื้อของคุณ'}</h2><p>${factsOf()}</p>
       ${live ? '<p>นี่คือตัวอย่างผังจากวันและเวลาปัจจุบัน กรอกวันเกิดด้านบนเพื่อดูผังของคุณเอง</p>' : ''}</div>
-    ${live ? '' : `<div class="bz-tools"><button type="button" class="btn" id="bzPrint">${icon('printer')} พิมพ์หรือบันทึก PDF</button><button type="button" class="btn" id="bzNew">${icon('rotateCcw')} กรอกข้อมูลใหม่</button></div>`}
+    ${live ? '' : `<div class="bz-tools"><button type="button" class="btn" id="bzNew">${icon('rotateCcw')} กรอกข้อมูลใหม่</button></div>`}
   </div>
-  ${c.nearTerm ? `<div class="note bz-near">${icon('alertCircle')} ${f.knowTime ? 'เวลาเกิดนี้ห่างจากรอยต่อเดือนปาจื้อไม่ถึงหนึ่งชั่วโมง' : 'วันเกิดนี้ใกล้รอยต่อเดือนปาจื้อ'} ถ้าเวลาเกิดคลาดไป เสาเดือนหรือเสาปีอาจเปลี่ยน ลองเทียบกับสูติบัตรอีกครั้ง</div>` : ''}
+  ${live ? '' : `${viewSwitch('/bazi-calculator/')}
+  <div class="fc-save"><button type="button" class="btn btn-primary" id="bzJpg">บันทึก JPG</button><p id="bzJpgNote" role="status">${JPG_NOTE}</p></div>`}
+  ${near ? `<div class="note bz-near">${icon('alertCircle')} ${near}</div>` : ''}
 
   <div class="card bz-me" ${color(stemEl(dm))}>
-    <div class="bz-me-char"><b lang="zh">${STEMS[dm]}</b></div>
+    <div class="bz-me-char">${stemPic(dm, 'large')}</div>
     <div class="bz-me-body">
       <p class="bz-kick">ธาตุประจำตัว (${zh('日主')})</p>
-      <h3>${me.name}</h3>
+      <h3>${me.name} ${zh(STEMS[dm])}</h3>
       <p>${me.side}</p>
       <div class="bz-meter"><div class="bz-meter-h"><span>ความแข็งแรงของธาตุประจำตัว</span><b>${STRENGTH[s.level][0]}</b></div>
         <div class="bz-meter-t" role="img" aria-label="ระดับ ${STRENGTH[s.level][0]}"><i style="left:${Math.min(98, Math.max(2, s.position)).toFixed(1)}%"></i></div>
@@ -234,7 +277,7 @@ function draw() {
   </div>
 
   <h3 class="bz-h">ผังสี่เสา</h3>
-  <p class="bz-lead"><a class="bz-more" href="/full-bazi-chart/">ดูผังฉบับเต็ม ${icon('arrowRight')}</a></p>
+  <p class="bz-lead"><a class="bz-more" href="/full-bazi-chart/">ดูผังเต็ม ${icon('arrowRight')}</a></p>
   <div id="bzPillars"></div>
 
   <div class="bz-tabs" role="tablist" aria-label="ส่วนของผลดวง">${TABS.map(([k, th, cn]) => `<button type="button" role="tab" id="bzTab-${k}" aria-controls="bzPanel-${k}" data-tab="${k}">${th} ${zh(cn)}</button>`).join('')}</div>
@@ -242,6 +285,25 @@ function draw() {
   drawPillars();
   for (const [k] of TABS) drawPanel(k);
   selectTab(state.tab);
+}
+
+/* ---------- บันทึก JPG ---------- */
+
+const JPG_NOTE = 'ในภาพมีวันเวลาเกิดของคุณและคำอ่านครบทุกแท็บ ถ้าเลือกวัยจรหรือปีจรไว้ จะอยู่ในภาพด้วย';
+
+function saveReading() {
+  const chosen = state;
+  const c = chosen.chart;
+  const sel = chosen.luck === null ? null : c.luck[chosen.luck];
+  const phase = sel && luckView(c, sel);
+  const view = {
+    chart: c, order: SHOWN, facts: factsOf(), near: nearText(), noHour: !chosen.form.knowTime, pattern: patternOf(c), summary: summary(c), start: startAge(c), over: [], luck: sel,
+    ...(phase && {
+      over: phase.over.map((p) => ({ ...p, note: p.at === 'luck' ? `อายุ ${sel.age}–${sel.age + 9}` : String(be(chosen.annual)) })),
+      years: phase.years.map((year) => ({ year, on: year === chosen.annual, ...yearPillarOf(year) })), says: phase.says, phaseActs: phase.list,
+    }),
+  };
+  exportJpg({ button: $('bzJpg'), note: $('bzJpgNote'), text: JPG_NOTE, file: 'bazi-reading.jpg', render: () => renderReading(view), wanted: () => state === chosen }); // กรอกใหม่ระหว่างรอ = ไม่เอาภาพนี้แล้ว
 }
 
 function show(f, live) {
@@ -299,7 +361,7 @@ $('bzResult').addEventListener('click', (e) => {
     $('bzStar').hidden = false;
     $('bzStar').innerHTML = `<h3>${s[1]} ${zh(s[0])} <span class="bz-dot is-${s[2]}">${STAR_GROUP[s[2]]}</span></h3><p>${s[3]}</p>`;
     document.querySelectorAll('.bz-star').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  } else if (b.id === 'bzPrint') window.print();
+  } else if (b.id === 'bzJpg') saveReading();
   else if (b.id === 'bzNew') {
     birthForm.reset();
     $('bzForm').scrollIntoView({ block: 'start' });
@@ -318,3 +380,4 @@ $('bzResult').addEventListener('keydown', (e) => {
 });
 
 birthForm.reset();
+birthForm.receive();

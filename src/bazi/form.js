@@ -79,10 +79,44 @@ function fillCities() {
   if (!other) $('bzCity').innerHTML = PLACES[country].map((c, i) => `<option value="${i}">${c.name}</option>`).join('');
 }
 
+/* ---------- สลับระหว่างคำอ่านกับผังเต็มโดยไม่ต้องกรอกซ้ำ ---------- */
+
+const VIEWS = [['/bazi-calculator/', 'คำอ่าน', 'อธิบายทีละเรื่อง'], ['/full-bazi-chart/', 'ผังเต็ม', 'ทุกเสาในหน้าเดียว']];
+const CARRY = 'bzCarry';
+const FIELDS = ['bzCountry', 'bzCity', 'bzLon', 'bzZone', 'bzDay', 'bzMonth', 'bzYear', 'bzHour', 'bzMinute', 'bzNoTime', 'bzSolar', 'bzLate'];
+
+// แถบสลับใต้ชื่อผลดวง here = ที่อยู่ของหน้านี้
+export const viewSwitch = (here) => `<nav class="bz-switch" aria-label="วิธีดูดวงนี้">${VIEWS.map(([href, name, hint]) => {
+  const text = `<b>${name}</b><small>${hint}</small>`;
+  return href === here ? `<span aria-current="page">${text}</span>` : `<a href="${href}">${text}</a>`;
+}).join('')}</nav>`;
+
+function snapshot() {
+  const values = Object.fromEntries(FIELDS.map((id) => [id, $(id).type === 'checkbox' ? $(id).checked : $(id).value]));
+  return { ...values, gender: document.querySelector('input[name="bzGender"]:checked').value };
+}
+
+// วันเกิดเป็นข้อมูลส่วนตัว: ฝากไว้เฉพาะแท็บนี้ อ่านครั้งเดียวแล้วลบทันที ไม่ใส่ในลิงก์
+function takeCarried() {
+  try {
+    const raw = sessionStorage.getItem(CARRY);
+    sessionStorage.removeItem(CARRY);
+    return JSON.parse(raw);
+  } catch (e) { return null; }
+}
+
 const lockTime = () => { for (const id of ['bzHour', 'bzMinute']) $(id).disabled = $('bzNoTime').checked; };
 
 export function initBirthForm({ months, onSubmit, onReset }) {
   const form = $('bzForm');
+  let shown = null; // ค่าฟอร์มของดวงที่แสดงอยู่
+  const views = VIEWS.map((v) => v[0]);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    // เปิดแท็บใหม่ไม่ได้รับข้อมูลที่ฝาก จึงไม่ฝาก
+    if (!a || !shown || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !views.includes(a.getAttribute('href')) || a.getAttribute('href') === window.location.pathname) return;
+    try { sessionStorage.setItem(CARRY, JSON.stringify(shown)); } catch (err) { /* ที่เก็บถูกปิด: ไปหน้าใหม่แบบฟอร์มว่าง */ }
+  });
   form.addEventListener('change', (e) => {
     if (e.target.id === 'bzCountry') fillCities();
     lockTime();
@@ -98,6 +132,7 @@ export function initBirthForm({ months, onSubmit, onReset }) {
       (bad[1] ? $(bad[1]) : document.querySelector('input[name="bzGender"]')).focus();
       return;
     }
+    shown = snapshot();
     onSubmit(f);
   });
   return {
@@ -107,7 +142,26 @@ export function initBirthForm({ months, onSubmit, onReset }) {
       fillCities();
       lockTime();
       previewSolar();
+      shown = null;
       onReset();
+    },
+    // มาจากอีกหน้าพร้อมวันเกิด: เติมฟอร์มแล้วแสดงผลเลย
+    receive() {
+      const c = takeCarried();
+      if (!c) return;
+      for (const id of FIELDS) {
+        if ($(id).type === 'checkbox') $(id).checked = Boolean(c[id]); else $(id).value = c[id];
+        if (id === 'bzCountry') fillCities();
+      }
+      const gender = [...document.querySelectorAll('input[name="bzGender"]')].find((x) => x.value === c.gender);
+      if (gender) gender.checked = true;
+      lockTime();
+      previewSolar();
+      // เหมือนสลับแท็บ: ไปที่ผลทันที ไม่เลื่อนผ่านฟอร์มให้เห็น
+      const root = document.documentElement;
+      root.style.scrollBehavior = 'auto';
+      form.requestSubmit();
+      root.style.scrollBehavior = '';
     },
   };
 }

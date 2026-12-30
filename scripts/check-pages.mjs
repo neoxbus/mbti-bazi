@@ -129,7 +129,7 @@ all.push('/404.html');
 const sample = process.argv[2] === '--all'
   ? all
   : all.filter((u) => /^\/(mbti|stems)\/[a-z]+\/$/.test(u)).slice(0, 6)
-    .concat(['/', '/matrix/', '/mbti/', '/stems/', '/elements/', '/tengods/', '/about/', '/404.html']);
+    .concat(['/', '/matrix/', '/mbti/', '/stems/', '/knowledge/', '/tengods/', '/about/', '/404.html']);
 
 // จำกัดความกว้างที่ต้องการตรวจ: --all [--width=1440]
 const widthArg = process.argv.find((a) => a.startsWith('--width='));

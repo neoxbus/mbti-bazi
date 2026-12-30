@@ -58,7 +58,7 @@ check('เวลาสุริยะกรุงเทพฯ 15 ส.ค.', char
 check('นับธาตุ', chart(15, 8, 1990, 14, 30, 'male').elements, { wood: 2, fire: 4, earth: 4, metal: 3, water: 4 });
 
 // ปฏิกิริยา: 子午 ปะทะ, 午未 คู่ประสาน, 子未 บั่นทอน, 申子 ครึ่งประสาน, 壬丁 รวมกัน
-check('ปฏิกิริยา', [...new Set(chart(15, 8, 1990, 14, 30, 'male').interactions.map((x) => x.type))].sort(), ['clash', 'half', 'harm', 'six', 'stemCombine', 'stemControl']);
+check('ปฏิกิริยา', [...new Set(chart(15, 8, 1990, 14, 30, 'male').interactions.map((x) => x.type))].sort(), ['clash', 'half', 'harm', 'six', 'stemClash', 'stemCombine', 'stemControl']);
 {
   const p = (s, at) => ({ at, stem: STEMS.indexOf(s[0]), branch: BRANCHES.indexOf(s[1]) });
   const t = interactionsOf([p('甲申', 'year'), p('甲子', 'month'), p('甲辰', 'day')]).map((x) => x.type);

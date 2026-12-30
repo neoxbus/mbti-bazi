@@ -3,7 +3,7 @@
 import {
   chartOf, STEMS, BRANCHES, ELEMENTS, stemElement, branchElement, isYang, hiddenStems, godOf, familyOf,
   starsOf, strengthOf, voidBranches, interactionsOf, trine,
-  NOBLE, SCHOLAR, LU, STUDY, RED, BLADE, PEACH, HORSE, CANOPY, GENERAL, ROBBERY, LOST, HEAVEN_VIRTUE, MONTH_VIRTUE,
+  DAY_NOBLE, NIGHT_NOBLE, SCHOLAR, LU, STUDY, RED, BLADE, PEACH, HORSE, CANOPY, GENERAL, ROBBERY, LOST, HEAVEN_VIRTUE, MONTH_VIRTUE,
 } from '../bazi/engine.js';
 
 const HOUR = 3600000;
@@ -34,19 +34,18 @@ const eightChar = (Solar, ms, lateZi) => {
   return e;
 };
 
-// 命宫 และ 身宫 — สูตรเดียวกับไลบรารี แต่รับราศีเดือนและยามที่มาจากเวลาคนละแบบได้
+// 命宫 และ 身宫 — รับราศีเดือนและยามที่มาจากเวลาคนละแบบได้
+// 命宫 เลยสารทกลางเดือน (中气) แล้วนับเป็นเดือนถัดไป ตามตำรา 命理探源 · 身宫 ใช้สูตรของไลบรารี
 function palace(yearStem, position) {
   return pillarOf(mod((yearStem % 5) * 2 + 1 + position, 10), mod(position + 1, 12));
 }
-function lifeAndBody(year, month, hour) {
-  const m = mod(month.branch - 2, 12) + 1; // 寅 = 1
-  const h = mod(hour.branch - 2, 12) + 1;
-  const sum = m + h;
-  const body = m + hour.branch + 1; // ยามนับ 子 = 1
-  return {
-    life: palace(year.stem, (sum >= 14 ? 26 : 14) - sum),
-    body: palace(year.stem, body > 12 ? body - 12 : body),
-  };
+export function lifePalaceOf(year, month, hour, afterMid) {
+  const sum = mod(month.branch - 2 + (afterMid ? 1 : 0), 12) + mod(hour.branch - 2, 12) + 2; // 寅 = 1
+  return palace(year.stem, (sum >= 14 ? 26 : 14) - sum);
+}
+function bodyPalaceOf(year, month, hour) {
+  const body = mod(month.branch - 2, 12) + hour.branch + 2; // เดือนนับ 寅 = 1 ยามนับ 子 = 1
+  return palace(year.stem, body > 12 ? body - 12 : body);
 }
 
 // กำลังธาตุตามฤดู: เจ้าฤดู 5 · ลูกของเจ้าฤดู 4 · แม่ของเจ้าฤดู 3 · ผู้คุมเจ้าฤดู 2 · ผู้ถูกเจ้าฤดูคุม 1
@@ -72,6 +71,11 @@ function balanceOf(pillars) {
 
 const TREASURY = [7, 10, 4, 1, 4]; // คลังของธาตุ ไม้未 ไฟ戌 ดิน辰 โลหะ丑 น้ำ辰
 
+// 十灵日: 甲辰 乙亥 丙辰 丁酉 戊午 庚戌 庚寅 辛亥 壬寅 癸未 (己 ไม่มี)
+const SPIRIT = ['辰', '亥', '辰', '酉', '午', '', '戌寅', '亥', '寅', '未'].map((s) => [...s].map((c) => BRANCHES.indexOf(c)));
+// 胞 คืออีกชื่อของช่วงชีวิต 绝
+const EMBRYO = STEMS.map((_, dm) => BRANCHES.findIndex((_b, branch) => stageOf(dm, branch) === 9));
+
 function starTableOf(p) {
   const dm = p.day.stem;
   const group = trine(p.year.branch);
@@ -82,9 +86,22 @@ function starTableOf(p) {
     month: [char('heavenVirtue', HEAVEN_VIRTUE[p.month.branch]), char('monthVirtue', STEMS[MONTH_VIRTUE[trine(p.month.branch)]])],
     year: [['peach', PEACH], ['general', GENERAL], ['lost', LOST], ['canopy', CANOPY], ['horse', HORSE], ['robbery', ROBBERY]]
       .map(([key, table]) => branch(key, [table[group]])),
-    day: [['noble', NOBLE[dm]], ['scholar', SCHOLAR[dm]], ['lu', LU[dm]], ['study', STUDY[dm]], ['red', RED[dm]], ['blade', BLADE[dm] || []]]
-      .map(([key, set]) => branch(key, set)),
+    day: [
+      ...[['dayNoble', DAY_NOBLE[dm]], ['nightNoble', NIGHT_NOBLE[dm]], ['scholar', SCHOLAR[dm]], ['lu', LU[dm]], ['study', STUDY[dm]]].map(([key, set]) => branch(key, set)),
+      char('wealth', STEMS[mod(dm + 4, 10)]), // 天财 = ธาตุที่ดิถีคุม ขั้วเดียวกัน
+      { ...branch('spirit', SPIRIT[dm]), present: SPIRIT[dm].includes(p.day.branch) }, // 十灵 นับที่เสาวันเท่านั้น
+      branch('embryo', [EMBRYO[dm]]),
+      ...[['red', RED[dm]], ['blade', BLADE[dm] || []]].map(([key, set]) => branch(key, set)),
+    ],
   };
+}
+
+// สารทที่เกิดและเวลาเริ่มตามนาฬิกาของที่เกิด · ไม่รู้เวลาและวันนั้นมีการเปลี่ยนสารท = โดยประมาณ
+function birthTermOf(lunar, term, local, offset, know) {
+  const at = (jq) => { const s = jq.getSolar(); return Date.UTC(s.getYear(), s.getMonth() - 1, s.getDay(), s.getHour(), s.getMinute(), s.getSecond()) - 8 * HOUR + offset * 60000; };
+  const day = (ms) => Math.floor(ms / (24 * HOUR));
+  const start = at(term);
+  return { name: term.getName(), start, approx: !know && [start, at(lunar.getNextJieQi(false))].some((t) => day(t) === day(local)) };
 }
 
 export function fullChartOf(birth, Solar) {
@@ -104,7 +121,9 @@ export function fullChartOf(birth, Solar) {
       hidden: hiddenStems(raw[k].branch).map((stem) => ({ stem, god: godOf(dm, stem) })), stars: stars[k],
     };
   }
-  const { life, body } = know ? lifeAndBody(raw.year, raw.month, raw.hour) : { life: null, body: null };
+  const term = moment.getLunar().getPrevJieQi(false);
+  const life = know ? lifePalaceOf(raw.year, raw.month, raw.hour, term.isQi()) : null;
+  const body = know ? bodyPalaceOf(raw.year, raw.month, raw.hour) : null;
 
   const lunar = Solar.fromYmd(birth.year, birth.month, birth.day).getLunar();
   const yun = moment.getYun(birth.gender === 'male' ? 1 : 0, 1);
@@ -117,8 +136,10 @@ export function fullChartOf(birth, Solar) {
   return {
     pillars, dayMaster: dm,
     palaces: { body: body && cell(body, dm), conception: cell(parse(moment.getTaiYuan()), dm), life: life && cell(life, dm) },
+    baziYear: birth.year - (mod(birth.year - 4, 60) === raw.year.index ? 0 : 1),
     voids: voidBranches(raw.day.index),
     lunarDate: { year: lunar.getYear(), month: Math.abs(lunar.getMonth()), day: lunar.getDay(), leap: lunar.getMonth() < 0 },
+    birthTerm: birthTermOf(moment.getLunar(), term, local, offset, know),
     time: base.time, nearTerm: base.nearTerm,
     strength: strengthOf(raw), balance: balanceOf(raw), starTable: starTableOf(raw),
     treasury: TREASURY[mod(el + 2, 5)],
@@ -134,6 +155,14 @@ export function fullChartOf(birth, Solar) {
 export const annualOf = (year, dm, Solar) => ({ ...cell(parse(Solar.fromYmd(year, 7, 1).getLunar().getYearInGanZhiExact()), dm), year });
 export const monthsOf = (year, dm, Solar) => Array.from({ length: 12 }, (_, i) => (
   { ...cell(parse(Solar.fromYmd(year, i + 1, 15).getLunar().getMonthInGanZhiExact()), dm), month: i + 1 }));
+
+// ลัคนาจรรายปี (小限): ปีเกิดอยู่ที่ลัคนา แล้วถอยปีละหนึ่งเสา · ปีปาจื้อของคนเกิดก่อน 立春 คือปีก่อนหน้า
+export function annualLifeOf(chart, year) {
+  const { life } = chart.palaces;
+  if (!life) return null;
+  const index = mod(life.index - (year - chart.baziYear), 60);
+  return { ...cell(pillarOf(index % 10, index % 12), chart.dayMaster), year };
+}
 
 const SIDE = 5; // จำนวนแท่งแต่ละข้างของแท่งกลาง
 

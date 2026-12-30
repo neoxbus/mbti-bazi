@@ -1,6 +1,6 @@
 /* หน้าเปิดดวงปาจื้อ — โหลดเฉพาะหน้านี้ ใช้สีและตัวแปรจาก site.css */
 .bz-intro { padding-top: 56px; }
-.bz-zh, .bz-char, .bz-me-char b, .bz-hid b, .bz-act-c b, .bz-four-h { font-family: var(--font-hanzi); }
+.bz-zh, .bz-char, .bz-hid b, .bz-act-c b, .bz-four-h { font-family: var(--font-hanzi); }
 
 .bz-zh { white-space: nowrap; }
 
@@ -54,6 +54,13 @@
 .bz-top p { margin: 0; color: var(--ink-2); line-height: 1.7; }
 .bz-tools { display: flex; flex-wrap: wrap; gap: 10px; }
 .bz-near { margin-bottom: 20px; }
+.bz-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 460px; margin-bottom: 22px; padding: 4px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface-2); }
+.bz-switch > * { display: grid; align-content: center; min-height: 54px; padding: 6px 10px; border-radius: 14px; color: var(--ink); text-align: center; text-decoration: none; line-height: 1.45; }
+.bz-switch small { color: var(--ink-2); font-size: 0.8rem; }
+.bz-switch a:hover { background: var(--surface-3); }
+.bz-switch a:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.bz-switch [aria-current] { background: #6f44d6; color: #fff; }
+.bz-switch [aria-current] small { color: #fff; }
 .bz-small { margin: 14px 0 0; color: var(--ink-3); font-size: 0.88rem; line-height: 1.7; }
 .bz-h { margin: 40px 0 16px; font-size: 1.28rem; }
 .bz-h4 { margin: 28px 0 12px; font-size: 1.02rem; font-weight: 600; color: var(--ink-2); }
@@ -62,8 +69,7 @@
 .bz-result .card:hover { transform: none; background: var(--surface); border-color: var(--line-soft); }
 .bz-me { display: grid; grid-template-columns: 120px minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px 30px; align-items: start; border-color: color-mix(in srgb, var(--el) 45%, var(--line)); }
 .bz-result .bz-me:hover { border-color: color-mix(in srgb, var(--el) 45%, var(--line)); }
-.bz-me-char { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 26px; background: color-mix(in srgb, var(--el) 15%, var(--surface)); color: var(--el); }
-.bz-me-char b { font-size: 4rem; line-height: 1; }
+.bz-me-char svg { display: block; width: 120px; height: 120px; }
 .bz-me p { margin: 0; color: var(--ink-2); line-height: 1.8; }
 .bz-me h3 { margin: 2px 0 6px; font-size: 1.7rem; color: var(--el); }
 .bz-me .bz-kick { color: var(--ink-3); font-size: 0.9rem; }
@@ -76,7 +82,9 @@
 .bz-meter-l .on { color: var(--ink); font-weight: 700; }
 .bz-more { color: var(--brand-ink); font-weight: 600; }
 .bz-use { display: grid; gap: 8px; }
-.bz-use-i { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; }
+.bz-use-i { display: flex; align-items: center; gap: 12px; padding: 9px 14px 9px 10px; border-radius: 14px; background: color-mix(in srgb, var(--el) 8%, var(--surface)); color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; }
+.bz-use-i svg { flex: none; width: 42px; height: 42px; }
+.bz-use-i > span { flex: 1; }
 .bz-use-i > b { color: var(--el); white-space: nowrap; font-size: 1.06rem; }
 .bz-use > p { margin-top: 6px; font-size: 0.94rem; }
 .bz-pat { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid var(--line-soft); line-height: 1.8; }
@@ -92,7 +100,10 @@
 .bz-p-head small { display: inline-block; font-weight: 500; color: var(--ink-2); }
 .is-day .bz-p-head { background: var(--brand-grad-btn); color: #fff; }
 .bz-p-stem, .bz-p-branch { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px; }
-.bz-p-branch { border-top: 1px solid var(--line-soft); background: color-mix(in srgb, var(--el) 7%, var(--surface)); }
+/* พื้นสีตามธาตุ คั่นราศีบนกับราศีล่างด้วยร่องสีพื้นหน้า เหมือนผังเต็ม */
+.bz-p-stem, .bz-p-branch, .bz-ph-c { background: color-mix(in srgb, var(--el) 9%, var(--surface)); }
+.bz-p-branch { border-top: 10px solid var(--bg); }
+.bz-p-stem svg, .bz-p-branch svg { width: 72px; height: 72px; margin: 4px 0 2px; }
 .bz-char { color: var(--el); font-size: 2.7rem; font-weight: 700; line-height: 1.15; }
 .bz-god { color: var(--ink-2); font-size: 0.86rem; font-weight: 600; line-height: 1.5; }
 .bz-sub { color: var(--ink-2); font-size: 0.9rem; line-height: 1.5; }
@@ -116,6 +127,7 @@
 .bz-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .bz-result .card h3 { margin-bottom: 14px; }
 .bz-bar { display: grid; grid-template-columns: 186px 1fr 24px; align-items: center; gap: 12px; padding: 5px 0; --el: var(--brand); }
+.bz-bar-l .el-badge { width: 30px; height: 30px; margin-right: 8px; vertical-align: middle; }
 .bz-bar-l { color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; }
 .bz-bar-t { height: 10px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .bz-bar-t i { display: block; height: 100%; border-radius: 99px; background: var(--el); }
@@ -129,14 +141,16 @@
 .bz-phases { display: grid; gap: 10px; }
 .bz-phases.is-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .bz-phases.is-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-.bz-phase { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 0 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.bz-phase { display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
 .bz-phase:hover { border-color: var(--brand); }
 .bz-phase[aria-pressed='true'] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
 .bz-ph-top { width: 100%; padding: 8px 4px; background: var(--surface-2); font-weight: 700; font-size: 0.92rem; line-height: 1.4; }
 .bz-ph-top small { display: block; font-weight: 500; font-size: 0.76rem; color: var(--ink-2); }
 .bz-phase.is-now .bz-ph-top { background: var(--brand-grad-btn); color: #fff; }
 .bz-phase.is-now .bz-ph-top small { color: #fff; }
-.bz-ph-c { line-height: 1.3; }
+.bz-ph-c { flex: 1; width: 100%; padding: 9px 4px 10px; line-height: 1.3; }
+.bz-ph-c + .bz-ph-c { border-top: 8px solid var(--bg); }
+.bz-ph-c svg { display: block; width: 36px; height: 36px; margin: 0 auto 3px; }
 .bz-phase .bz-char { display: block; font-size: 1.8rem; }
 .bz-ph-c small { color: var(--ink-2); font-size: 0.8rem; }
 
@@ -158,6 +172,7 @@
 .bz-acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
 .bz-act-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .bz-act-c { min-width: 66px; padding: 8px 10px; border-radius: 13px; background: color-mix(in srgb, var(--el) 9%, var(--surface)); text-align: center; line-height: 1.3; }
+.bz-act-c svg { display: block; width: 36px; height: 36px; margin: 0 auto 2px; }
 .bz-act-c b { display: block; color: var(--el); font-size: 1.6rem; }
 .bz-act-c small { color: var(--ink-2); font-size: 0.78rem; }
 .bz-act-row .bz-dot { margin-left: 6px; }
@@ -167,10 +182,15 @@
 .bz-four p { margin: 0; color: var(--ink-2); line-height: 1.7; }
 .bz-note { max-width: 820px; margin: 34px auto 0; }
 
+/* ---------- บันทึก JPG ---------- */
+.fc-save { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 20px; padding: 12px 16px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--surface); }
+.fc-save p { flex: 1 1 260px; margin: 0; color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; }
+.fc-save p.is-error { color: var(--hard); font-weight: 600; }
+.fc-save .btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+
 @media (max-width: 980px) {
   .bz-me { grid-template-columns: 96px minmax(0, 1fr); }
-  .bz-me-char { width: 96px; height: 96px; border-radius: 22px; }
-  .bz-me-char b { font-size: 3.2rem; }
+  .bz-me-char svg { width: 96px; height: 96px; }
   .bz-use { grid-column: 1 / -1; }
   .bz-phases.is-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .bz-phases.is-10 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -184,7 +204,11 @@
   .bz-p-head { padding: 8px 2px; font-size: 0.88rem; }
   .bz-p-stem, .bz-p-branch { padding: 12px 4px; }
   .bz-char { font-size: 2.1rem; }
+  .bz-p-stem svg, .bz-p-branch svg { width: 56px; height: 56px; }
   .bz-god, .bz-sub { font-size: 0.78rem; }
+  /* ชื่อสิบเทพและหัวเสายาวไม่เท่ากัน จองสองบรรทัดเท่ากันทุกเสา ภาพจึงตรงแนว */
+  .bz-god { display: grid; place-items: center; min-height: 3em; }
+  .is-overlay .bz-p-head small { display: block; }
   .bz-nayin { font-size: 0.74rem; }
   .bz-hid-t { font-size: 0.74rem; line-height: 1.4; }
   .bz-hid { flex-basis: 100%; }
@@ -200,10 +224,11 @@
   .bz-ph-top small { font-size: 0.7rem; }
   .bz-m { flex-basis: 140px; }
   .bz-y { flex-basis: 100%; }
-  .bz-tools .btn { width: 100%; justify-content: center; }
+  .bz-tools .btn, .fc-save .btn { width: 100%; justify-content: center; }
+  .bz-switch { max-width: none; }
 }
 
-/* ---------- พิมพ์หรือบันทึก PDF: เอาเฉพาะผลดวง ครบทุกแท็บ พื้นขาว ---------- */
+/* ---------- พิมพ์จากเมนูของเบราว์เซอร์: เอาเฉพาะผลดวง ครบทุกแท็บ พื้นขาว ---------- */
 @media print {
   :root[data-theme] {
     color-scheme: light;
@@ -216,7 +241,7 @@
   .bz-h, .bz-h4, .bz-legend, .bz-panel::before { break-after: avoid; }
   .bz-pillars { break-inside: avoid; }
   body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  body::before, .site-header, .site-footer, .bz-intro, .bz-help, .bz-tabs, .bz-tools, .bz-more, .bz-legend .bz-small, .bz-stardetail { display: none !important; }
+  body::before, .site-header, .site-footer, .bz-intro, .bz-help, .bz-tabs, .bz-tools, .bz-switch, .fc-save, .bz-more, .bz-legend .bz-small, .bz-stardetail { display: none !important; }
   .bz-result { padding: 0; }
   .bz-panel[hidden] { display: block; }
   .bz-panel::before { content: attr(data-title); display: block; margin: 26px 0 12px; font-size: 1.3rem; font-weight: 700; }

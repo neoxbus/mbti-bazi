@@ -1,13 +1,14 @@
 // หน้าจอของผังดวงฉบับเต็ม — อ่านฟอร์ม เรียกตัวคำนวณ แล้ววาดผังทั้งหน้า
 import { STEMS, BRANCHES, ELEMENTS, stemElement, branchElement, isYang } from '../bazi/engine.js';
-import { initBirthForm, toBirth, hm, signed } from '../bazi/form.js';
+import { initBirthForm, viewSwitch, toBirth, hm, signed } from '../bazi/form.js';
 import { ELEMENT_TH, BRANCH_TH, NAYIN, STARS, STAR_GROUP, USEFUL_TIP, INTERACTIONS, INTERACTION_ORDER } from '../bazi/text.js';
-import { fullChartOf, annualOf, yearsAround, monthsAround, pickCycle, currentSelection, phaseInteractions } from './chart.js';
+import { fullChartOf, annualOf, yearsAround, monthsAround, pickCycle, currentSelection, phaseInteractions, annualLifeOf } from './chart.js';
 import { zodiacArt } from './zodiac-art.js';
 import { stemArt } from '../badges/badge-art.js';
-import { renderChart, saveJpg } from './export-jpg.js';
+import { renderChart } from './export-jpg.js';
+import { exportJpg } from '../bazi/jpg-kit.js';
 import {
-  STAGES, PILLAR_SHORT, PILLAR_HAN, PALACE_TH, ROW_TH, SECTION_TH, FAMILY_TH, OTHER_TH, STAR_TABLE_TH, ACT_GROUP_TH, EXTRA, DIFFERENCES,
+  STAGES, PILLAR_SHORT, PILLAR_HAN, PALACE_TH, ROW_TH, SECTION_TH, FAMILY_TH, OTHER_TH, STAR_TABLE_TH, ACT_GROUP_TH, EXTRA, DIFFERENCES, TERMS, TABLE_STARS, NOTES,
 } from './text.js';
 
 const D = window.__FC__;
@@ -82,7 +83,7 @@ function others(c) {
     <div><dt>${label(OTHER_TH.void)}</dt><dd>${c.voids.map(branchName).join(' · ')}</dd></div>
     <div><dt>${label(OTHER_TH.treasury)} ${extra}</dt><dd>${branchName(c.treasury)}</dd></div>
     <div><dt>${label(OTHER_TH.child)} ${extra}</dt><dd>${elementName(c.child)}</dd></div>
-    <div><dt>ธาตุที่ช่วย ${zh('用神')}</dt><dd>${elementName(s.useful)}</dd><dd class="fc-dim">${USEFUL_TIP[s.useful]}${s.borderline || !state.form.knowTime ? ' (ประเมินเบื้องต้น)' : ''}</dd></div>
+    <div><dt>ธาตุที่ช่วย ${zh('用神')}</dt><dd>${elementName(s.useful)}</dd><dd class="fc-dim">${NOTES.useful(USEFUL_TIP[s.useful], s.borderline || !state.form.knowTime)}</dd></div>
   </dl>`;
 }
 
@@ -91,7 +92,7 @@ function balance(c) {
   return `<div class="card fc-balance"><h3>${label(SECTION_TH.balance)} ${extra}</h3>
     <div class="fc-bal"><div class="fc-sums"><p><span>ดิถีรวม</span><b>${c.balance.self}</b><small>ดิถี + ส่งเสริม</small></p><p><span>บริวารรวม</span><b>${c.balance.others}</b><small>ถ่ายเท + ลาภ + ขุนนาง</small></p></div>
     <div>${c.balance.rows.map((r) => `<div class="fc-bar" ${color(r.element)}><span>${FAMILY_TH[r.family]} <b class="fc-el">${ELEMENT_TH[r.element]} ${zh(D.elements[r.element].hanzi)}</b></span><i><i style="width:${(r.total / max) * 100}%"></i></i><span>${r.power} × ${r.count} = <b>${r.total}</b></span></div>`).join('')}</div></div>
-    <p class="bz-small">กำลังตามฤดูเกิด (1–5) คูณจำนวนที่พบใน ${c.balance.chars} อักษร${c.balance.chars === 6 ? ' เพราะไม่ทราบเวลาเกิด' : ''} ตัวเลขนี้ใช้เทียบน้ำหนัก ไม่ได้ตัดสินว่าดวงแข็งหรืออ่อน</p></div>`;
+    <p class="bz-small">${NOTES.balance(c.balance.chars)}</p></div>`;
 }
 
 function target(ch) {
@@ -103,8 +104,8 @@ function target(ch) {
 
 function starTable(c) {
   return `<div class="card fc-startable"><h3>${label(SECTION_TH.stars)} ${extra}</h3>
-    <div class="fc-groups">${Object.entries(c.starTable).map(([group, list]) => `<div><h4>${STAR_TABLE_TH[group]}</h4><ul>${list.map((s) => `<li${s.present ? ' class="is-here"' : ''}><span>${STARS[s.key][1]} ${zh(STARS[s.key][0])}</span><span>${s.targets.length ? s.targets.map(target).join(' · ') : '<span class="fc-dim">ไม่มีสำหรับดิถีนี้</span>'}</span>${s.present ? '<em>มีในดวง</em>' : ''}</li>`).join('')}</ul></div>`).join('')}</div>
-    <p class="bz-small">ตารางนี้เทียบดาวกลุ่มปีจากปีเกิดอย่างเดียว ส่วนดาวใต้สี่เสาเทียบทั้งปีและวัน จึงอาจมีดาวมากกว่า</p></div>`;
+    <div class="fc-groups">${Object.entries(c.starTable).map(([group, list]) => `<div><h4>${STAR_TABLE_TH[group]}</h4><ul>${list.map((s) => `<li${s.present ? ' class="is-here"' : ''}><span>${TABLE_STARS[s.key][1]} ${zh(TABLE_STARS[s.key][0])}</span><span>${s.targets.length ? s.targets.map(target).join(' · ') : '<span class="fc-dim">ไม่มีสำหรับดิถีนี้</span>'}</span>${s.present ? '<em>มีในดวง</em>' : ''}</li>`).join('')}</ul></div>`).join('')}</div>
+    <p class="bz-small">${NOTES.stars}</p></div>`;
 }
 
 /* ---------- วัยจร ปีจร เดือนจร ---------- */
@@ -122,7 +123,7 @@ function strip(id, html, keep) {
   const left = box.scrollLeft;
   box.innerHTML = html;
   if (keep) { box.scrollLeft = left; return; }
-  const on = box.querySelector('[aria-pressed="true"]') || box.querySelector('.is-now');
+  const on = box.querySelector('[aria-pressed="true"], [aria-current="true"]') || box.querySelector('.is-now');
   box.scrollLeft = on ? on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2 : 0;
 }
 
@@ -140,8 +141,11 @@ function drawLuck(keep) {
 function drawAnnual(keep) {
   const now = thisYear();
   const c = state.chart;
-  $('fcAnnualHead').innerHTML = `${label(SECTION_TH.annual)} <small>${state.cycle === 'before' ? 'ปีที่เลือกยังไม่เข้าวัยจรแรก' : `ปีที่เลือกอยู่ในวัยจรอายุ ${c.luck.cycles[state.cycle].age}–${c.luck.cycles[state.cycle].age + 9}`}</small>`;
+  $('fcAnnualHead').innerHTML = `${label(SECTION_TH.annual)} <small>${state.cycle === 'before' ? NOTES.noLuck : `ปีที่เลือกอยู่ในวัยจรอายุ ${c.luck.cycles[state.cycle].age}–${c.luck.cycles[state.cycle].age + 9}`}</small>`;
   strip('fcAnnual', yearsAround(c, state.center).map((y) => phase(annualOf(y, c.dayMaster, window.Solar), 'button', `type="button" data-year="${y}" aria-pressed="${state.year === y}"`, be(y), `${y} · อายุ ${y - state.form.year + 1}`, { now: y === now })).reverse().join(''), keep);
+  if (c.palaces.life) {
+    strip('fcLife', yearsAround(c, state.center).map((y) => phase(annualLifeOf(c, y), 'div', `data-life-year="${y}"${state.year === y ? ' aria-current="true"' : ''}`, be(y), `${y} · อายุ ${y - state.form.year + 1}`, { now: y === now })).reverse().join(''), keep);
+  }
 }
 
 const monthRange = (list) => [list[0], list[list.length - 1]].map((m) => `${months(m.month)} ${be(m.year)}`).join(' – ');
@@ -176,7 +180,7 @@ function drawActs() {
   };
   const group = ([key, title]) => {
     const list = [...groups[key]].sort((a, b) => INTERACTION_ORDER.indexOf(a.type) - INTERACTION_ORDER.indexOf(b.type));
-    const none = key === 'luck' && !luck ? 'ปีที่เลือกยังไม่เข้าวัยจรแรก' : 'ไม่พบปฏิกิริยาเด่นในส่วนนี้';
+    const none = key === 'luck' && !luck ? NOTES.noLuck : NOTES.noActs;
     return `<section data-group="${key}"><h4>${title} <small>${list.length ? `พบ ${list.length}` : 'ไม่พบ'}</small></h4>${list.length ? `<div class="fc-acts">${list.map(card(key)).join('')}</div>` : `<p class="fc-hint">${none}</p>`}</section>`;
   };
   $('fcActs').innerHTML = `<h3 class="fc-h">${label(SECTION_TH.acts)}</h3>
@@ -227,7 +231,7 @@ function source() {
   ];
   return `<details class="card fc-source"><summary>${SECTION_TH.source[1]}${icon('chevronDown')}</summary>
       <ol>${steps.map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join('')}</ol>
-      <p class="bz-small">สี่เสา วัยจร ปีจร เดือนจร และวันจีนคำนวณด้วย lunar-javascript 1.8.2 ส่วนที่ติดป้าย "${EXTRA}" เว็บนี้คำนวณเพิ่มตามกติกามาตรฐาน</p></details>
+      <p class="bz-small">${NOTES.source}</p></details>
     <details class="card fc-source"><summary>${SECTION_TH.differences[1]}${icon('chevronDown')}</summary>
       <dl>${DIFFERENCES.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`;
 }
@@ -236,27 +240,9 @@ function source() {
 
 const JPG_NOTE = 'ในภาพมีวันเวลาเกิดของคุณ ปีจรและเดือนจรในภาพเป็นชุดที่เลือกอยู่ตอนนี้';
 
-async function exportJpg() {
-  const button = $('fcJpg');
-  const note = $('fcJpgNote');
-  if (button.getAttribute('aria-disabled') === 'true') return;
+function saveChart() {
   const chosen = state;
-  const wanted = () => state === chosen; // กรอกใหม่ระหว่างรอ = ไม่เอาภาพนี้แล้ว
-  button.setAttribute('aria-disabled', 'true'); // ไม่ใช้ disabled เพราะโฟกัสจะหลุดจากปุ่ม
-  button.textContent = 'กำลังสร้างภาพ…';
-  note.textContent = 'กำลังสร้างภาพ…';
-  note.classList.remove('is-error');
-  let text = JPG_NOTE;
-  try {
-    const done = await saveJpg(await renderChart({ ...state }, document.querySelector('input[name="fcTheme"]:checked').value), wanted);
-    if (done !== 'cancelled') text = `บันทึกภาพแล้ว ${JPG_NOTE}`;
-  } catch (e) {
-    text = 'สร้างภาพไม่สำเร็จ ลองกดอีกครั้ง หรือเปิดหน้านี้ในเบราว์เซอร์อื่น';
-    note.classList.add('is-error');
-  }
-  note.textContent = text;
-  button.textContent = 'บันทึก JPG';
-  button.removeAttribute('aria-disabled');
+  exportJpg({ button: $('fcJpg'), note: $('fcJpgNote'), text: JPG_NOTE, file: 'full-bazi-chart.jpg', render: () => renderChart({ ...chosen }), wanted: () => state === chosen }); // กรอกใหม่ระหว่างรอ = ไม่เอาภาพนี้แล้ว
 }
 
 /* ---------- ทั้งหน้า ---------- */
@@ -265,33 +251,36 @@ function render() {
   const { chart: c, form: f } = state;
   const t = c.time;
   const l = c.lunarDate;
+  const term = TERMS.findIndex((x) => x[0] === c.birthTerm.name);
+  const start = new Date(c.birthTerm.start);
   const facts = [
     `${f.day} ${months(f.month)} พ.ศ. ${be(f.year)} (${f.year})${f.knowTime ? ` เวลา ${hm(t.local)} น.` : ' ไม่ทราบเวลาเกิด'}`,
     `วันจีน ${l.day} เดือน ${l.leap ? 'อธิกมาส ' : ''}${l.month} ปี ${l.year}`,
+    `สารทที่ ${term + 1} ${TERMS[term][1]} ${zh(TERMS[term][0])} เริ่ม ${start.getUTCDate()} ${months(start.getUTCMonth() + 1)}${c.birthTerm.approx ? ' (โดยประมาณ)' : ''}`,
     f.knowTime && t.used ? `เวลาสุริยะ ${hm(t.solar)} น.` : '',
     f.gender === 'male' ? 'ชาย' : 'หญิง', f.place.name,
   ].filter(Boolean);
   const palaces = ['body', 'conception', 'life'].filter((k) => c.palaces[k]);
   $('fcResult').innerHTML = `<div class="bz-top"><div><h2>ผังดวงของคุณ</h2><ul class="fc-meta">${facts.map((x) => `<li>${x}</li>`).join('')}</ul></div>
       <div class="bz-tools" id="fcTools"><button type="button" class="btn" id="fcNew">${icon('rotateCcw')} กรอกข้อมูลใหม่</button></div></div>
-    ${c.nearTerm ? `<div class="note bz-near">${icon('alertCircle')} ${f.knowTime ? 'เวลาเกิดนี้ห่างจากรอยต่อเดือนปาจื้อไม่ถึงหนึ่งชั่วโมง' : 'วันเกิดนี้ใกล้รอยต่อเดือนปาจื้อ'} ถ้าเวลาเกิดคลาดไป เสาเดือนหรือเสาปีอาจเปลี่ยน ลองเทียบกับสูติบัตรอีกครั้ง</div>` : ''}
-    <div class="fc-save"><div class="bz-seg" role="radiogroup" aria-label="พื้นหลังของภาพ">
-        <label><input type="radio" name="fcTheme" value="light" checked><span>พื้นสว่าง</span></label><label><input type="radio" name="fcTheme" value="dark"><span>พื้นเข้ม</span></label></div>
-      <button type="button" class="btn btn-primary" id="fcJpg">บันทึก JPG</button>
+    ${viewSwitch('/full-bazi-chart/')}
+    ${c.nearTerm ? `<div class="note bz-near">${icon('alertCircle')} ${NOTES.near(f.knowTime)}</div>` : ''}
+    <div class="fc-save"><button type="button" class="btn btn-primary" id="fcJpg">บันทึก JPG</button>
       <p id="fcJpgNote" role="status">${JPG_NOTE}</p></div>
     <div class="fc-chart">
       <div class="fc-pillars">${PILLARS.map((k) => pillar(k, c.pillars[k])).join('')}</div>
       <div class="fc-side"><div class="fc-palaces">${palaces.map((k) => palace(k, c.palaces[k])).join('')}</div>
-        ${f.knowTime ? '' : '<p class="bz-small">เรือนกายและลัคนาต้องใช้เวลาเกิด จึงไม่แสดง</p>'}
+        ${f.knowTime ? '' : `<p class="bz-small">${NOTES.noHour}</p>`}
         <div class="card fc-other"><h3>${label(SECTION_TH.other)}</h3>${others(c)}</div></div>
     </div>
     ${balance(c)}${starTable(c)}
     <h3 class="fc-h">${label(SECTION_TH.luck)} <small>เริ่มเมื่ออายุ ${startText(c.luck)}${c.luck.approx ? ' โดยประมาณ เพราะไม่ทราบเวลาเกิด' : ''}</small></h3>
-    <p class="fc-hint">อ่านจากขวาไปซ้าย กดช่วงวัยเพื่อเปลี่ยนชุดปีจร · ภาพสี่เหลี่ยมคือราศีบน ภาพวงกลมคือราศีล่าง · อายุนับแบบจีน (ปีเกิดนับเป็น 1) หน้าถอดรหัสปาจื้อปัดเป็นปีเต็ม จึงอาจต่างกันราวหนึ่งปี</p>
+    <p class="fc-hint">อ่านจากขวาไปซ้าย กดช่วงวัยเพื่อเปลี่ยนชุดปีจร · ${NOTES.luck}</p>
     <div class="fc-scroll" id="fcLuck" role="group" aria-label="วัยจร"></div>
     <h3 class="fc-h" id="fcAnnualHead"></h3><div class="fc-scroll" id="fcAnnual" role="group" aria-label="ปีจร"></div>
+    ${c.palaces.life ? `<h3 class="fc-h">${label(SECTION_TH.annualLife)} ${extra} <small>${NOTES.annualLife}</small></h3><div class="fc-scroll" id="fcLife" role="group" aria-label="ลัคนาจร" tabindex="0"></div>` : ''}
     <h3 class="fc-h" id="fcMonthsHead" aria-live="polite"></h3><div class="fc-scroll" id="fcMonths" role="group" aria-label="เดือนจร" tabindex="0"></div>
-    <p class="fc-hint">เดือนจรเปลี่ยนที่สารทต้นเดือน (ราววันที่ 4–8) ไม่ใช่วันที่ 1</p>
+    <p class="fc-hint">${NOTES.months}</p>
     <div id="fcActs"></div>
     <div class="fc-sources">${source()}</div>`;
   drawLuck();
@@ -336,7 +325,7 @@ $('fcResult').addEventListener('click', (e) => {
     drawActs();
     document.querySelector(`[data-year="${state.year}"]`).focus({ preventScroll: true });
   } else if (b.dataset.act) selectAct(b);
-  else if (b.id === 'fcJpg') exportJpg();
+  else if (b.id === 'fcJpg') saveChart();
   else if (b.id === 'fcNew') {
     birthForm.reset();
     $('bzForm').scrollIntoView({ block: 'start' });
@@ -345,3 +334,4 @@ $('fcResult').addEventListener('click', (e) => {
 });
 
 birthForm.reset();
+birthForm.receive();

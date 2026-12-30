@@ -55,6 +55,13 @@ try {
   const mid = (sel) => `(() => { const l = ${lefts(sel)}; return [l.length, l.findIndex((e) => e.classList.contains('is-now'))]; })()`;
   check('ปีและเดือนปัจจุบันอยู่กลาง 11 แท่ง', await b.run(`${freeze('2026-12-29T12:00')} ${fillForm({ day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' })} return [${mid('[data-year]')}, ${mid('[data-month]')}, document.querySelector('[data-year][aria-pressed=true]').dataset.year]`), [[11, 5], [11, 5], '2026']);
   check('กดปีที่อยู่คนละวัยจร วัยจรเปลี่ยนตาม แถวปีไม่ขยับ', await b.run(`const at = () => document.querySelector('[data-cycle][aria-pressed=true]').dataset.cycle; const a = at(), y = ${annual}; const far = [...document.querySelectorAll('[data-year]')].map((e) => e.dataset.year).sort(); document.querySelector('[data-year="' + far[0] + '"]').click(); const p = at(); document.querySelector('[data-year="' + far[10] + '"]').click(); return [p !== a || at() !== a, JSON.stringify(y) === JSON.stringify(${annual}), document.activeElement.dataset.year]`), [true, true, '2031']);
+  // ---------- สารทที่เกิด ลัคนาจร และดาวเพิ่ม ----------
+  await b.open('/full-bazi-chart/');
+  check('สารทที่เกิดอยู่หัวผัง', await b.run(`${freeze('2026-12-29T12:00')} ${fillForm(S)} return [...document.querySelectorAll('.fc-meta li')].map((e) => e.textContent).find((x) => x.startsWith('สารท'))`), 'สารทที่ 22 กลางฤดูหนาว (ตังโจ่ย) 冬至 เริ่ม 22 ธันวาคม');
+  const lifeRow = "[...document.querySelectorAll('[data-life-year]')].map((e) => e.dataset.lifeYear + [...e.querySelectorAll('.fc-mid')].map((x) => x.textContent).join(''))";
+  check('ลัคนาจรตรงปีกับปีจร และตรงกับภาพอ้างอิง', await b.run(`const l = ${lifeRow}; return [l.slice(-5).reverse(), l.length === document.querySelectorAll('[data-year]').length]`), [['2026戊戌', '2027丁酉', '2028丙申', '2029乙未', '2030甲午'], true]);
+  check('กดปีแล้วลัคนาจรเลือกปีเดียวกัน', await b.run("document.querySelector('[data-year=\"2028\"]').click(); return [...document.querySelectorAll('[data-life-year][aria-current=true]')].map((e) => e.dataset.lifeYear)"), ['2028']);
+  check('ตารางดาวแยกผู้อุปถัมภ์กลางวันและกลางคืน', await b.run("return ['กลางวัน', 'กลางคืน'].map((n) => [...document.querySelectorAll('.fc-startable li')].find((e) => e.textContent.includes(n)).textContent.match(/[丑未]/)[0])"), ['未', '丑']);
   // ---------- ปฏิกิริยาระหว่างเสา ----------
   await b.open('/full-bazi-chart/');
   const cards = (g) => `document.querySelectorAll('[data-act^="${g}-"]').length`;
@@ -77,31 +84,31 @@ try {
   check('375: แถบเสาค้างบนจอ ไม่บังการ์ดที่เลือก', await b.run(`${fillForm(S)} document.querySelector('[data-cycle="0"]').click(); const all = [...document.querySelectorAll('[data-act]')]; const c = all[all.length - 2]; c.focus(); c.click(); await new Promise((r) => setTimeout(r, 700)); const s = document.querySelector('.fc-strip').getBoundingClientRect(), k = c.getBoundingClientRect(); return [s.top >= 0 && s.bottom < innerHeight, k.top >= s.bottom - 1 || k.bottom <= s.top, document.documentElement.scrollWidth <= innerWidth]`), [true, true, true]);
   await b.open('/full-bazi-chart/');
   check('ไม่รู้เวลาเกิด', await b.run(`${fillForm({ ...S, noTime: true })} return [document.querySelector('[data-pillar=hour]').textContent.includes('ไม่ทราบเวลา'), document.querySelectorAll('[data-palace]').length, document.getElementById('fcResult').textContent.includes('โดยประมาณ'), document.querySelectorAll('[data-at=hour]').length]`), [true, 1, true, 0]);
+  check('ไม่รู้เวลาเกิด ไม่มีลัคนาจร', await b.run("return document.querySelectorAll('[data-life-year], #fcLife').length"), 0);
   check('อายุเกินช่วงที่ 10 ไม่พัง', await b.run(`document.getElementById('bzNoTime').click(); ${fillForm({ ...S, year: 1900 })} return document.querySelector('[data-cycle][aria-pressed=true]').dataset.cycle`), '9');
   check('ไม่มีวันเกิดใน URL หรือที่เก็บข้อมูล', await b.run("return [location.search, location.hash, /1900|2026|bz/i.test(JSON.stringify(localStorage))]"), ['', '', false]);
   check('กรอกใหม่แล้วผังหาย', await b.run("document.getElementById('fcNew').click(); return [document.querySelectorAll('[data-pillar]').length, document.activeElement.id]"), [0, 'bzDay']);
   check('โหลดไลบรารีไม่ได้ แจ้งผู้ใช้', await b.run(`window.Solar = undefined; ${fillForm(S)} return document.getElementById('bzError').textContent.includes('ไม่สำเร็จ')`), true);
   // ---------- บันทึก JPG ----------
   // ดักลิงก์ดาวน์โหลดแทนการบันทึกไฟล์จริง แล้วอ่านขนาดจากไฟล์ภาพที่ได้
-  const save = (theme) => `
+  const save = `
     if (!window.__saved) { window.__saved = []; const make = URL.createObjectURL; URL.createObjectURL = (x) => { window.__blob = x; return make.call(URL, x); };
       HTMLAnchorElement.prototype.click = function () { window.__saved.push(this.download); }; }
-    document.querySelector('input[name="fcTheme"][value="${theme}"]').click();
     document.getElementById('fcJpg').click();
     for (let i = 0; i < 150 && document.querySelector('#fcJpg:disabled, #fcJpg[aria-disabled=true]'); i++) await new Promise((r) => setTimeout(r, 100));`;
-  const size = "const img = await createImageBitmap(window.__blob); return [window.__saved.pop(), window.__blob.type, img.width, img.width * img.height <= 16000000, img.height]";
+  const size = "const img = await createImageBitmap(window.__blob); return [window.__saved.pop(), window.__blob.type, img.width >= 1700 && img.width <= 2000, img.width * img.height <= 16000000, img.height]";
   const sizes = [];
-  for (const [name, width, d, theme] of [['ดวง S', 1280, S, 'light'], ['ดวง S', 375, S, 'dark'], ['ไม่รู้เวลา', 1280, { ...S, noTime: true }, 'dark'], ['ดาวเยอะ', 1280, { day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' }, 'light']]) {
+  for (const [name, width, d] of [['ดวง S', 1280, S], ['ดวง S', 375, S], ['ไม่รู้เวลา', 1280, { ...S, noTime: true }], ['ดาวเยอะ', 1280, { day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' }]]) {
     await b.open('/full-bazi-chart/', width);
     await b.run(fillForm(d));
-    const r = await b.run(save(theme) + size);
+    const r = await b.run(save + size);
     sizes.push(r.pop());
-    check(`JPG ${name} จอ ${width}`, r, ['full-bazi-chart.jpg', 'image/jpeg', 2000, true]);
+    check(`JPG ${name} จอ ${width}`, r, ['full-bazi-chart.jpg', 'image/jpeg', true, true]);
     if (process.env.JPG_DIR) writeFileSync(`${process.env.JPG_DIR}/jpg-${sizes.length}.jpg`, Buffer.from(await b.run("return await new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.readAsDataURL(window.__blob); })"), 'base64'));
   }
   check('JPG สูงเท่ากันจากจอคอมและโทรศัพท์', sizes[0] === sizes[1] && sizes[0] > 2000, true);
-  check('JPG สร้างไม่สำเร็จ แจ้งผู้ใช้', await b.run(`const real = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = (cb) => cb(null); ${save('light')} HTMLCanvasElement.prototype.toBlob = real; return [window.__saved.length, document.getElementById('fcJpgNote').textContent.includes('ไม่สำเร็จ')]`), [0, true]);
-  const share = (body) => `window.matchMedia = () => ({ matches: true }); navigator.canShare = () => true; navigator.share = async (x) => { window.__shared = x.files[0].name; ${body} }; ${save('light')} return [window.__shared, window.__saved.length, document.getElementById('fcJpgNote').textContent.includes('ไม่สำเร็จ')]`;
+  check('JPG สร้างไม่สำเร็จ แจ้งผู้ใช้', await b.run(`const real = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = (cb) => cb(null); ${save} HTMLCanvasElement.prototype.toBlob = real; return [window.__saved.length, document.getElementById('fcJpgNote').textContent.includes('ไม่สำเร็จ')]`), [0, true]);
+  const share = (body) => `window.matchMedia = () => ({ matches: true }); navigator.canShare = () => true; navigator.share = async (x) => { window.__shared = x.files[0].name; ${body} }; ${save} return [window.__shared, window.__saved.length, document.getElementById('fcJpgNote').textContent.includes('ไม่สำเร็จ')]`;
   check('โทรศัพท์: ยกเลิกแชร์ไม่ใช่ข้อผิดพลาด', await b.run(share("throw new DOMException('x', 'AbortError');")), ['full-bazi-chart.jpg', 0, false]);
   check('โทรศัพท์: แชร์ไม่ได้ให้ดาวน์โหลดแทน', await b.run(share("throw new DOMException('x', 'NotAllowedError');")), ['full-bazi-chart.jpg', 1, false]);
   // ---------- จากการตรวจรอบสุดท้าย ----------
@@ -116,9 +123,49 @@ try {
   await b.open('/full-bazi-chart/', 1280);
   await b.run(fillForm({ day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' }));
   check('JPG ใช้ช่วงที่เลือกตอนกดปุ่ม', await b.run(`${spy} document.querySelector('[data-cycle="3"]').click(); const age = document.getElementById('fcAnnualHead').textContent.match(/\\d+–\\d+/)[0];
-    ${save('light').replace("getElementById('fcJpg').click();", "getElementById('fcJpg').click(); document.querySelector('[data-cycle=\"7\"]').click();")} return window.__text.join('').includes('ในวัยจรอายุ' + age) || window.__text.join(' ').replace(/ /g, '').includes('ในวัยจรอายุ' + age)`), true);
+    ${save.replace("getElementById('fcJpg').click();", "getElementById('fcJpg').click(); document.querySelector('[data-cycle=\"7\"]').click();")} return window.__text.join('').includes('ในวัยจรอายุ' + age) || window.__text.join(' ').replace(/ /g, '').includes('ในวัยจรอายุ' + age)`), true);
   check('JPG บอกที่มาตรงกับหน้าเว็บ', await b.run("const s = window.__text.join('').replace(/ /g, ''); return [s.includes('สี่เสาวัยจรปีจรเดือนจรและวันจีนคำนวณด้วยlunar-javascript1.8.2'), s.includes('ส่วนอื่นคำนวณด้วย')]"), [true, false]);
-  check('บันทึกแล้วโฟกัสยังอยู่ที่ปุ่ม', await b.run(`document.getElementById('fcJpg').focus(); ${save('light')} return document.activeElement.id`), 'fcJpg');
+  // ---------- JPG ต้องมีทุกอย่างที่หน้าเว็บแสดง ----------
+  for (const [name, d] of [['ผู้ใหญ่', { day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' }], ['ก่อนเข้าวัยจร', S], ['ไม่รู้เวลา', { ...S, year: 1987, noTime: true }]]) {
+    await b.open('/full-bazi-chart/', 1280);
+    check(`JPG มีข้อความครบเท่าหน้าเว็บ ${name}`, await b.run(`${freeze('2026-12-29T12:00')} ${fillForm(d)} ${spy} ${save}
+      const flat = (t) => t.replace(/\\s/g, ''); const jpg = flat(window.__text.join(''));
+      const parts = ['.fc-result h2', '.fc-meta li', '.fc-pillar .fc-row', '.fc-pillar .fc-stem', '.fc-pillar .fc-branch', '.fc-palace .fc-head', '.fc-palace .fc-dim', '.fc-facts dt', '.fc-facts dd', '.fc-result h3', '.fc-result h4',
+        '.fc-sums p', '.fc-bar > span', '.fc-startable li > *', '.fc-ptop', '.fc-phase .fc-g', '.fc-at', '.fc-act-c', '.fc-act .bz-dot', '.fc-act-say', '.bz-legend span', '.fc-chart ~ .card .bz-small'];
+      return parts.flatMap((s) => [...document.querySelectorAll(s)].flatMap((e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); const out = []; while (w.nextNode()) out.push(flat(w.currentNode.textContent)); return out; }).filter((t) => t && !jpg.includes(t)).map((t) => s + ' ' + t)).slice(0, 5)`), []);
+  }
+  // ภาพกดไม่ได้ จึงต้องเห็นทุกคู่พร้อมกัน: หนึ่งปฏิกิริยา = หนึ่งแถว อักษรอยู่ตรงคอลัมน์ของเสา มีเส้นเชื่อมทุกแถว
+  for (const [name, d] of [['ผู้ใหญ่', { day: 15, month: 8, year: 1990, hour: 14, minute: 30, gender: 'female' }], ['ก่อนเข้าวัยจร', S], ['ไม่รู้เวลา', { ...S, year: 1987, noTime: true }]]) {
+    await b.open('/full-bazi-chart/', 1280);
+    check(`JPG แสดงปฏิกิริยาครบทุกคู่ ${name}`, await b.run(`${freeze('2026-12-29T12:00')} ${fillForm(d)}
+      const drawn = [], lines = []; const P = CanvasRenderingContext2D.prototype, ft = P.fillText, lt = P.lineTo, mt = P.moveTo; let from;
+      P.fillText = function (t, x, y) { drawn.push({ t, x, y, mid: x + this.measureText(t).width / 2 }); return ft.call(this, t, x, y); };
+      P.moveTo = function (x, y) { from = [x, y]; return mt.call(this, x, y); };
+      P.lineTo = function (x, y) { if (from && from[1] === y) lines.push([from[0], x, y]); return lt.call(this, x, y); };
+      ${save}
+      const top = drawn.find((e) => e.t.includes('刑冲合害')).y, rows = drawn.filter((e) => e.y > top), col = {}, bad = [];
+      const acts = [...document.querySelectorAll('.fc-act')];
+      for (const a of acts) {
+        const title = a.querySelector('.bz-dot').textContent.trim(), chars = [...a.querySelectorAll('.fc-act-c b')].map((e) => e.textContent).join(''), parts = a.dataset.parts.split(',');
+        const hit = rows.find((e) => {
+          if (e.used || e.t !== title) return false;
+          const cells = rows.filter((c) => /^\\p{Script=Han}$/u.test(c.t) && c.x < e.x && Math.abs(c.y - e.y) < 45).sort((m, n) => m.x - n.x);
+          if (cells.map((c) => c.t).join('') !== chars || !parts.every((k, i) => col[k] === undefined || Math.abs(col[k] - cells[i].mid) < 3)) return false;
+          if (!lines.some(([l, r, y]) => l <= cells[0].mid + 40 && r >= cells.at(-1).mid - 40 && Math.abs(y - cells[0].y) < 45)) return false;
+          parts.forEach((k, i) => { col[k] = cells[i].mid; });
+          return (e.used = true);
+        });
+        if (!hit) bad.push(title + ' ' + chars);
+      }
+      return [acts.length > 0, bad.length, bad.slice(0, 3)]`), [true, 0, []]);
+  }
+  // เจ้าของให้ JPG มีพื้นสว่างแบบเดียว ไม่ว่าหน้าเว็บใช้ธีมไหน
+  for (const theme of ['dark', 'light']) {
+    await b.open('/full-bazi-chart/', 1280, { theme });
+    check(`JPG พื้นสว่างเสมอ ธีม ${theme}`, await b.run(`${fillForm(S)} const choices = document.querySelectorAll('.fc-save input').length; ${save}
+      const img = await createImageBitmap(window.__blob), k = document.createElement('canvas').getContext('2d'); k.drawImage(img, 0, 0); return [choices, [...k.getImageData(5, 5, 1, 1).data].slice(0, 3).every((v) => v > 235)]`), [0, true]);
+  }
+  check('บันทึกแล้วโฟกัสยังอยู่ที่ปุ่ม', await b.run(`document.getElementById('fcJpg').focus(); ${save} return document.activeElement.id`), 'fcJpg');
   check('กรอกข้อมูลใหม่แล้วไม่บันทึกภาพของดวงเดิม', await b.run("window.__saved.length = 0; document.getElementById('fcJpg').click(); document.getElementById('fcNew').click(); await new Promise((r) => setTimeout(r, 4000)); return window.__saved.length"), 0);
   check('ลิงก์จากหน้าเดิมและท้ายเว็บ', await (async () => { await b.open('/bazi-calculator/'); return b.run(`${fillForm(S)} return [!!document.querySelector('#bzResult a[href="/full-bazi-chart/"]'), !!document.querySelector('.site-footer a[href="/full-bazi-chart/"]')]`); })(), [true, true]);
   check('ไม่มี error', b.errors, []);

@@ -125,6 +125,9 @@ export function patternOf(p) {
 const B = (s) => [...s].map((c) => BRANCHES.indexOf(c));
 const byStem = (table) => table.split(' ').map(B);
 export const NOBLE = byStem('丑未 子申 亥酉 亥酉 丑未 子申 丑未 寅午 卯巳 卯巳');
+// แยกผู้อุปถัมภ์กลางวัน (阳贵) กับกลางคืน (阴贵) ตาม 通书 ที่ 御定星历考原 และ 协纪辨方书 รับรอง
+export const DAY_NOBLE = byStem('未 申 酉 亥 丑 子 丑 寅 卯 巳');
+export const NIGHT_NOBLE = byStem('丑 子 亥 酉 未 申 未 午 巳 卯');
 export const SCHOLAR = byStem('巳 午 申 酉 申 酉 亥 子 寅 卯');
 const TAIJI = byStem('子午 子午 卯酉 卯酉 辰戌丑未 辰戌丑未 寅亥 寅亥 巳申 巳申');
 export const LU = byStem('寅 卯 巳 午 巳 午 申 酉 亥 子');
@@ -208,6 +211,7 @@ export function starsOf(p) {
 const pairTable = (s) => s.split(' ').map(B);
 const SIX = [['子丑', 2], ['寅亥', 0], ['卯戌', 1], ['辰酉', 3], ['巳申', 4], ['午未', 2]].map(([x, e]) => [...B(x), e]);
 const HARM = pairTable('子未 丑午 寅巳 卯辰 申亥 酉戌');
+const DARK = pairTable('寅丑 卯申 午亥'); // ราศีแฝงข้างในรวมกัน (暗合) ใช้สามคู่ที่ตำราส่วนใหญ่เห็นตรงกัน
 const BREAK = pairTable('子酉 丑辰 寅亥 卯午 巳申 未戌');
 const TRINES = [['申子辰', 4], ['亥卯未', 0], ['寅午戌', 1], ['巳酉丑', 3]].map(([x, e]) => ({ set: B(x), mid: B(x)[1], e }));
 const SEASONS = [['寅卯辰', 0], ['巳午未', 1], ['申酉戌', 3], ['亥子丑', 4]].map(([x, e]) => ({ set: B(x), e }));
@@ -247,8 +251,10 @@ export function interactionsOf(list, only = () => true) {
       const ea = stemElement(a.stem);
       const eb = stemElement(b.stem);
       if (gap !== 5) {
-        if (mod(eb - ea, 5) === 2) push('stemControl', 'stem', pair);
-        else if (mod(ea - eb, 5) === 2) push('stemControl', 'stem', [b, a]);
+        // 甲庚 乙辛 丙壬 丁癸 อยู่ทิศตรงข้ามและคุมกัน จึงนับเป็นปะทะแทนควบคุม
+        const type = Math.abs(a.stem - b.stem) === 6 && ea !== 2 && eb !== 2 ? 'stemClash' : 'stemControl';
+        if (mod(eb - ea, 5) === 2) push(type, 'stem', pair);
+        else if (mod(ea - eb, 5) === 2) push(type, 'stem', [b, a]);
       }
       const six = hit(SIX, a.branch, b.branch);
       if (six) push('six', 'branch', pair, six[2]);
@@ -259,6 +265,7 @@ export function interactionsOf(list, only = () => true) {
       if (ps && !full.has(ps)) push('punish', 'branch', pair);
       if (hit([[0, 3]], a.branch, b.branch)) push('punish', 'branch', pair);
       if (a.branch === b.branch && SELF.includes(a.branch)) push('selfPunish', 'branch', pair);
+      if (hit(DARK, a.branch, b.branch)) push('darkCombine', 'branch', pair);
       if (hit(HARM, a.branch, b.branch)) push('harm', 'branch', pair);
       if (hit(BREAK, a.branch, b.branch)) push('break', 'branch', pair);
     }
