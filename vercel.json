@@ -6,6 +6,12 @@
   "installCommand": "npm install",
   "trailingSlash": true,
   "cleanUrls": false,
+  "regions": ["sin1"],
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 30
+    }
+  },
   "headers": [
     {
       "source": "/assets/fonts/(.*)",

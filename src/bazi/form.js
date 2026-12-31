@@ -2,6 +2,8 @@
 import { chartOf, BRANCHES } from './engine.js';
 import { PLACES, OTHER } from './places.js';
 import { BRANCH_TH } from './text.js';
+import { LOGIN } from '../member/api.js';
+import { CARRY, markRefill } from '../member/handoff.js';
 
 const $ = (id) => document.getElementById(id);
 const icon = window.uaIcon || (() => '');
@@ -82,7 +84,6 @@ function fillCities() {
 /* ---------- สลับระหว่างคำอ่านกับผังเต็มโดยไม่ต้องกรอกซ้ำ ---------- */
 
 const VIEWS = [['/bazi-calculator/', 'คำอ่าน', 'อธิบายทีละเรื่อง'], ['/full-bazi-chart/', 'ผังเต็ม', 'ทุกเสาในหน้าเดียว']];
-const CARRY = 'bzCarry';
 const FIELDS = ['bzCountry', 'bzCity', 'bzLon', 'bzZone', 'bzDay', 'bzMonth', 'bzYear', 'bzHour', 'bzMinute', 'bzNoTime', 'bzSolar', 'bzLate'];
 
 // แถบสลับใต้ชื่อผลดวง here = ที่อยู่ของหน้านี้
@@ -111,11 +112,17 @@ export function initBirthForm({ months, onSubmit, onReset }) {
   const form = $('bzForm');
   let shown = null; // ค่าฟอร์มของดวงที่แสดงอยู่
   const views = VIEWS.map((v) => v[0]);
+  const carry = () => {
+    if (!shown) return false;
+    try { sessionStorage.setItem(CARRY, JSON.stringify(shown)); return true; } catch (err) { return false; } // ที่เก็บถูกปิด: หน้าถัดไปได้ฟอร์มว่าง
+  };
   document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href]');
+    const href = e.target.closest('a[href]')?.getAttribute('href');
     // เปิดแท็บใหม่ไม่ได้รับข้อมูลที่ฝาก จึงไม่ฝาก
-    if (!a || !shown || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !views.includes(a.getAttribute('href')) || a.getAttribute('href') === window.location.pathname) return;
-    try { sessionStorage.setItem(CARRY, JSON.stringify(shown)); } catch (err) { /* ที่เก็บถูกปิด: ไปหน้าใหม่แบบฟอร์มว่าง */ }
+    if (!href || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    // เข้าสู่ระบบแล้วกลับมาหน้านี้ ผลดวงต้องยังอยู่
+    if (href.startsWith(LOGIN)) { if (shown && !carry()) markRefill(); }
+    else if (views.includes(href) && href !== window.location.pathname) carry();
   });
   form.addEventListener('change', (e) => {
     if (e.target.id === 'bzCountry') fillCities();
@@ -136,6 +143,8 @@ export function initBirthForm({ months, onSubmit, onReset }) {
     onSubmit(f);
   });
   return {
+    current: () => shown,
+    carry,
     // เบราว์เซอร์อาจจำค่าฟอร์มไว้ตอนโหลดซ้ำ ให้เริ่มใหม่เสมอเพราะวันเกิดเป็นข้อมูลส่วนตัว
     reset() {
       form.reset();

@@ -1,0 +1,125 @@
+/* ระบบสมาชิก: ปุ่มบัญชี กล่องเก็บดวง และข้อความแจ้ง ใช้สีและตัวแปรจาก site.css */
+
+/* ---------- ปุ่มบัญชี: อยู่บนแถบเมื่อจอกว้าง อยู่ในเมนูเมื่อเมนูยุบ ---------- */
+[data-account][hidden] { display: none !important; }
+.account-bar {
+  order: 3; display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 44px; padding: 0 6px;
+  border-radius: 999px; color: var(--ink-2); font-size: 0.93rem; font-weight: 600; white-space: nowrap;
+}
+.account-bar:hover { color: var(--ink); }
+.account-bar:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.account-bar .ua, .account-menu .ua { width: 18px; height: 18px; }
+.site-header .nav a.account-menu { display: none; }
+/* แถบบนไม่มีที่พอสำหรับคำ เหลือไอคอน ส่วนคำยังอ่านได้ด้วยโปรแกรมอ่านจอ */
+@media (min-width: 1101px) and (max-width: 1239px) {
+  .account-bar { width: 44px; padding: 0; justify-content: center; }
+  .account-bar [data-account-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 1101px) and (max-width: 1160px) {
+  .bar:has(.account-bar:not([hidden])) .search-btn { justify-content: center; width: 44px; height: 44px; padding: 0; }
+  .bar:has(.account-bar:not([hidden])) .search-btn-text { display: none; }
+}
+@media (max-width: 1100px) {
+  .account-bar { display: none; }
+  .site-header .nav a.account-menu { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+}
+
+/* ---------- กล่อง ---------- */
+.dc-dialog {
+  width: min(460px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+  margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+}
+.dc-dialog::backdrop { background: rgba(8, 9, 18, 0.74); }
+.dc-dialog [hidden] { display: none !important; }
+.dc-dialog h2 { margin: 0 0 16px; font-size: 1.3rem; }
+.dc-dialog p { margin: 0 0 14px; color: var(--ink-2); font-size: 0.94rem; line-height: 1.7; }
+.dc-dialog fieldset { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+.dc-dialog legend { margin-bottom: 5px; padding: 0; color: var(--ink-2); font-size: 0.8rem; font-weight: 600; }
+.dc-dialog .birth-field { margin-bottom: 14px; }
+.dc-dialog input[type='text'] { width: 100%; min-height: 46px; border-radius: 12px; font-size: 1rem; }
+.dc-dialog p a, .dc-saved a { color: var(--brand-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.dc-dialog .dc-error { color: var(--hard); font-weight: 600; }
+.dc-dialog p:empty { margin: 0; }
+.dc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.dc-actions .btn { flex: 1 1 140px; justify-content: center; padding: 10px 16px; text-align: center; min-height: 46px; font-family: inherit; }
+.dc-actions .btn[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+
+/* ---------- ผลการเก็บ ใต้ปุ่มในผลดวง ---------- */
+.fc-save .dc-saved { order: 1; flex: 1 0 100%; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.fc-save .dc-saved:empty { position: absolute; }
+
+/* ---------- ข้อความแจ้งใต้แถบบน ---------- */
+.dc-notice {
+  position: fixed; z-index: 45; top: calc(var(--header-h) + var(--header-gap) + 10px); left: 12px; right: 12px;
+  display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 560px; margin: 0 auto; padding: 10px 10px 10px 18px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+}
+.dc-notice p { margin: 0; font-size: 0.94rem; line-height: 1.6; }
+.dc-notice .btn { flex: none; min-height: 44px; padding: 0 18px; font-family: inherit; }
+
+/* ---------- หน้า /me/ และกล่องรายวันของสมาชิกที่หน้าแรก ---------- */
+.daily .daily-go { margin-top: 16px; }
+.daily a.btn-primary { color: #fff; }
+.me-page { padding-top: 44px; padding-bottom: 72px; }
+.me-page > * { max-width: 980px; margin-left: auto; margin-right: auto; }
+.me-page h1 { margin-bottom: 18px; font-size: clamp(1.6rem, 4vw, 2.1rem); }
+#me { min-height: 46vh; outline: none; }
+#me :is(h2, h3)[tabindex] { outline: none; }
+.me-page p { margin: 0; line-height: 1.8; }
+/* หน้านี้มีปุ่มไปถอดรหัสปาจื้อของตัวเองแล้ว ปุ่มลอยจะบังรายชื่อ */
+body:has(#me) .nav-cta--float { display: none; }
+#me .daily-me { display: flex; flex-wrap: wrap; gap: 0 14px; }
+#me .daily-me a { margin: 0; }
+#meStart { margin-top: 10px; }
+#me .btn { min-height: 46px; justify-content: center; font-family: inherit; }
+.me-invite { margin: 0 0 6px; font-size: 1.45rem; line-height: 1.6; text-wrap: balance; }
+#me .me-why { margin-bottom: 12px; color: var(--ink); font-weight: 600; }
+#me .me-small { margin-top: 14px; font-size: 0.88rem; }
+.me-wait { padding: 48px 0; color: var(--ink-2); text-align: center; }
+.me-down { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.me-down p { color: var(--ink); font-size: 0.96rem; }
+
+.me-person { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+section.me-person { margin-top: 18px; padding: 20px 26px; border: 1px solid var(--line-soft); border-radius: var(--radius-lg); background: var(--surface); }
+.me-who { flex: 1 1 220px; min-width: 0; }
+.me-name { margin: 0; font-size: 1.1rem; line-height: 1.6; overflow-wrap: anywhere; }
+section .me-name:is(h2) { font-size: 1.3rem; }
+.me-who p { color: var(--ink-2); font-size: 0.94rem; }
+.me-who .me-lost { color: var(--hard); font-weight: 600; }
+.me-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.me-quiet {
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 10px; border: 0; background: none;
+  color: var(--ink-2); font: inherit; font-size: 0.94rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.me-quiet:hover { color: var(--ink); }
+.me-quiet:focus-visible, #me .btn:focus-visible, .dc-dialog .btn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.me-people { margin-top: 40px; }
+.me-people h2 { margin: 0 0 10px; font-size: 1.3rem; }
+.me-count { margin-left: 4px; color: var(--ink-2); font-size: 1rem; font-weight: 600; }
+.me-people ul { margin: 0 0 18px; padding: 0; list-style: none; }
+.me-people li { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.me-people > p { color: var(--ink-2); }
+.me-people > p + .btn { margin-top: 14px; }
+.me-foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line-soft); color: var(--ink-2); font-size: 0.92rem; }
+.me-foot p { overflow-wrap: anywhere; }
+.me-foot .me-quiet { margin-right: 6px; padding: 0 6px 0 0; font-size: inherit; }
+.dc-dialog :is(h2, p) { overflow-wrap: anywhere; }
+.dc-dialog .dc-danger { border-color: var(--hard); color: var(--hard); }
+@media (max-width: 720px) {
+  .me-page { padding-top: 28px; }
+  section.me-person { padding: 18px 20px; }
+  section.me-person .me-acts { flex: 1 1 100%; }
+  section.me-person .btn { flex: 1 1 45%; }
+  section.me-person .me-edit { margin-left: -10px; } /* คำชิดซ้ายตรงกับข้างบน พื้นที่กดเท่าเดิม */
+}
+
+@media print { .dc-notice, .dc-dialog { display: none !important; } }
+
+/* หน้าความเป็นส่วนตัว: การ์ดละเรื่อง ย่อหน้าละความคิด */
+.privacy .card { margin-bottom: 18px; }
+.privacy h2 { font-size: 1.2rem; margin-bottom: 12px; }
+.privacy .card p { color: var(--ink-2); margin-bottom: 10px; }
+.privacy .card p:last-child { margin-bottom: 0; }
+.privacy .card a { color: var(--brand-ink); text-decoration: underline; }
+.privacy .section-head .privacy-date { color: var(--ink-3); font-size: 0.88rem; margin-top: 8px; }

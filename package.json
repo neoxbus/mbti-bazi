@@ -1,6 +1,6 @@
 {
   "name": "mbti-bazi-16x10",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "description": "เว็บไซต์ 16 MBTI x 10 ธาตุ (bazi)",
   "type": "module",
@@ -22,9 +22,20 @@
     "verify": "node scripts/verify-tengods.mjs",
     "shot": "node scripts/shot.mjs",
     "preview": "node scripts/serve.mjs",
-    "start": "node scripts/build.mjs && node scripts/serve.mjs"
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "check:member-store": "node --env-file-if-exists=.env.local scripts/test-member-store.mjs",
+    "check:member-api": "node scripts/test-member-api.mjs",
+    "check:member-page": "node scripts/test-member-page.mjs",
+    "db:apply": "node --env-file=.env.local scripts/db-apply.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }

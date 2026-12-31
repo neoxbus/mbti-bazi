@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { createConnection } from 'node:net';
 
 const CHROME = 'C:/Users/somsak/AppData/Local/hermes/tools/chromium-1208/chrome-win64/chrome.exe';
-const BASE = 'http://127.0.0.1:4173';
+const BASE = `http://127.0.0.1:${process.env.PORT || 4173}`;
 
 const port = 9950 + Math.floor(Math.random() * 40);
 const profile = mkdtempSync(join(tmpdir(), 'cany-ms-'));

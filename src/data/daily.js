@@ -3,6 +3,8 @@
 // เขียนเป็นเรื่องชวนลอง ไม่ใช่คำทำนายว่าวันนี้จะเกิดอะไร
 // รูปแบบ: [หัวข้อ, ข้อคิด, ลองวันนี้]
 import { STEMS } from './stems.js';
+import { ELEMENTS } from './elements.js';
+import { STEM_SIDE } from './coach/index.js';
 import { GENERATES, OVERCOMES } from './pairs.js';
 import { tenGod } from './tengods.js';
 
@@ -83,5 +85,6 @@ export function buildDaily() {
       map[me.key][day.key] = id;
     }
   }
-  return { gods, map };
+  const stems = Object.fromEntries(STEMS.map((s) => [s.key, { name: s.thai, hanzi: s.hanzi, color: ELEMENTS[s.element].cssVar, side: STEM_SIDE[s.key] }]));
+  return { gods, map, stems };
 }

@@ -7,6 +7,7 @@ import { zodiacArt } from './zodiac-art.js';
 import { stemArt } from '../badges/badge-art.js';
 import { renderChart } from './export-jpg.js';
 import { exportJpg } from '../bazi/jpg-kit.js';
+import { initSave, saveButton } from '../member/save.js';
 import {
   STAGES, PILLAR_SHORT, PILLAR_HAN, PALACE_TH, ROW_TH, SECTION_TH, FAMILY_TH, OTHER_TH, STAR_TABLE_TH, ACT_GROUP_TH, EXTRA, DIFFERENCES, TERMS, TABLE_STARS, NOTES,
 } from './text.js';
@@ -265,7 +266,7 @@ function render() {
       <div class="bz-tools" id="fcTools"><button type="button" class="btn" id="fcNew">${icon('rotateCcw')} กรอกข้อมูลใหม่</button></div></div>
     ${viewSwitch('/full-bazi-chart/')}
     ${c.nearTerm ? `<div class="note bz-near">${icon('alertCircle')} ${NOTES.near(f.knowTime)}</div>` : ''}
-    <div class="fc-save"><button type="button" class="btn btn-primary" id="fcJpg">บันทึก JPG</button>
+    <div class="fc-save"><button type="button" class="btn btn-primary" id="fcJpg">บันทึก JPG</button>${saveButton()}
       <p id="fcJpgNote" role="status">${JPG_NOTE}</p></div>
     <div class="fc-chart">
       <div class="fc-pillars">${PILLARS.map((k) => pillar(k, c.pillars[k])).join('')}</div>
@@ -335,3 +336,4 @@ $('fcResult').addEventListener('click', (e) => {
 
 birthForm.reset();
 birthForm.receive();
+initSave({ root: $('fcResult'), current: birthForm.current, carry: birthForm.carry });

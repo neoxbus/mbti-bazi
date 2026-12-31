@@ -10,6 +10,7 @@ import {
 import { zodiacArt } from '../fullchart/zodiac-art.js';
 import { stemArt, elementBadge } from '../badges/badge-art.js';
 import { exportJpg } from './jpg-kit.js';
+import { initSave, saveButton } from '../member/save.js';
 import { renderReading } from './reading-jpg.js';
 
 const D = window.__BZ__;
@@ -252,7 +253,7 @@ function draw() {
     ${live ? '' : `<div class="bz-tools"><button type="button" class="btn" id="bzNew">${icon('rotateCcw')} กรอกข้อมูลใหม่</button></div>`}
   </div>
   ${live ? '' : `${viewSwitch('/bazi-calculator/')}
-  <div class="fc-save"><button type="button" class="btn btn-primary" id="bzJpg">บันทึก JPG</button><p id="bzJpgNote" role="status">${JPG_NOTE}</p></div>`}
+  <div class="fc-save"><button type="button" class="btn btn-primary" id="bzJpg">บันทึก JPG</button>${saveButton()}<p id="bzJpgNote" role="status">${JPG_NOTE}</p></div>`}
   ${near ? `<div class="note bz-near">${icon('alertCircle')} ${near}</div>` : ''}
 
   <div class="card bz-me" ${color(stemEl(dm))}>
@@ -381,3 +382,4 @@ $('bzResult').addEventListener('keydown', (e) => {
 
 birthForm.reset();
 birthForm.receive();
+initSave({ root: $('bzResult'), current: birthForm.current, carry: birthForm.carry });

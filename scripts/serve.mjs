@@ -5,12 +5,16 @@ import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { networkInterfaces } from 'node:os';
+import { createApi } from './serve-api.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dist = join(__dirname, '..', 'dist');
 const PORT = Number(process.env.PORT || 4173);
+// MEMBER_FAKE=1 ใช้ฐานข้อมูลและ Google จำลอง ใครต่อถึงก็เข้าสู่ระบบได้ จึงเปิดเฉพาะเครื่องนี้
+const FAKE = process.env.MEMBER_FAKE === '1';
 // HOST=127.0.0.1 ถ้าต้องการให้เปิดได้เฉพาะเครื่องนี้ — ค่าเริ่มต้นเปิดให้ทั้งเครือข่ายภายในเข้าดูได้
-const HOST = process.env.HOST || '0.0.0.0';
+const HOST = FAKE ? '127.0.0.1' : process.env.HOST || '0.0.0.0';
+const api = createApi({ origin: `http://localhost:${PORT}`, fake: FAKE });
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -26,6 +30,7 @@ const MIME = {
 };
 
 createServer(async (req, res) => {
+  if (await api(req, res)) return;
   try {
     const url = new URL(req.url, 'http://localhost');
     let rel = decodeURIComponent(url.pathname);

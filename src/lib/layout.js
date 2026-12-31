@@ -29,7 +29,7 @@ const YEAR = new Date().getFullYear();
 
 // ช่องทางโซเชียลในส่วนท้าย — เพิ่มช่องทางใหม่ได้โดยเพิ่มบรรทัดในรายการนี้
 // icon คือชื่อไอคอนในชุด useAnimations (src/vendor/useanimations/icons.json)
-const SOCIALS = [
+export const SOCIALS = [
   { label: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/DestinyCode168' },
 ];
 const OG_IMAGE = `${SITE_URL}/assets/brand/destiny-code-banner.webp`;
@@ -56,6 +56,7 @@ const FOOT_KNOWLEDGE = [
   { href: '/knowledge/', label: 'ความรู้ทั้งหมด' },
   { href: '/tengods/', label: 'สิบเทพ' },
   { href: '/about/', label: 'ที่มา' },
+  { href: '/privacy/', label: 'ความเป็นส่วนตัว' },
 ];
 const navLink = (n, active) => (n.external
   ? `<a class="nav-ext" href="${n.href}" target="_blank" rel="noopener"><span data-day-element>${esc(n.label)}</span>${icon('externalLink')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a>`
@@ -65,10 +66,15 @@ const navLink = (n, active) => (n.external
 const CTA = { href: '/bazi-calculator/', label: 'ถอดรหัสปาจื้อ', key: 'bazi' };
 const ctaLink = (cls, active) => `<a class="nav-cta ${cls}" href="${CTA.href}"${active === CTA.key ? ' aria-current="page"' : ''}>${icon('explore')}${esc(CTA.label)}</a>`;
 
+// ปุ่มบัญชี — ซ่อนไว้ก่อนเสมอ src/member/member.js เป็นคนแสดงและใส่คำกับลิงก์ตามสถานะ
+// MEMBER_MODE: ไม่ตั้ง = hidden · ค่าที่ไม่รู้จัก = off
+export const MEMBER = ['on', 'hidden'].find((m) => m === (process.env.MEMBER_MODE || 'hidden')) ?? 'off';
+const accountLink = (cls) => `<a class="${cls}" href="/me/" data-account hidden>${icon('user')}<span data-account-label>ดวงของฉัน</span></a>`;
+
 export function layout({ title, description, active, body, scripts = '', bodyClass = '', head = '', crumbs = null }) {
   const pageTitle = title ? `${title} — ${SITE.section} | ${SITE.name}` : `${SITE.section} — ${SITE.name}`;
   return `<!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-member="${MEMBER}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -97,6 +103,7 @@ export function layout({ title, description, active, body, scripts = '', bodyCla
 <link rel="preload" href="/assets/fonts/ibm-plex-sans-thai-looped-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/member/member.css">
 ${head}</head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <header class="site-header">
@@ -110,6 +117,7 @@ ${head}</head>
       ${icon('searchToX', 'toggle')}
       <span class="search-btn-text">ค้นหา</span>
     </button>
+    ${accountLink('account-bar')}
     <button class="theme-btn" id="themeBtn" type="button" aria-label="สลับธีมสว่าง/มืด" title="สลับธีมสว่าง/มืด">
       <span class="icon-sun">${icon('sun')}</span>
       <span class="icon-moon">${icon('moon')}</span>
@@ -117,6 +125,7 @@ ${head}</head>
     <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="เปิดเมนู">${icon('menu2', 'toggle')}</button>
     <nav class="nav" id="siteNav">
       ${NAV.map((n) => navLink(n, active)).join('\n      ')}
+      ${accountLink('account-menu')}
       ${ctaLink('nav-cta--menu', active)}
     </nav>
   </div>
@@ -178,6 +187,7 @@ ${crumbs ? breadcrumb(crumbs) : ''}${body}
 <script src="/assets/app.js" defer></script>
 <script src="/assets/search-index.js" defer></script>
 <script src="/assets/search.js" defer></script>
+<script type="module" src="/assets/member/member.js"></script>
 ${scripts}
 </body>
 </html>`;

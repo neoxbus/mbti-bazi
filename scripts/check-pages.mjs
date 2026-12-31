@@ -11,7 +11,7 @@ import { dirname } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, '..', 'dist');
 const CHROME = 'C:/Users/somsak/AppData/Local/hermes/tools/chromium-1208/chrome-win64/chrome.exe';
-const BASE = 'http://127.0.0.1:4173';
+const BASE = `http://127.0.0.1:${process.env.PORT || 4173}`;
 const WIDTHS = [1440, 768, 390];
 const port = 9700 + Math.floor(Math.random() * 200);
 
@@ -129,7 +129,7 @@ all.push('/404.html');
 const sample = process.argv[2] === '--all'
   ? all
   : all.filter((u) => /^\/(mbti|stems)\/[a-z]+\/$/.test(u)).slice(0, 6)
-    .concat(['/', '/matrix/', '/mbti/', '/stems/', '/knowledge/', '/tengods/', '/about/', '/404.html']);
+    .concat(['/', '/matrix/', '/mbti/', '/stems/', '/knowledge/', '/tengods/', '/about/', '/privacy/', '/me/', '/404.html']);
 
 // จำกัดความกว้างที่ต้องการตรวจ: --all [--width=1440]
 const widthArg = process.argv.find((a) => a.startsWith('--width='));

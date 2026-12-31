@@ -1,6 +1,7 @@
 // HTML ของฟอร์มวันเกิด — พฤติกรรมอยู่ใน src/bazi/form.js
 import { esc } from './html.js';
 import { icon } from './icons.js';
+import { MEMBER } from './layout.js';
 import { PLACES, OTHER } from '../bazi/places.js';
 
 export const MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -49,5 +50,5 @@ export const birthFormHtml = ({ submitLabel, more = '' }) => `  <form class="bz-
 
     <div class="bz-error" id="bzError" role="alert"></div>
     <button class="btn btn-primary btn-lg bz-submit" type="submit">${submitLabel} ${icon('arrowRight')}</button>
-    <p class="bz-private">${icon('info')} คำนวณในเครื่องของคุณ ไม่ส่งวันเกิดไปไหน และไม่บันทึกไว้</p>${more}
+    <p class="bz-private">${icon('info')} คำนวณในเครื่องของคุณ ไม่ส่งวันเกิดไปไหน ${MEMBER === 'on' ? 'เว้นแต่คุณเข้าสู่ระบบแล้วกดเก็บดวงเอง' : 'และไม่บันทึกไว้'}</p>${more}
   </form>`;

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { createConnection } from 'node:net';
 
 const CHROME = 'C:/Users/somsak/AppData/Local/hermes/tools/chromium-1208/chrome-win64/chrome.exe';
-const BASE = 'http://127.0.0.1:4173';
+const BASE = `http://127.0.0.1:${process.env.PORT || 4173}`;
 
 // แปลงอาร์กิวเมนต์ให้ปลอดภัยจากการแปลงพาธของ MSYS — เช่น "/matrix/" อาจกลายเป็น
 // "C:/Users/.../git-2.53.0+3-win32-x64/matrix/" เมื่อผ่าน bash ของ Git

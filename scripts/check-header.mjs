@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { createConnection } from 'node:net';
 
 const CHROME = 'C:/Users/somsak/AppData/Local/hermes/tools/chromium-1208/chrome-win64/chrome.exe';
-const BASE = 'http://127.0.0.1:4173';
+const BASE = `http://127.0.0.1:${process.env.PORT || 4173}`;
 const WIDTHS = [1440, 1280, 1110, 1100, 1024, 960, 900, 860, 820, 768, 640, 480, 390];
 
 const port = 9600 + Math.floor(Math.random() * 90);

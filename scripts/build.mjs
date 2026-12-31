@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { TYPES } from '../src/data/mbti.js';
 import { STEMS } from '../src/data/stems.js';
 import { ALL_PAIRS } from '../src/data/pairs.js';
-import { layout, SITE_URL } from '../src/lib/layout.js';
+import { layout, MEMBER, SITE_URL } from '../src/lib/layout.js';
 import { baziCalculatorPage } from '../src/lib/bazi-page.js';
 import { fullChartPage } from '../src/lib/full-chart-page.js';
+import { mePage, privacyPage, RESTORE_WINDOW } from '../src/lib/member-pages.js';
 import { iconsJs } from '../src/lib/icons.js';
 import { searchIndexJs } from '../src/lib/search-index.js';
 import {
@@ -55,6 +56,12 @@ function seo(relPath) {
 function page(relPath, opts) {
   write(relPath, layout(opts));
   sitemap.push(seo(relPath));
+}
+
+// เปิดให้ทุกคนใช้ระบบสมาชิกก่อนบอกระยะสำรองข้อมูลจริงไม่ได้ ต้องหยุดก่อนลบ dist
+if (MEMBER === 'on' && !RESTORE_WINDOW) {
+  console.error('ยังเปิด MEMBER_MODE=on ไม่ได้: หน้าความเป็นส่วนตัวยังไม่บอกระยะเก็บสำรองข้อมูล ให้ตั้ง RESTORE_WINDOW ใน src/lib/member-pages.js ตามค่า History window ใน Neon Console (Settings > Postgres) ก่อน');
+  process.exit(1);
 }
 
 // ---------- ล้างโฟลเดอร์ผลลัพธ์ ----------
@@ -197,6 +204,22 @@ for (const p of ALL_PAIRS) {
   });
 }
 
+// ---------- ความเป็นส่วนตัว ----------
+page('privacy/index.html', {
+  title: 'ความเป็นส่วนตัว',
+  description: 'เว็บนี้เก็บข้อมูลอะไร เก็บไว้ทำไม อยู่ที่ไหน และลบได้อย่างไร',
+  crumbs: [{ label: 'ความเป็นส่วนตัว' }],
+  ...privacyPage(),
+});
+
+// ---------- ดวงของฉัน ----------
+// หน้าส่วนตัว: noindex และใช้ write จึงไม่อยู่ใน sitemap
+write('me/index.html', layout({
+  title: 'ดวงของฉัน',
+  description: 'ข้อคิดของวันนี้จากธาตุประจำตัวของคุณ และดวงที่คุณเก็บไว้',
+  ...mePage(),
+}));
+
 // ---------- 404 ----------
 write(
   '404.html',
@@ -222,6 +245,7 @@ cpSync(join(root, 'src/client/search.js'), join(dist, 'assets/search.js'));
 
 cpSync(join(root, 'src/bazi'), join(dist, 'assets/bazi'), { recursive: true });
 cpSync(join(root, 'src/fullchart'), join(dist, 'assets/fullchart'), { recursive: true });
+cpSync(join(root, 'src/member'), join(dist, 'assets/member'), { recursive: true });
 mkdirSync(join(dist, 'assets/vendor'), { recursive: true });
 cpSync(join(root, 'src/vendor/lunar-javascript/lunar.js'), join(dist, 'assets/vendor/lunar.js'));
 cpSync(join(root, 'src/vendor/lunar-javascript/LICENSE'), join(dist, 'assets/vendor/lunar.LICENSE.txt'));
@@ -256,7 +280,7 @@ writeFileSync(join(dist, 'assets/favicon.svg'), favicon, 'utf8');
 // robots — ชี้ sitemap ด้วย URL แบบเต็มตามมาตรฐาน (ต้องเป็น absolute URL)
 writeFileSync(
   join(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${siteUrl}/sitemap.xml\n`,
   'utf8'
 );
 

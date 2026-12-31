@@ -18,11 +18,13 @@ async function until(fn, what, ms = 20000) {
   throw new Error(`รอนานเกินไป: ${what}`);
 }
 
-export async function openBrowser() {
+// env: ตัวแปรเพิ่มให้ serve.mjs เช่น { MEMBER_FAKE: '1' }
+export async function openBrowser({ env = {} } = {}) {
   const port = 9300 + Math.floor(Math.random() * 300);
   const web = port + 1000;
-  const base = `http://127.0.0.1:${web}`;
-  const server = spawn(process.execPath, [join(HERE, 'serve.mjs')], { env: { ...process.env, PORT: String(web), HOST: '127.0.0.1' }, stdio: 'ignore' });
+  // โหมดสมาชิกจำลองใช้ origin เป็น localhost หน้าเว็บต้องเปิดด้วยชื่อเดียวกัน ไม่งั้น cookie และ Origin ไม่ตรง
+  const base = `http://${env.MEMBER_FAKE === '1' ? 'localhost' : '127.0.0.1'}:${web}`;
+  const server = spawn(process.execPath, [join(HERE, 'serve.mjs')], { env: { ...process.env, ...env, PORT: String(web), HOST: '127.0.0.1' }, stdio: 'ignore' });
   const profile = mkdtempSync(join(tmpdir(), 'fullchart-'));
   const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars', '--disable-extensions'], { stdio: 'ignore' });
@@ -39,10 +41,12 @@ export async function openBrowser() {
     await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
     const waiting = new Map();
     const errors = [];
+    const urls = [];
     let id = 0;
     ws.onmessage = (m) => {
       const d = JSON.parse(m.data);
       if (d.id) { waiting.get(d.id)?.(d); waiting.delete(d.id); }
+      if (d.method === 'Network.requestWillBeSent') urls.push(d.params.request.url);
       if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
       if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map((a) => a.value ?? a.description).join(' '));
     };
@@ -57,6 +61,13 @@ export async function openBrowser() {
     };
     return {
       base, errors, run, close,
+      // เริ่มจด URL ทุกคำขอ รวมที่ถูกพาไปต่อ คืนรายการที่เพิ่มขึ้นเรื่อย ๆ
+      async watchUrls() { await send('Network.enable'); return urls; },
+      // รันโค้ดก่อนสคริปต์ของหน้าในทุกหน้าที่เปิดต่อจากนี้ คืนฟังก์ชันยกเลิก
+      async early(code) {
+        const { result } = await send('Page.addScriptToEvaluateOnNewDocument', { source: code });
+        return () => send('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
+      },
       async open(path, width = 1280, { theme = 'dark', height = 900 } = {}) {
         await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });

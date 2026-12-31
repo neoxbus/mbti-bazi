@@ -8,7 +8,7 @@ import { createConnection } from 'node:net';
 import { fillForm } from './browser.mjs';
 
 const CHROME = 'C:/Users/somsak/AppData/Local/hermes/tools/chromium-1208/chrome-win64/chrome.exe';
-const BASE = 'http://127.0.0.1:4173';
+const BASE = `http://127.0.0.1:${process.env.PORT || 4173}`;
 const PAGES = [
   '/', '/bazi-calculator/', '/full-bazi-chart/', '/matrix/', '/pair/intj-xin/', '/pair/esfp-gui/', '/mbti/intj/', '/mbti/isfp/',
   '/stems/jia/', '/stems/gui/', '/knowledge/', '/tengods/', '/about/', '/404.html',

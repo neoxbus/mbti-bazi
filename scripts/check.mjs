@@ -33,7 +33,7 @@ for (const file of htmlFiles) {
 
   // 1) โครงสร้างพื้นฐาน
   if (!html.includes('<!DOCTYPE html>')) problems.push(`${page}: ไม่มี DOCTYPE`);
-  if (!/<html lang="th">/.test(html)) problems.push(`${page}: ไม่ได้ตั้ง lang="th"`);
+  if (!/<html lang="th"[ >]/.test(html)) problems.push(`${page}: ไม่ได้ตั้ง lang="th"`);
   if (!/<meta name="viewport"/.test(html)) problems.push(`${page}: ไม่มี viewport meta`);
   if (!/<title>[^<]+<\/title>/.test(html)) problems.push(`${page}: ไม่มี title`);
   if (!/<meta name="description" content="[^"]+"/.test(html)) problems.push(`${page}: ไม่มี description`);

@@ -1,5 +1,5 @@
 import { esc, scoreRing, scoreBar } from '../lib/html.js';
-import { brandLink, CALENDAR } from '../lib/layout.js';
+import { brandLink, CALENDAR, MEMBER } from '../lib/layout.js';
 import { elementRing } from '../lib/ring.js';
 import { TYPES, GROUPS } from '../data/mbti.js';
 import { STEMS } from '../data/stems.js';
@@ -9,6 +9,7 @@ import { tenGod, TEN_GODS } from '../data/tengods.js';
 import { TEN_GOD_GUIDE, TEN_GOD_FAQ } from '../data/tengods-guide.js';
 import { TYPE_SIDE, STEM_SIDE } from '../data/coach/index.js';
 import { buildDaily } from '../data/daily.js';
+import { thoughtOf, watchDay } from '../member/daily.js';
 import { icon } from './icons.js';
 import { stemBadge, elementBadge } from '../badges/badge-art.js';
 import { KNOWLEDGE, POSTS } from '../data/knowledge.js';
@@ -246,7 +247,7 @@ export function homePage() {
     </div>
     <div class="bz-promo-act">
       <a class="btn btn-primary btn-lg" href="/bazi-calculator/">ถอดรหัสปาจื้อของคุณ ${icon('arrowRight')}</a>
-      <span class="bz-promo-note">คำนวณในเครื่องของคุณ ไม่เก็บวันเกิด</span>
+      <span class="bz-promo-note">คำนวณในเครื่องของคุณ ไม่เก็บวันเกิด${MEMBER === 'on' ? ' เว้นแต่คุณเข้าสู่ระบบแล้วกดเก็บดวงเอง' : ''}</span>
       <a class="bz-promo-cal" href="${CALENDAR.url}" target="_blank" rel="noopener">ดูฤกษ์วันนี้ใน${CALENDAR.label} ${icon('arrowRight')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a>
     </div>
   </div>
@@ -287,10 +288,9 @@ export function homePage() {
 
   const scripts = `<script>window.__PAIRS__ = ${JSON.stringify(pairData)};
 window.__BAZI__ = ${baziClient()};
-window.__DAILY__ = ${JSON.stringify({
-    ...buildDaily(),
-    stems: Object.fromEntries(STEMS.map((s) => [s.key, { name: s.thai, hanzi: s.hanzi, color: ELEMENTS[s.element].cssVar, side: STEM_SIDE[s.key] }])),
-  })};</script>`;
+window.__THOUGHT__ = ${thoughtOf};
+window.__WATCH_DAY__ = ${watchDay};
+window.__DAILY__ = ${JSON.stringify(buildDaily())};</script>`;
 
   return { body, scripts };
 }

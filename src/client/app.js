@@ -151,11 +151,17 @@
   var daily = (function () {
     var D = window.__DAILY__;
     var body = document.getElementById('dailyBody');
-    if (!D || !body || !window.__BAZI__) return null;
+    if (!D || !body || !window.__BAZI__ || !window.__THOUGHT__) return null;
     var KEY = 'myElement';
-    var DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-    var MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
-    var shownDay = '';
+    var shown = '';
+
+    // สมาชิกดูข้อคิดจากดวงที่เก็บไว้ที่ /me/ แทน จะได้ไม่เห็นธาตุสองค่าที่ไม่ตรงกัน
+    // เงื่อนไขเดียวกับ visible() และ signedIn() ใน src/member/api.js ซึ่งไฟล์นี้ import ไม่ได้
+    function isMember() {
+      if (!/(?:^|;\s*)dc_in=1/.test(document.cookie)) return false;
+      var mode = document.documentElement.getAttribute('data-member');
+      try { return mode === 'on' || (mode === 'hidden' && localStorage.getItem('dcMember') === '1'); } catch (e) { return false; }
+    }
 
     function load() {
       try {
@@ -174,49 +180,38 @@
       render();
     }
 
-    // ศาสตร์ปาจื้อเริ่มวันใหม่ตอน 23:00 น. — ใช้เวลาในเครื่องของผู้ใช้
-    function today() {
-      var n = new Date();
-      var d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 23 ? 1 : 0));
-      var pad = function (x) { return (x < 10 ? '0' : '') + x; };
-      var iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-      return {
-        iso: iso,
-        late: n.getHours() >= 23,
-        stem: window.__BAZI__(iso).stemKey,
-        // วันธาตุเดิมวนมาทุก 10 วัน รอบถัดไปจึงเลื่อนไปข้อคิดชุดถัดไป
-        round: Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 / 10) % 3,
-        label: 'วัน' + DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543),
-      };
+    function today(me) {
+      return window.__THOUGHT__({ meStem: me && me.s, now: new Date(), data: D, stemOfDay: function (iso) { return window.__BAZI__(iso).stemKey; } });
     }
-    function thoughtFor(stem, day) {
-      var god = D.gods[D.map[stem][day.stem]];
-      var it = god.items[day.round];
-      return { god: god, title: it[0], text: it[1], tryThis: it[2] };
-    }
+    // เปลี่ยนเมื่อขึ้นวันใหม่ หรือเข้าและออกจากระบบ
+    function stateOf(day) { return day.dateLabel + day.late + isMember(); }
     function stemName(key) {
       var s = D.stems[key];
       return '<span class="daily-stem" style="color:' + s.color + '">' + esc(s.name) + ' <span lang="zh">' + s.hanzi + '</span></span>';
     }
 
     function render() {
-      var day = today();
       var me = load();
-      shownDay = day.iso + day.late;
-      var head = '<p class="daily-date">' + esc(day.label) + ' · วันของ ' + stemName(day.stem) +
+      var day = today(me);
+      shown = stateOf(day);
+      var head = '<p class="daily-date">' + esc(day.dateLabel) + ' · วันของ ' + stemName(day.dayStem) +
         (day.late ? ' <span class="daily-late">(ปาจื้อนับเป็นวันใหม่ตั้งแต่ 23:00 น.)</span>' : '') + '</p>';
+      if (isMember()) {
+        body.innerHTML = head + '<p class="daily-go"><a class="btn btn-primary" href="/me/">ดูวันนี้ของคุณ ' + icon('arrowRight') + '</a></p>';
+        return;
+      }
       if (!me) {
         body.innerHTML = head +
           '<p class="daily-empty">เลือก MBTI และธาตุประจำตัวด้านล่าง แล้วกด "จำไว้" เพื่อกลับมาดูข้อคิดใหม่ได้ทุกวัน</p>';
         return;
       }
-      var t = thoughtFor(me.s, day);
+      var god = D.gods[D.map[me.s][day.dayStem]];
       body.innerHTML = head +
         '<div class="daily-grid"><div>' +
-          '<h3>' + esc(t.title) + '</h3>' +
-          '<p>' + esc(t.text) + '</p>' +
-          '<p class="daily-why">วันนี้ชวนคุณเรื่อง' + esc(t.god.theme) + ' เพราะธาตุของวันเป็น <a href="/tengods/">' + esc(t.god.name) + ' (' + t.god.hanzi + ')</a> ของคุณ</p>' +
-        '</div><div class="daily-try"><b>ลองวันนี้</b><p>' + esc(t.tryThis) + '</p></div></div>' +
+          '<h3>' + esc(day.title) + '</h3>' +
+          '<p>' + esc(day.text) + '</p>' +
+          '<p class="daily-why">วันนี้ชวนคุณเรื่อง' + esc(day.theme) + ' เพราะธาตุของวันเป็น <a href="/tengods/">' + esc(god.name) + ' (' + god.hanzi + ')</a> ของคุณ</p>' +
+        '</div><div class="daily-try"><b>ลองวันนี้</b><p>' + esc(day.tryThis) + '</p></div></div>' +
         '<p class="daily-me">คุณคือ ' + esc(me.t) + ' · ' + stemName(me.s) +
           ' <a href="/pair/' + me.t.toLowerCase() + '-' + me.s + '/">อ่านตัวตนของคุณ ' + icon('arrowRight') + '</a>' +
           ' <button type="button" id="dailyForget">ลืมข้อมูลนี้</button></p>';
@@ -226,13 +221,15 @@
       if (e.target && e.target.id === 'dailyForget') forget();
     });
     // เปิดหน้าค้างไว้ข้ามวัน แล้วกลับมาดู ต้องได้ของวันใหม่
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) return;
-      var d = today();
-      if (d.iso + d.late !== shownDay) render();
+    function refresh() { if (stateOf(today()) !== shown) render(); }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    window.__WATCH_DAY__(refresh);
+    // กดย้อนกลับมาเจอหน้าที่เบราว์เซอร์จำไว้ อาจเข้าหรือออกจากระบบไปแล้ว
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) refresh();
     });
     render();
-    return { save: save, isMine: function (t, s) { var m = load(); return !!m && m.t === t && m.s === s; } };
+    return { save: save, canSave: function (t, s) { var m = load(); return !isMember() && !(m && m.t === t && m.s === s); } };
   })();
 
   // ---------- เครื่องมือหา "ธาตุประจำตัว" ----------
@@ -294,7 +291,7 @@
           '<a class="btn btn-primary" href="' + esc(p.url) + '">อ่านตัวตนนี้แบบเต็ม ' + icon('arrowRight') + '</a>' +
           '<button class="btn" type="button" id="copyResult">คัดลอกลิงก์เพื่อส่งให้เพื่อน</button>' +
           '</p>' +
-          (daily && !daily.isMine(state.type, state.stem)
+          (daily && daily.canSave(state.type, state.stem)
             ? '<p class="daily-save"><button class="btn" type="button" id="saveMine">นี่คือฉัน จำไว้</button>' +
               '<span>กลับมาดูข้อคิดใหม่ได้ทุกวัน จำไว้ในเครื่องนี้เท่านั้น ไม่เก็บวันเกิด</span></p>'
             : '') +
