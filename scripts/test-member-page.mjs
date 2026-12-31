@@ -103,6 +103,11 @@ try {
   const main = privacy.slice(privacy.indexOf('<main'), privacy.indexOf('</main>'));
   check('หน้านโยบาย: ไม่มีอีเมล มีเพจ Facebook วันที่ปรับปรุง และอยู่ใน sitemap', [main.length > 0, /[\w.+-]+@[\w-]+\.\w+|mailto:/.test(privacy), main.includes('href="https://www.facebook.com/DestinyCode168"'), /อัปเดตล่าสุด \d{1,2} \S+ 25\d\d/.test(main), readText('dist/sitemap.xml').includes('/privacy/</loc>')], [true, false, true, true, true]);
 
+  check('ทุกหน้ามีลิงก์ /terms/ ท้ายเว็บ', pages.filter((f) => !footerOf(readText(join('dist', f))).includes('href="/terms/"')), []);
+  const terms = readText('dist/terms/index.html');
+  const termsMain = terms.slice(terms.indexOf('<main'), terms.indexOf('</main>'));
+  check('หน้าข้อกำหนด: ไม่มีอีเมล มีเพจ Facebook ลิงก์ความเป็นส่วนตัว วันที่ปรับปรุง และอยู่ใน sitemap', [termsMain.length > 0, /[\w.+-]+@[\w-]+\.\w+|mailto:/.test(terms), termsMain.includes('href="https://www.facebook.com/DestinyCode168"'), termsMain.includes('href="/privacy/"'), /อัปเดตล่าสุด \d{1,2} \S+ 25\d\d/.test(termsMain), readText('dist/sitemap.xml').includes('/terms/</loc>')], [true, false, true, true, true, true]);
+
   check('robots.txt ไม่ให้เก็บ /api/', readText('dist/robots.txt').split('\n').slice(0, 3), ['User-agent: *', 'Allow: /', 'Disallow: /api/']);
 
   // ข้อความตาม MEMBER_MODE ตอน build: สร้างจากฟังก์ชันใน process ลูก ไม่ build dist ใหม่
@@ -157,6 +162,9 @@ try {
     await b.open('/privacy/', width, { theme });
     check(`/privacy/ ${width} ${theme}: ไม่ล้น มีหัวข้อ`, await b.run(`return [${FITS}, document.querySelectorAll('h1').length, document.querySelectorAll('.privacy h2').length >= 7]`), [true, 1, true]);
     if (process.env.SHOTS) await b.shot(`${process.env.SHOTS}/privacy-${width}-${theme}.png`, true);
+    await b.open('/terms/', width, { theme });
+    check(`/terms/ ${width} ${theme}: ไม่ล้น มีหัวข้อ`, await b.run(`return [${FITS}, document.querySelectorAll('h1').length, document.querySelectorAll('.privacy h2').length >= 9]`), [true, 1, true]);
+    if (process.env.SHOTS) await b.shot(`${process.env.SHOTS}/terms-${width}-${theme}.png`, true);
   }
 
   // ---------- คนทั่วไป ----------

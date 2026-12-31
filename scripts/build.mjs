@@ -9,7 +9,7 @@ import { ALL_PAIRS } from '../src/data/pairs.js';
 import { layout, MEMBER, SITE_URL } from '../src/lib/layout.js';
 import { baziCalculatorPage } from '../src/lib/bazi-page.js';
 import { fullChartPage } from '../src/lib/full-chart-page.js';
-import { mePage, privacyPage, RESTORE_WINDOW } from '../src/lib/member-pages.js';
+import { mePage, privacyPage, RESTORE_WINDOW, termsPage } from '../src/lib/member-pages.js';
 import { iconsJs } from '../src/lib/icons.js';
 import { searchIndexJs } from '../src/lib/search-index.js';
 import {
@@ -210,6 +210,14 @@ page('privacy/index.html', {
   description: 'เว็บนี้เก็บข้อมูลอะไร เก็บไว้ทำไม อยู่ที่ไหน และลบได้อย่างไร',
   crumbs: [{ label: 'ความเป็นส่วนตัว' }],
   ...privacyPage(),
+});
+
+// ---------- ข้อกำหนดการใช้งาน ----------
+page('terms/index.html', {
+  title: 'ข้อกำหนดการใช้งาน',
+  description: 'ข้อตกลงในการใช้เว็บ คำอ่านดวง บัญชีสมาชิก และดวงที่เก็บไว้',
+  crumbs: [{ label: 'ข้อกำหนดการใช้งาน' }],
+  ...termsPage(),
 });
 
 // ---------- ดวงของฉัน ----------

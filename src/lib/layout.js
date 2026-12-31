@@ -57,6 +57,7 @@ const FOOT_KNOWLEDGE = [
   { href: '/tengods/', label: 'สิบเทพ' },
   { href: '/about/', label: 'ที่มา' },
   { href: '/privacy/', label: 'ความเป็นส่วนตัว' },
+  { href: '/terms/', label: 'ข้อกำหนดการใช้งาน' },
 ];
 const navLink = (n, active) => (n.external
   ? `<a class="nav-ext" href="${n.href}" target="_blank" rel="noopener"><span data-day-element>${esc(n.label)}</span>${icon('externalLink')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a>`
