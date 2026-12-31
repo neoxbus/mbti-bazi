@@ -54,6 +54,16 @@
       ]
     }
   ],
+  "rewrites": [
+    {
+      "source": "/calendar/",
+      "destination": "https://chinese-calendar-pied.vercel.app/"
+    },
+    {
+      "source": "/calendar/:path*",
+      "destination": "https://chinese-calendar-pied.vercel.app/:path*"
+    }
+  ],
   "redirects": [
     {
       "source": "/elements/",
