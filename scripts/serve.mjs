@@ -31,6 +31,12 @@ const MIME = {
 
 createServer(async (req, res) => {
   if (await api(req, res)) return;
+  // บนเว็บจริง vercel.json ดึงปฏิทินมาจากอีกเว็บ ในเครื่องแสดงหน้าแทนที่บอกค่าที่ปฏิทินจะได้
+  if (/^\/calendar\/(\?|$)/.test(req.url)) {
+    res.writeHead(200, { 'Content-Type': MIME['.html'] });
+    res.end('<!doctype html><html lang="th"><meta charset="utf-8"><title>ปฏิทิน (จำลอง)</title><h1>ปฏิทิน (จำลองในเครื่อง)</h1><p id="birthday"></p><script>document.getElementById("birthday").textContent = localStorage.getItem("birthday") || "ไม่มีวันเกิด"</script>');
+    return;
+  }
   try {
     const url = new URL(req.url, 'http://localhost');
     let rel = decodeURIComponent(url.pathname);

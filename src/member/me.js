@@ -1,15 +1,15 @@
 // หน้า /me/ ดวงของฉัน: วันนี้ของคุณ ดวงที่เก็บไว้ และบัญชี
 import { STEM_KEYS, chartOf } from '../bazi/engine.js';
 import { call, signedIn, visible } from './api.js';
-import { RELATIONS, chartInput, fromSaved } from './birth.js';
+import { RELATIONS, calendarBirth, chartInput, fromSaved } from './birth.js';
 import { thoughtOf, watchDay } from './daily.js';
-import { CARRY, clearHandoff, takeSave } from './handoff.js';
+import { CARRY, clearCalendar, clearHandoff, otherCalendar, putCalendar, takeSave } from './handoff.js';
 import { drawAccount, noDialog, notice, openDialog, signIn } from './member.js';
 import { editDialog } from './save.js';
 
 const D = window.__DAILY__;
 const root = document.getElementById('me');
-const CALC = '/bazi-calculator/', FULL = '/full-bazi-chart/';
+const CALC = '/bazi-calculator/', FULL = '/full-bazi-chart/', CALENDAR = '/calendar/';
 const EXPIRED = 'คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้งนะ';
 const UNSURE = 'คุณออกจากระบบแล้ว และเราไม่รู้ว่าลบบัญชีสำเร็จไหม เข้าสู่ระบบด้วยบัญชีเดิมเพื่อตรวจดูนะ ถ้าดวงที่เคยเก็บไว้ไม่อยู่แล้ว แปลว่าลบสำเร็จ';
 const GAP = 5000; // ถามข้อมูลใหม่ห่างกันอย่างน้อยเท่านี้ (มิลลิวินาที)
@@ -107,6 +107,59 @@ function openChart(person, path) {
   window.location.assign(path);
 }
 
+// ลิงก์จริงที่เปิดแท็บใหม่ ตัวกันหน้าต่างเด้งจึงไม่บล็อก
+function calendarLink(text, className, onclick) {
+  const node = link(CALENDAR, text, className);
+  node.append(el('span', { className: 'visually-hidden' }, ' (เปิดในแท็บใหม่)'));
+  return Object.assign(node, { target: '_blank', rel: 'noopener', onclick });
+}
+
+// ออกจากระบบในแท็บอื่นไปแล้ว: ไม่ฝากวันเกิดทิ้งไว้
+function leftCalendar(e) {
+  if (signedIn()) return false;
+  e.preventDefault();
+  document.querySelector('dialog[open]')?.close();
+  signedOut();
+  return true;
+}
+
+function sendToCalendar(value) {
+  if (!putCalendar(value)) notice('เบราว์เซอร์นี้ไม่ให้ฝากวันเกิดไว้ ต้องกรอกวันเกิดในปฏิทินเองนะ');
+}
+
+// ผู้ใช้กรอกวันเกิดอื่นไว้ในปฏิทิน ถามก่อนแทนที่
+function askReplace(e, value, other) {
+  if (noDialog('ปฏิทินจะใช้วันเกิดที่คุณกรอกไว้เดิม ถ้าอยากใช้ดวงของคุณ กด "ลบ" ในปฏิทินก่อนนะ')) return;
+  e.preventDefault();
+  const from = e.currentTarget;
+  const dialog = openDialog('<h2 id="dcTitle">ในปฏิทินมีวันเกิดอื่นอยู่</h2><p></p><div class="dc-actions"></div>');
+  const [year, month, day] = other.split('-').map(Number);
+  dialog.querySelector('p').textContent = `ปฏิทินจำวันเกิด ${day}/${month}/${year + 543} ไว้ ถ้าใช้ดวงของคุณ วันเกิดนั้นจะถูกแทนที่`;
+  const close = () => setTimeout(() => dialog.close(), 0); // ปิดหลังลิงก์ทำงานแล้ว
+  const cancel = button('ยกเลิก', () => dialog.close());
+  dialog.querySelector('.dc-actions').append(
+    calendarLink('ใช้ดวงของฉัน', 'btn btn-primary', (click) => {
+      if (leftCalendar(click)) return;
+      sendToCalendar(value);
+      close();
+    }),
+    calendarLink('ใช้วันเกิดเดิม', 'btn', close), cancel);
+  cancel.focus();
+  dialog.addEventListener('close', () => from.focus());
+}
+
+// ปุ่มปฏิทินของดวงตัวเอง · note: เหตุที่ส่งวันเกิดไปไม่ครบ
+function calendarOf(person) {
+  const sent = calendarBirth(person.birth);
+  if (!sent) return { act: calendarLink('เปิดปฏิทิน', 'btn'), note: 'ปฏิทินคำนวณดวงนี้ได้ไม่ตรงกับที่นี่ จึงไม่ส่งวันเกิดไปให้' };
+  const act = calendarLink('ดูปฏิทินของฉัน', 'btn', (e) => {
+    if (leftCalendar(e)) return;
+    const other = otherCalendar(sent.value);
+    if (other) askReplace(e, sent.value, other); else sendToCalendar(sent.value);
+  });
+  return { act, note: sent.timeless && 'ปฏิทินดูจากวันเกิดโดยไม่ใช้เวลาเกิด เพราะคำนวณเวลาต่างจากที่นี่' };
+}
+
 function personBox(person) {
   const act = (text, run, className) => {
     const node = button(text, run, className);
@@ -118,6 +171,7 @@ function personBox(person) {
   if (stem) about.push(stemName(stem));
   about.push(person.mbti);
   const canOpen = chartInput(person.birth);
+  const calendar = person.self && canOpen && calendarOf(person);
   const views = person.self ? [['คำอ่าน', CALC], ['ผังเต็ม', FULL]] : [['ดูดวง', CALC]];
 
   const box = el(person.self ? 'section' : 'li', { className: 'me-person' });
@@ -128,9 +182,11 @@ function personBox(person) {
   box.append(
     el('div', { className: 'me-who' }, name,
       el('p', {}, ...about.filter(Boolean).flatMap((part, i) => (i ? [' · ', part] : [part]))),
-      ...(canOpen ? [] : [el('p', { className: 'me-lost' }, 'ไม่มีเมืองที่เก็บไว้ในรายการแล้ว จึงเปิดดวงนี้ไม่ได้ ลบดวงนี้แล้วเก็บใหม่อีกครั้งนะ')])),
+      ...(canOpen ? [] : [el('p', { className: 'me-lost' }, 'ไม่มีเมืองที่เก็บไว้ในรายการแล้ว จึงเปิดดวงนี้ไม่ได้ ลบดวงนี้แล้วเก็บใหม่อีกครั้งนะ')]),
+      ...(calendar?.note ? [el('p', { className: 'me-cal' }, calendar.note)] : [])),
     el('div', { className: 'me-acts' },
       ...(canOpen ? views.map(([text, path], i) => act(text, () => openChart(person, path), person.self && !i ? 'btn btn-primary' : 'btn')) : []),
+      ...(calendar ? [calendar.act] : []),
       Object.assign(act('แก้ไข', () => edit(person), 'me-quiet me-edit'), { id: `edit-${person.id}` }),
       act('ลบ', (e) => remove(person, e.currentTarget), 'me-quiet')));
   return box;
@@ -263,7 +319,7 @@ async function removeAccount(e) {
       return unsure ? 'unknown' : 'failed';
     },
   });
-  if (result === 'gone') window.location.replace('/');
+  if (result === 'gone') { clearCalendar(); window.location.replace('/'); }
   else if (result === 'out') signedOut('ยังไม่ได้ลบบัญชี ');
   else if (result === 'changed') {
     account = current;
@@ -283,7 +339,7 @@ async function logOut(e) {
   if (from.getAttribute('aria-disabled') === 'true') return;
   from.setAttribute('aria-disabled', 'true');
   const { status } = await call('POST', '/api/auth/logout/');
-  if (status === 204) { window.location.replace('/'); return; }
+  if (status === 204) { clearCalendar(); window.location.replace('/'); return; }
   from.removeAttribute('aria-disabled');
   notice('ตอนนี้ยังออกจากระบบไม่ได้ ลองใหม่อีกครั้งนะ');
 }
@@ -297,6 +353,7 @@ const drawFoot = () => el('section', { className: 'me-foot' },
 function draw() {
   const { self } = account;
   today = null;
+  clearCalendar(self ? calendarBirth(self.birth)?.value : undefined); // ดวงของบัญชีก่อนหรือดวงที่ลบไปแล้วต้องไม่ค้างในปฏิทิน
   // มีดวงแต่หาเมืองไม่พบ: คิดธาตุไม่ได้ กล่องของดวงนั้นบอกเองว่าต้องทำอะไร
   show(...(self && !stemOf(self) ? [] : [drawToday()]), ...(self ? [personBox(self)] : []), drawPeople(), drawFoot());
 }
@@ -309,6 +366,7 @@ function closed() {
 // why: เหตุที่ต้องเข้าสู่ระบบใหม่ (ถ้ามี)
 function invite(why) {
   account = null;
+  clearCalendar();
   drawAccount();
   show(el('section', { className: 'daily' },
     ...(why ? [el('p', { className: 'me-why', role: 'alert' }, why)] : []),

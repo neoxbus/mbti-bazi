@@ -32,3 +32,39 @@ export function clearHandoff() {
   takeRefill();
   try { for (const key of [CARRY, SAVE]) sessionStorage.removeItem(key); } catch { /* ที่เก็บถูกปิด */ }
 }
+
+/* ---------- วันเกิดในปฏิทิน (/calendar/ อยู่ที่อยู่เดียวกัน จึงใช้ localStorage ร่วมกัน) ---------- */
+
+const BIRTHDAY = 'birthday'; // ช่องที่ปฏิทินอ่านและเขียนเอง
+const OURS = 'dcCal'; // สำเนาของค่าที่เราฝาก ถ้าไม่ตรงกับ birthday แปลว่าผู้ใช้กรอกเอง
+
+// ที่เก็บถูกปิด: คืน false ปฏิทินยังเปิดได้แต่ต้องกรอกเอง
+export function putCalendar(value) {
+  try {
+    if (localStorage.getItem(BIRTHDAY) === value) return true; // อาจเป็นค่าที่ผู้ใช้กรอกเอง ไม่จดว่าเป็นของเรา
+    localStorage.setItem(OURS, value);
+    localStorage.setItem(BIRTHDAY, value);
+    return true;
+  } catch { return false; }
+}
+
+// วันเกิดที่ผู้ใช้กรอกเองในปฏิทินและต่างจาก value คืนวันที่ หรือ null ถ้าไม่มี
+export function otherCalendar(value) {
+  try {
+    const now = localStorage.getItem(BIRTHDAY);
+    return !now || now === value || now === localStorage.getItem(OURS) ? null : JSON.parse(now).date || null;
+  } catch { return null; }
+}
+
+// ลบวันเกิดที่เราฝากไว้ เว้นแต่ยังเป็นค่า keep (true = ค่าไหนก็ได้) · ไม่แตะค่าที่ผู้ใช้กรอกเอง
+// ผู้ใช้แก้หรือลบในปฏิทินไปแล้ว: สำเนาของเราไม่มีประโยชน์ ลบเสมอ
+export function clearCalendar(keep) {
+  try {
+    const ours = localStorage.getItem(OURS);
+    if (ours === null) return;
+    const inPlace = localStorage.getItem(BIRTHDAY) === ours;
+    if (inPlace && (keep === true || keep === ours)) return;
+    if (inPlace) localStorage.removeItem(BIRTHDAY);
+    localStorage.removeItem(OURS);
+  } catch { /* ที่เก็บถูกปิด */ }
+}

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { STEM_KEYS, chartOf } from '../src/bazi/engine.js';
 import { PLACES } from '../src/bazi/places.js';
 import { buildDaily } from '../src/data/daily.js';
+import { calendarBirth } from '../src/member/birth.js';
 import { thoughtOf } from '../src/member/daily.js';
 import { openBrowser, fillForm, sleep } from './browser.mjs';
 
@@ -899,11 +900,111 @@ try {
   }
   check('กดแล้วไป /me/', [await leave("document.querySelector('#dailyBody a').click()", '/me/'), await opened()], [true, true]);
 
+  // ---------- ปฏิทินของฉัน ----------
+  const cal = (birth) => { const c = calendarBirth({ ...BIRTH, ...birth }); return c && [JSON.parse(c.value).date, JSON.parse(c.value).time, c.timeless]; };
+  check('วันเกิดที่ส่งให้ปฏิทิน: ส่งเวลาเมื่อเสาตรงเท่านั้น', [
+    cal({}), cal({ hour: 3, minute: 5 }), cal({ hour: 23, minute: 50 }),
+    cal({ day: 12, month: 8, year: 1947, hour: 7, minute: 17, city: 'บุรีรัมย์' }), // ยามต่างจากกรุงเทพฯ
+    cal({ hour: 23, minute: 50, lateZi: 'same' }), // เสาวันต่างเมื่อมีเวลา ตรงเมื่อไม่มี
+    cal({ hour: 23, minute: 5, solar: false }), // นับเป็นวันถัดไปแล้ว ไม่ส่งเวลาก็ยังไม่ตรง
+    cal({ city: 'ไม่มีเมืองนี้' }),
+  ], [
+    ['1980-02-01', '', false], ['1980-02-01', '03:05', false], ['1980-02-01', '23:50', false],
+    ['1947-08-12', '', true], ['1980-02-01', '', true], null, null,
+  ]);
+  const before = (await me()).self;
+  const CAL = `${ME}.querySelector('a[href="/calendar/"]')`;
+  const inCal = () => b.run('return [localStorage.birthday ?? null, localStorage.dcCal ?? null]');
+  // กดจริงแต่ไม่เปิดแท็บ · บอกว่าลิงก์ทำงานตามปกติไหม
+  const press = (target) => b.run(`let went = null; const stop = (e) => { went = !e.defaultPrevented; e.preventDefault(); }; window.addEventListener('click', stop, { once: true }); ${target}.click(); await new Promise((r) => setTimeout(r, 60)); return went`);
+  const sentOf = (birth) => calendarBirth(birth).value;
+  await b.run('localStorage.removeItem("birthday"); localStorage.removeItem("dcCal")');
+  await saveSelf(MINE);
+  await openMe();
+  check('ปุ่มปฏิทิน: มีของตัวเองปุ่มเดียว เปิดแท็บใหม่ ไม่มีวันเกิดในลิงก์', await b.run(`return [${ME}.querySelectorAll('a[href^="/calendar/"]').length, ${CAL}.textContent, ${CAL}.target, ${CAL}.rel, !!${CAL}.closest('section.me-person')]`), [1, 'ดูปฏิทินของฉัน (เปิดในแท็บใหม่)', '_blank', 'noopener', true]);
+  check('แค่เปิดหน้า ยังไม่ฝากวันเกิด', await inCal(), [null, null]);
+  check('กดแล้วฝากวันเกิด', [await press(CAL), await inCal()], [true, [sentOf(MINE), sentOf(MINE)]]);
+  await visit('/calendar/');
+  check('ปฏิทินอ่านวันเกิดได้', await b.run('return document.getElementById("birthday").textContent'), sentOf(MINE));
+
+  // ผู้ใช้กรอกวันเกิดอื่นในปฏิทินเอง
+  const TYPED = '{"date":"1955-03-09","time":""}';
+  await openMe();
+  await b.run(`localStorage.birthday = '${TYPED}'`);
+  check('มีวันเกิดที่กรอกเอง: ถามก่อน ยังไม่เปิดและไม่แทนที่', [await press(CAL), (await inCal())[0], await b.run(`return [${DIALOG}?.innerText.includes('9/3/2498'), document.activeElement.textContent]`)], [false, TYPED, [true, 'ยกเลิก']]);
+  await shot('me-calendar-ask');
+  await b.run(`${named('ยกเลิก', DIALOG)}.click()`);
+  check('ยกเลิก: วันเกิดเดิมอยู่ โฟกัสกลับที่ปุ่ม', [(await inCal())[0], await b.run(`return document.activeElement === ${CAL}`)], [TYPED, true]);
+  await press(CAL);
+  check('ใช้วันเกิดเดิม: เปิดโดยไม่แทนที่ กล่องปิด', [await press(`${DIALOG}.querySelectorAll('a')[1]`), (await inCal())[0], await b.run(`return !!${DIALOG}`)], [true, TYPED, false]);
+  await press(CAL);
+  check('ใช้ดวงของฉัน: แทนที่แล้วเปิด', [await press(`${DIALOG}.querySelector('a')`), await inCal(), await b.run(`return !!${DIALOG}`)], [true, [sentOf(MINE), sentOf(MINE)], false]);
+  // กรอกเองไว้ตรงกับดวงพอดี: ไม่ใช่ของเรา จึงไม่ลบตอนออกจากระบบ
+  await b.run(`localStorage.removeItem('dcCal'); localStorage.birthday = ${JSON.stringify(sentOf(MINE))}`);
+  check('กรอกเองไว้ตรงกัน: เปิดได้ ไม่จดว่าเป็นของเรา', [await press(CAL), await inCal()], [true, [sentOf(MINE), null]]);
+  // กล่องถามเปิดค้าง แล้วออกจากระบบในอีกแท็บ
+  await b.run(`localStorage.birthday = '${TYPED}'`);
+  await press(CAL);
+  await b.run("document.cookie = 'dc_in=; Max-Age=0; Path=/; Secure; SameSite=Lax'");
+  check('ออกจากระบบไปแล้วจากแท็บอื่น: ไม่ฝากวันเกิด ไม่เปิดปฏิทิน', [await press(`${DIALOG}.querySelector('a')`), await inCal(), await b.run(`return [!!${DIALOG}, !!${named('เข้าสู่ระบบด้วย Google')}]`)], [false, [TYPED, null], [false, true]]);
+  await b.run(FLAG);
+  await openMe();
+  await b.run('localStorage.birthday = "เสีย"');
+  check('ค่าในปฏิทินเสีย: ไม่ error แทนที่ได้เลย', [await press(CAL), (await inCal())[0]], [true, sentOf(MINE)]);
+
+  // ดวงเปลี่ยน บัญชีเปลี่ยน หรือไม่ได้เข้าสู่ระบบ
+  await saveSelf({ ...BIRTH, hour: 23, minute: 50, lateZi: 'same' });
+  await openMe();
+  check('ดวงตัวเองเปลี่ยน: ลบของเก่า และบอกว่าไม่ใช้เวลา', [await inCal(), await says('โดยไม่ใช้เวลาเกิด')], [[null, null], true]);
+  await press(CAL);
+  await b.run(`localStorage.birthday = '${TYPED}'`);
+  await b.run("document.cookie = 'dc_in=; Max-Age=0; Path=/; Secure; SameSite=Lax'");
+  await b.open('/about/');
+  check('ไม่ได้เข้าสู่ระบบแล้ว: ไม่ลบวันเกิดที่กรอกเอง', await inCal(), [TYPED, null]);
+  await b.run(FLAG);
+  await b.run('localStorage.removeItem("birthday")');
+  await openMe();
+  await press(CAL);
+  await b.run("document.cookie = 'dc_in=; Max-Age=0; Path=/; Secure; SameSite=Lax'");
+  await b.open('/about/');
+  check('ไม่ได้เข้าสู่ระบบแล้ว: หน้าไหนก็ลบวันเกิดที่ฝากไว้', await inCal(), [null, null]);
+  await b.run(FLAG);
+  await openMe();
+  await b.run(`const set = Storage.prototype.setItem; Storage.prototype.setItem = function (...a) { if (this === localStorage) throw new Error('blocked'); return set.apply(this, a); }; Storage.prototype.getItem = () => { throw new Error('blocked'); };`);
+  check('ที่เก็บถูกปิด: ปฏิทินยังเปิดได้ และบอกว่าต้องกรอกเอง', [await press(CAL), await b.run(`return ${NOTICE_ME}?.textContent.includes('ต้องกรอกวันเกิดในปฏิทินเอง')`)], [true, true]);
+  for (const [width, theme] of [[1440, 'dark'], [390, 'light'], [320, 'dark']]) {
+    await openMe(width, { theme });
+    check(`ปุ่มปฏิทิน ${width} ${theme}: ไม่ล้น ปุ่มสูงพอ`, await b.run(`return [${FITS}, ${CAL}.getBoundingClientRect().height >= 44]`), [true, true]);
+    await shot(`me-${width}-${theme}-calendar`);
+  }
+  // ลบดวงตัวเอง
+  await openMe();
+  await press(CAL);
+  await b.run(`[...document.querySelectorAll('section.me-person button')].find((e) => e.textContent === 'ลบ').click(); ${ASK}.click()`);
+  check('ลบดวงตัวเอง: วันเกิดหายจากปฏิทินด้วย', [await wait(`!document.querySelector('section.me-person')`), await inCal()], [true, [null, null]]);
+  // session หมดแต่คุกกี้บอกสถานะยังอยู่
+  await saveSelf(MINE);
+  await openMe();
+  await press(CAL);
+  await api('POST', '/api/auth/logout/');
+  await b.run(FLAG);
+  await b.open('/me/');
+  check('session หมด (401): วันเกิดหายจากปฏิทิน', [await wait(named('เข้าสู่ระบบด้วย Google')), await inCal()], [true, [null, null]]);
+  await signInFrom('/me/');
+  await opened();
+  await saveSelf(before.birth, { nickname: before.nickname, mbti: before.mbti });
+  await openMe();
+  await press(CAL);
+  check('ก่อนออกจากระบบมีวันเกิดฝากอยู่', (await inCal())[0], sentOf(before.birth));
+  // อ่านก่อนสคริปต์ของหน้าถัดไปทำงาน เพราะหน้านั้นลบให้อยู่แล้ว
+  const early = await b.early('try { window.__cal = localStorage.birthday ?? null; } catch { /* หน้าว่างระหว่างเปลี่ยนหน้าไม่มีที่เก็บ */ }');
+
   // ---------- ออกจากระบบ ----------
   await b.run(`window.__fetch = window.fetch; ${down} ${named('ออกจากระบบ')}.click()`);
   check('ออกจากระบบไม่สำเร็จ: บอก ยังอยู่หน้าเดิม', [await wait(`${NOTICE_ME}?.textContent.includes('ยังออกจากระบบไม่ได้')`), await b.run('return location.pathname')], [true, '/me/']);
   await b.run('window.fetch = window.__fetch');
   check('ออกจากระบบ: กลับหน้าแรก', [await leave(`${named('ออกจากระบบ')}.click()`, '/'), await b.run("return [document.cookie.includes('dc_in'), document.querySelector('[data-account-label]').textContent]")], [true, [false, 'เข้าสู่ระบบ']]);
+  check('ออกแล้ววันเกิดไม่ค้างในปฏิทิน', [await b.run('return window.__cal'), await inCal()], [null, [null, null]]);
   check('ออกแล้วหน้าแรกกลับเป็นของเดิมที่จำไว้', await b.run("return [document.querySelector('.daily-me')?.textContent.includes('ENFJ'), !!document.querySelector('#dailyBody a[href=\"/me/\"]')]"), [true, false]);
   await b.run("localStorage.removeItem('myElement')");
 
@@ -980,8 +1081,14 @@ try {
   await signInFrom('/me/');
   await opened();
   check('บัญชีเดิมไม่เหลือดวง', [(await me()).self, (await me()).others.length], [null, 0]);
+  await saveSelf(MINE);
+  await openMe();
+  await press(CAL);
+  check('ก่อนลบบัญชีมีวันเกิดฝากอยู่', (await inCal())[0], sentOf(MINE));
   await b.run(`${named('ลบบัญชีและข้อมูลทั้งหมด')}.click()`);
   check('ลบบัญชีเสร็จ: กลับหน้าแรกแบบไม่ได้เข้าสู่ระบบ', [await leave(`${ASK}.click()`, '/'), await b.run("return [document.cookie.includes('dc_in'), document.querySelector('[data-account-label]').textContent]")], [true, [false, 'เข้าสู่ระบบ']]);
+  check('ลบบัญชีแล้ววันเกิดไม่ค้างในปฏิทิน', [await b.run('return window.__cal'), await inCal()], [null, [null, null]]);
+  await early();
 
   check('ไม่มี error', b.errors, []);
 } finally { await b.close(); }

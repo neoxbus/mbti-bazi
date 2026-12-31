@@ -1,4 +1,5 @@
 // ตรวจไฟล์ที่สร้าง: ลิงก์ภายในต้องชี้ไปยังหน้าที่มีจริง, ไม่มี HTML เสีย, ไม่มีข้อความว่าง
+import { CALENDAR } from '../src/lib/layout.js';
 import { readdirSync, statSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +51,7 @@ for (const file of htmlFiles) {
     linkCount++;
     const clean = link.split('#')[0].split('?')[0];
     if (!clean) continue;
+    if (clean === CALENDAR.url) continue; // มาจากอีกเว็บผ่าน rewrites ใน vercel.json ไม่มีไฟล์ใน dist
     let target = clean.startsWith('/')
       ? join(dist, clean)
       : resolve(dirname(file), clean);

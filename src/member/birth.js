@@ -1,4 +1,5 @@
 // แปลงค่าฟอร์มวันเกิด (ที่ form.js ฝากใน bzCarry) ↔ ข้อมูลเกิดที่เก็บ ใช้ได้ทั้ง Node และเบราว์เซอร์
+import { chartOf } from '../bazi/engine.js';
 import { PLACES, OTHER } from '../bazi/places.js';
 
 export const RELATIONS = [['partner', 'คนรัก'], ['family', 'ครอบครัว'], ['friend', 'เพื่อน'], ['work', 'เพื่อนร่วมงาน'], ['other', 'อื่น ๆ']];
@@ -46,4 +47,23 @@ export function fromSaved(b) {
     bzDay: str(b.day), bzMonth: str(b.month), bzYear: str(b.year), bzHour: str(b.hour), bzMinute: str(b.minute),
     bzNoTime: b.hour === null, bzSolar: b.solar, bzLate: b.lateZi === 'next', gender: b.gender,
   };
+}
+
+// ปฏิทินคิดทุกดวงด้วยเวลาไทย เวลาสุริยะกรุงเทพฯ และเริ่มวันใหม่ 23:00 (birthPillars ใน calendar-data.js ของปฏิทิน)
+const CALENDAR_RULE = { zone: 420, longitude: 100.5, solar: true, lateZi: 'next' };
+
+// วันเกิดในรูปที่ปฏิทินอ่าน ส่งเฉพาะเมื่อเสาตรงกับดวงของเรา · timeless: ไม่ส่งเวลา เพราะส่งแล้วเสาไม่ตรง
+// null = ไม่ตรงแม้ไม่ส่งเวลา
+export function calendarBirth(b) {
+  const input = chartInput(b);
+  if (!input) return null;
+  const mine = chartOf(input).pillars;
+  const same = (knowTime, keys) => {
+    const theirs = chartOf({ ...input, ...CALENDAR_RULE, knowTime }).pillars;
+    return keys.every((k) => mine[k].stem === theirs[k].stem && mine[k].branch === theirs[k].branch);
+  };
+  const pad = (n, size = 2) => String(n).padStart(size, '0');
+  const value = (time) => JSON.stringify({ date: `${pad(b.year, 4)}-${pad(b.month)}-${pad(b.day)}`, time });
+  if (input.knowTime && same(true, ['year', 'month', 'day', 'hour'])) return { value: value(`${pad(b.hour)}:${pad(b.minute)}`), timeless: false };
+  return same(false, ['year', 'month', 'day']) ? { value: value(''), timeless: input.knowTime } : null;
 }

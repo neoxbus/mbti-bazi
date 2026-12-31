@@ -1,6 +1,6 @@
 // ปุ่มบัญชีในทุกหน้า และกล่องกับข้อความที่ส่วนอื่นของระบบสมาชิกใช้ร่วมกัน
 import { inApp, loginUrl, signedIn, visible } from './api.js';
-import { clearHandoff } from './handoff.js';
+import { clearCalendar, clearHandoff } from './handoff.js';
 
 /* ---------- กล่องและข้อความ ---------- */
 
@@ -101,6 +101,7 @@ if (preview || loginFailed) {
 
 export function drawAccount() {
   const member = signedIn();
+  clearCalendar(member); // ออกจากระบบแล้ว รวมถึงจากแท็บอื่น: ลบวันเกิดที่ฝากไว้
   for (const a of document.querySelectorAll('[data-account]')) {
     a.hidden = !visible();
     a.href = member ? '/me/' : loginUrl(window.location.pathname);

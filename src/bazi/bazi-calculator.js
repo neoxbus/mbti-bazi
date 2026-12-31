@@ -112,7 +112,7 @@ function phase(p, attrs, top, sub, now) {
     <span class="bz-ph-c" ${color(branchEl(p.branch))}>${animalPic(p.branch)}<b class="bz-char" lang="zh">${BRANCHES[p.branch]}</b><small>${BRANCH_TH[p.branch][1]}</small></span></button>`;
 }
 
-const CAL_LINK = `<p class="result-more bz-cal">อยากรู้ว่าวันนี้ควรทำหรือควรเลี่ยงอะไร <a href="https://chinese-calendar-pied.vercel.app/" target="_blank" rel="noopener">เปิดปฏิทินดวง ${icon('arrowRight')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></p>`;
+const CAL_LINK = `<p class="result-more bz-cal">อยากรู้ว่าวันนี้ควรทำหรือควรเลี่ยงอะไร <a href="/calendar/" target="_blank" rel="noopener">เปิดปฏิทินดวง ${icon('arrowRight')}<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></p>`;
 
 function startAge(c) {
   const y = Math.floor(c.startMonths / 12);

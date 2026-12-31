@@ -39,8 +39,8 @@ export function brandLink(label = SITE.name) {
   return SITE.parentUrl ? `<a href="${esc(SITE.parentUrl)}">${esc(label)}</a>` : esc(label);
 }
 
-// ปฏิทินดวง (เว็บ Chinese Calendar) — เว็บอีกตัวของ Destiny Code อยู่คนละโดเมน จึงเปิดในแท็บใหม่
-export const CALENDAR = { url: 'https://chinese-calendar-pied.vercel.app/', label: 'ปฏิทินดวง' };
+// ปฏิทินดวง (เว็บ Chinese Calendar) — เว็บอีกตัวของ Destiny Code · vercel.json ดึงมาแสดงใต้ที่อยู่นี้ หน้านั้นไม่มีเมนูของเว็บเรา จึงเปิดในแท็บใหม่
+export const CALENDAR = { url: '/calendar/', label: 'ปฏิทินดวง' };
 
 // เมนูบน — menuOnly: ไม่แสดงในแถบบนจอกว้าง (โลโก้พากลับหน้าแรกอยู่แล้ว) แต่มีในเมนูของจอเล็ก · external: เปิดเว็บอื่นในแท็บใหม่
 const NAV = [

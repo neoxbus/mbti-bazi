@@ -87,6 +87,7 @@ section.me-person { margin-top: 18px; padding: 20px 26px; border: 1px solid var(
 section .me-name:is(h2) { font-size: 1.3rem; }
 .me-who p { color: var(--ink-2); font-size: 0.94rem; }
 .me-who .me-lost { color: var(--hard); font-weight: 600; }
+.me-who .me-cal { font-size: 0.88rem; }
 .me-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .me-quiet {
   display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 10px; border: 0; background: none;
@@ -111,6 +112,7 @@ section .me-name:is(h2) { font-size: 1.3rem; }
   section.me-person { padding: 18px 20px; }
   section.me-person .me-acts { flex: 1 1 100%; }
   section.me-person .btn { flex: 1 1 45%; }
+  section.me-person a.btn { flex-basis: 100%; } /* ปฏิทิน: ให้แถวแก้ไขกับลบเริ่มชิดซ้าย */
   section.me-person .me-edit { margin-left: -10px; } /* คำชิดซ้ายตรงกับข้างบน พื้นที่กดเท่าเดิม */
 }
 
