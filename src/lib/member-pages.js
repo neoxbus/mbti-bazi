@@ -3,8 +3,8 @@ import { buildDaily } from '../data/daily.js';
 import { SOCIALS } from './layout.js';
 
 // ระยะที่ Neon เก็บประวัติสำรองไว้ เช่น '6 ชั่วโมง' · อ่านค่าจริงใน Neon Console: Settings > Postgres > History window
-// ยังเป็น null อยู่ build แบบ MEMBER_MODE=on จะหยุด (scripts/build.mjs)
-export const RESTORE_WINDOW = null;
+// ถ้าเป็น null build แบบ MEMBER_MODE=on จะหยุด (scripts/build.mjs) · เปลี่ยนแพ็กเกจหรือค่าใน Neon แล้วต้องแก้ที่นี่ด้วย
+export const RESTORE_WINDOW = '6 ชั่วโมง';
 const UPDATED = '31 ธันวาคม 2569'; // แก้เนื้อหาหน้านโยบายแล้วต้องแก้วันที่ด้วย
 const TERMS_UPDATED = '31 ธันวาคม 2569'; // แก้ข้อกำหนดแล้วต้องแก้วันที่ด้วย
 

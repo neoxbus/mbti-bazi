@@ -28,7 +28,7 @@ const FORM = `<form novalidate>
       <label class="birth-field" data-relation><span>ความสัมพันธ์</span><select name="relation">${options(RELATIONS)}</select></label>
       <label class="birth-field"><span>MBTI (ไม่บังคับ)</span><select name="mbti"><option value="">ไม่ระบุ</option>${options(MBTI.map((m) => [m, m]))}</select></label>
       <p data-tell>เก็บวันเกิดของคนอื่น ควรบอกเจ้าตัวก่อนนะ</p>
-      <p data-consent>เราเก็บชื่อเล่น วันเวลาเกิด เพศกำเนิด และที่เกิด เพื่อให้คุณกลับมาดูดวงได้ ลบได้ทุกเมื่อ <a href="/privacy/" target="_blank" rel="noopener">อ่านเรื่องความเป็นส่วนตัว<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></p>
+      <p data-consent>เราเก็บชื่อเล่น ความสัมพันธ์ MBTI (ถ้าใส่) วันเวลาเกิด เพศกำเนิด และที่เกิด เพื่อให้คุณกลับมาดูดวงได้ ลบได้ทุกเมื่อ <a href="/privacy/" target="_blank" rel="noopener">อ่านเรื่องความเป็นส่วนตัว<span class="visually-hidden"> (เปิดในแท็บใหม่)</span></a></p>
     </div>
   </div>
   <p data-ask>คุณเก็บดวงของตัวเองไว้แล้ว ถ้าแทนที่ ดวงเดิมจะหายไป</p>

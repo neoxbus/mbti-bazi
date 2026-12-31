@@ -235,7 +235,7 @@ try {
     const before = await b.run(`return ${VALUES}`);
     urls.length = 0;
     check(`${page} กดเก็บแล้วกลับมาหน้าเดิม ผลเดิมยังอยู่`, [await leave(`${SAVE}.click()`, page), await b.run(`return [${VALUES}, !!document.querySelector('${RESULT[page]}'), location.search]`)], [true, [before, true, '']]);
-    check(`${page} กล่องเปิดเอง เลือก "ฉัน" ไว้ บอกว่าเก็บอะไร`, [await wait(`${DIALOG} && ${FORM}.elements.nickname.getClientRects().length`), await b.run(`${SEEN} const d = ${DIALOG}; return [${FORM}.elements.owner.value, seen(${FORM}.elements.relation), d.textContent.includes('เราเก็บชื่อเล่น วันเวลาเกิด เพศกำเนิด และที่เกิด เพื่อให้คุณกลับมาดูดวงได้ ลบได้ทุกเมื่อ'), seen(d.querySelector('a[href="/privacy/"]')), sessionStorage.length]`)], [true, ['self', false, true, true, 0]]);
+    check(`${page} กล่องเปิดเอง เลือก "ฉัน" ไว้ บอกว่าเก็บอะไร`, [await wait(`${DIALOG} && ${FORM}.elements.nickname.getClientRects().length`), await b.run(`${SEEN} const d = ${DIALOG}; return [${FORM}.elements.owner.value, seen(${FORM}.elements.relation), d.textContent.includes('เราเก็บชื่อเล่น ความสัมพันธ์ MBTI (ถ้าใส่) วันเวลาเกิด เพศกำเนิด และที่เกิด เพื่อให้คุณกลับมาดูดวงได้ ลบได้ทุกเมื่อ'), seen(d.querySelector('a[href="/privacy/"]')), sessionStorage.length]`)], [true, ['self', false, true, true, 0]]);
     await shot(`${width}-consent`);
     // ตัวสุ่มของ OAuth อาจมีเลขตรงกับปีเกิดโดยบังเอิญ จึงตัดออกก่อนตรวจ
     const clean = urls.map((u) => { const x = new URL(u); for (const k of ['state', 'nonce', 'code', 'code_challenge']) x.searchParams.delete(k); return decodeURIComponent(x.pathname + x.search); });
