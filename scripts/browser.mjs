@@ -1,5 +1,6 @@
 // เปิดเว็บที่ build แล้วใน Chrome แบบไม่มีหน้าต่าง สำหรับสคริปต์ทดสอบ (ต้องใช้ Node 22+ เพราะใช้ WebSocket ในตัว)
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -18,10 +19,15 @@ async function until(fn, what, ms = 20000) {
   throw new Error(`รอนานเกินไป: ${what}`);
 }
 
+// ขอพอร์ตว่างจากระบบ ไม่สุ่มเอง ไม่งั้นสองสคริปต์ที่รันพร้อมกันอาจได้ Chrome ตัวเดียวกัน
+const freePort = () => new Promise((ok, no) => {
+  const s = createServer().once('error', no).listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
+});
+
 // env: ตัวแปรเพิ่มให้ serve.mjs เช่น { MEMBER_FAKE: '1' }
 export async function openBrowser({ env = {} } = {}) {
-  const port = 9300 + Math.floor(Math.random() * 300);
-  const web = port + 1000;
+  const port = await freePort();
+  const web = await freePort();
   // โหมดสมาชิกจำลองใช้ origin เป็น localhost หน้าเว็บต้องเปิดด้วยชื่อเดียวกัน ไม่งั้น cookie และ Origin ไม่ตรง
   const base = `http://${env.MEMBER_FAKE === '1' ? 'localhost' : '127.0.0.1'}:${web}`;
   const server = spawn(process.execPath, [join(HERE, 'serve.mjs')], { env: { ...process.env, ...env, PORT: String(web), HOST: '127.0.0.1' }, stdio: 'ignore' });
@@ -50,7 +56,10 @@ export async function openBrowser({ env = {} } = {}) {
       if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
       if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map((a) => a.value ?? a.description).join(' '));
     };
-    const send = (method, params = {}) => new Promise((ok) => { waiting.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
+    // Chrome หายไปกลางทาง: จบด้วย error ไม่รอค้าง
+    let gone = false;
+    ws.onclose = () => { gone = true; for (const w of waiting.values()) w({ error: 'closed' }); };
+    const send = (method, params = {}) => new Promise((done, no) => { const ok = (d) => (d.error === 'closed' ? no(new Error('Chrome ปิดไปก่อนตรวจเสร็จ')) : done(d)); if (gone) return ok({ error: 'closed' }); waiting.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
     await send('Page.enable');
     await send('Runtime.enable');
     // รันโค้ดในหน้าเว็บ คืนค่าเป็น JSON

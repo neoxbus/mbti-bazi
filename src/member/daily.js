@@ -9,8 +9,9 @@ export function thoughtOf({ meStem, now, data, stemOfDay }) {
   const late = now.getHours() >= 23;
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (late ? 1 : 0));
   const pad = (x) => (x < 10 ? '0' : '') + x;
-  const dayStem = stemOfDay(d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()));
-  const day = { late, dayStem, dateLabel: 'วัน' + DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543) };
+  const iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const dayStem = stemOfDay(iso);
+  const day = { late, iso, dayStem, dateLabel: 'วัน' + DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543) };
   if (!meStem) return day;
   const god = data.gods[data.map[meStem][dayStem]];
   // วันธาตุเดิมวนมาทุก 10 วัน รอบถัดไปจึงเลื่อนไปข้อคิดชุดถัดไป

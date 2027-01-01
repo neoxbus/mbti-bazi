@@ -69,6 +69,10 @@
 .me-page p { margin: 0; line-height: 1.8; }
 /* หน้านี้มีปุ่มไปถอดรหัสปาจื้อของตัวเองแล้ว ปุ่มลอยจะบังรายชื่อ */
 body:has(#me) .nav-cta--float { display: none; }
+#me .daily-area { margin-top: 10px; color: var(--brand-ink); font-weight: 600; }
+#me .daily-area + .daily-grid { margin-top: 4px; }
+#me .daily-touch + .daily-why { margin-top: 0; }
+#me .daily-next { margin-top: 14px; color: var(--ink); font-size: 0.94rem; }
 #me .daily-me { display: flex; flex-wrap: wrap; gap: 0 14px; }
 #me .daily-me a { margin: 0; }
 #meStart { margin-top: 10px; }

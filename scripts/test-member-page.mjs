@@ -6,9 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { STEM_KEYS, chartOf } from '../src/bazi/engine.js';
 import { PLACES } from '../src/bazi/places.js';
+import { BRANCH_TH, PILLAR_TH } from '../src/bazi/text.js';
 import { buildDaily } from '../src/data/daily.js';
+import { AREAS, READINGS } from '../src/data/daily-pillars.js';
 import { calendarBirth } from '../src/member/birth.js';
 import { thoughtOf } from '../src/member/daily.js';
+import { nextDay, readingOf, touchOf } from '../src/member/touch.js';
 import { openBrowser, fillForm, sleep } from './browser.mjs';
 
 let failed = 0;
@@ -238,8 +241,8 @@ try {
     check(`${page} กดเก็บแล้วกลับมาหน้าเดิม ผลเดิมยังอยู่`, [await leave(`${SAVE}.click()`, page), await b.run(`return [${VALUES}, !!document.querySelector('${RESULT[page]}'), location.search]`)], [true, [before, true, '']]);
     check(`${page} กล่องเปิดเอง เลือก "ฉัน" ไว้ บอกว่าเก็บอะไร`, [await wait(`${DIALOG} && ${FORM}.elements.nickname.getClientRects().length`), await b.run(`${SEEN} const d = ${DIALOG}; return [${FORM}.elements.owner.value, seen(${FORM}.elements.relation), d.textContent.includes('เราเก็บชื่อเล่น ความสัมพันธ์ MBTI (ถ้าใส่) วันเวลาเกิด เพศกำเนิด และที่เกิด เพื่อให้คุณกลับมาดูดวงได้ ลบได้ทุกเมื่อ'), seen(d.querySelector('a[href="/privacy/"]')), sessionStorage.length]`)], [true, ['self', false, true, true, 0]]);
     await shot(`${width}-consent`);
-    // ตัวสุ่มของ OAuth อาจมีเลขตรงกับปีเกิดโดยบังเอิญ จึงตัดออกก่อนตรวจ
-    const clean = urls.map((u) => { const x = new URL(u); for (const k of ['state', 'nonce', 'code', 'code_challenge']) x.searchParams.delete(k); return decodeURIComponent(x.pathname + x.search); });
+    // ตัวสุ่มของ OAuth อาจมีเลขตรงกับปีเกิดโดยบังเอิญ จึงตัดออกก่อนตรวจ เลขพอร์ตก็เช่นกัน
+    const clean = urls.map((u) => { const x = new URL(u); for (const k of ['state', 'nonce', 'code', 'code_challenge']) x.searchParams.delete(k); return decodeURIComponent(x.pathname + x.search).replaceAll(b.base, ''); });
     check(`${page} ไม่มีวันเกิดใน URL`, [clean.filter((u) => u.startsWith('/api/auth/login/')), clean.some((u) => u.startsWith('/fake-google/')), clean.filter((u) => !u.startsWith('/assets/') && /1990|2533|15|bz[A-Z]/.test(u))], [[`/api/auth/login/?next=${page}`], true, []]);
     check(`${page} ปุ่มบัญชีเปลี่ยนเป็นดวงของฉัน`, await b.run("return [...document.querySelectorAll('[data-account]')].map((e) => [e.textContent.trim(), e.getAttribute('href')])"), Array(2).fill(['ดวงของฉัน', '/me/']));
     await fill({ nickname: '<b>แม่</b>', mbti: 'INFJ' });
@@ -644,6 +647,14 @@ try {
   await api('POST', '/api/people/', { self: false, nickname: '<b>แม่</b>', relation: 'family', mbti: 'ISFJ', birth: BIRTH });
   await api('POST', '/api/people/', { ...friend('นัท'), relation: 'partner', birth: { ...MINE, hour: 0, minute: 0, country: 'ประเทศอื่น', city: null, longitude: -0.5, zone: 0, solar: false, lateZi: 'same' } });
   check('ดวงทดสอบเกิดหลัง 23:00 จริง ธาตุต่างจากวันตามปฏิทิน', stemOf(MINE) !== stemOf({ ...MINE, hour: 12 }), true);
+  // เรื่องของวันจากสี่เสา (กติกาตรวจแยกใน test-daily.mjs) ที่นี่ตรวจว่าหน้าแสดงถูกเรื่อง
+  const dayOf = (iso) => { const [year, month, day] = iso.split('-').map(Number); return chartOf({ year, month, day, knowTime: false, zone: 0, longitude: 0 }).pillars.day; };
+  const isoOf = (now) => new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + (now.getHours() === 23 ? 1 : 0))).toISOString().slice(0, 10);
+  const touchFor = (birth, iso) => touchOf(chartOf({ ...birth, knowTime: birth.hour !== null, ...PLACES[birth.country].find((c) => c.name === birth.city) }).pillars, dayOf(iso));
+  const wantFor = (now, birth) => { const iso = isoOf(now), touch = touchFor(birth, iso), next = touchFor(birth, nextDay(iso));
+    const r = touch ? readingOf(touch, iso, READINGS) : noteFor(now, stemOf(birth));
+    return [touch ? `วันนี้แตะ${AREAS[touch.at]}` : null, r.title, r.text, r.tryThis, `${now.getHours() === 23 ? 'วันถัดไป' : 'พรุ่งนี้'}: ${next ? `แตะ${AREAS[next.at]}` : 'วันเบา ๆ มีข้อคิดใหม่รออยู่'}`]; };
+  const readMe = () => b.run("const q = (s) => document.querySelector('#me ' + s)?.textContent.trim() ?? null; return [q('.daily-area'), q('h3'), q('h3 + p'), q('.daily-try p'), q('.daily-next')]");
   const read = (root) => b.run(`const q = (s) => document.querySelector('${root} ' + s)?.textContent.trim(); return [q('.daily-date'), q('h3'), q('h3 + p'), q('.daily-try p'), q('.daily-why')]`);
   for (const local of ['2026-12-31T14:00:00', '2026-12-31T23:30:00']) {
     for (const [name, birth] of [['รู้เวลาเกิด', MINE], ['ไม่รู้เวลาเกิด', BIRTH]]) {
@@ -653,11 +664,12 @@ try {
       await openMe();
       const mine = await read('#me');
       const want = noteFor(new Date(local), stemOf(birth));
-      check(`${local.slice(11, 16)} ${name}: วันนี้ของคุณถูกต้องโดยไม่มี MBTI`, mine.slice(1, 4), [want.title, want.text, want.tryThis]);
+      const now = new Date(local);
+      check(`${local.slice(11, 16)} ${name}: วันนี้ของคุณถูกเรื่อง โดยไม่มี MBTI`, await readMe(), wantFor(now, birth));
       // ดูหน้าแรกแบบคนทั่วไปที่จำธาตุเดียวกันไว้
       await b.run(`localStorage.removeItem('dcMember'); localStorage.myElement = '{"t":"INFJ","s":"${stemOf(birth)}"}'`);
       await b.open('/');
-      check(`${local.slice(11, 16)} ${name}: หน้าแรกได้ข้อความเดียวกันทุกส่วน`, await read('#dailyBody'), mine);
+      check(`${local.slice(11, 16)} ${name}: หน้าแรกยังเป็นข้อคิดเดิม วันและธาตุตรงกัน`, await (async () => { const home = await read('#dailyBody'); return [home.slice(0, 4), home[4].split(' เพราะธาตุ')[0]]; })(), [[mine[0], want.title, want.text, want.tryThis], `วันนี้ชวนคุณเรื่อง${DATA.gods[DATA.map[stemOf(birth)][want.dayStem]].theme}`]);
       check(`${local.slice(11, 16)} บอกเรื่อง 23:00`, mine[0].includes('23:00'), local.includes('T23'));
       await b.run("localStorage.dcMember = '1'; localStorage.removeItem('myElement')");
       await undo();
@@ -669,7 +681,36 @@ try {
   await openMe();
   const kept = await read('#me');
   await b.run(`${at('2027-01-05T10:00:00')} document.dispatchEvent(new Event('visibilitychange'));`);
-  check('เปิดค้างข้ามวันแล้วกลับมาดู: ได้ข้อคิดของวันใหม่', [(await read('#me'))[1], kept[1] === (await read('#me'))[1]], [noteFor(new Date(2027, 0, 5, 10), stemOf(MINE)).title, false]);
+  check('เปิดค้างข้ามวันแล้วกลับมาดู: ได้เรื่องของวันใหม่', [await readMe(), kept[1] === (await read('#me'))[1]], [wantFor(new Date(2027, 0, 5, 10), MINE), false]);
+  await undo();
+  // ครบทุกจังหวะ และวันที่ไม่แตะเสาไหน
+  const days = {};
+  for (let i = 0; i < 400; i++) { const now = new Date(2027, 0, 1 + i, 10); const t = touchFor(MINE, isoOf(now)); days[t ? t.kind : 'none'] ??= now; }
+  const HOW = { clash: 'ปะทะ (ชง) กับ', six: 'ประสานกับ', same: 'ซ้ำกับ' };
+  const whyFor = (now) => { const iso = isoOf(now), t = touchFor(MINE, iso); if (!t) return null;
+    const day = dayOf(iso), mine = chartOf({ ...MINE, knowTime: true, ...PLACES['ไทย'].find((c) => c.name === MINE.city) }).pillars[t.at], tail = `${PILLAR_TH[t.at]}ของคุณ`;
+    if (t.kind !== 'stem') return `เพราะวัน${BRANCH_TH[day.branch][1]}${HOW[t.kind]}${BRANCH_TH[mine.branch][1]}ใน${tail}`;
+    const name = (s) => { const { name: n, hanzi } = DATA.stems[STEM_KEYS[s]]; return `${n} ${hanzi}`; };
+    return `เพราะราศีบนของวัน ${name(day.stem)} รวมกับ ${name(mine.stem)} ใน${tail}`; };
+  for (const [kind, now] of Object.entries(days)) {
+    undo = await b.early(at(`${isoOf(now)}T10:00:00`));
+    await openMe(kind === 'clash' ? 320 : 390, { theme: kind === 'six' ? 'light' : 'dark' });
+    const why = await b.run("return document.querySelector('#me .daily-touch')?.textContent ?? null");
+    check(`วันแบบ ${kind}: เรื่อง เหตุผล และพรุ่งนี้ถูก ไม่ล้น`, [await readMe(), why, await b.run(`return ${FITS}`)], [wantFor(now, MINE), whyFor(now), true]);
+    await shot(`daily-${kind}`);
+    await undo();
+  }
+  check('เจอครบทุกจังหวะ', Object.keys(days).sort(), ['clash', 'none', 'same', 'six', 'stem']);
+  undo = await b.early(at(`${isoOf(days.clash)}T10:00:00`));
+  await openMe(1280, { theme: 'light' });
+  await shot('daily-clash-1280');
+  // แก้ดวงตัวเองจากที่อื่นระหว่างเปิดหน้านี้ค้างไว้
+  const [, wasTitle] = await readMe();
+  await saveSelf(BIRTH);
+  await b.run("document.dispatchEvent(new Event('visibilitychange'))");
+  await wait(`document.querySelector('#me h3').textContent !== ${JSON.stringify(wasTitle)}`);
+  check('แก้ดวงระหว่างเปิดหน้า: เรื่องของวันเปลี่ยนตาม', [await readMe(), (await readMe())[1] !== wasTitle], [wantFor(days.clash, BIRTH), true]);
+  await saveSelf(MINE);
   await undo();
 
   // คนของฉัน
@@ -826,7 +867,7 @@ try {
       const first = await read(box);
       await wait(`document.querySelector('${box} .daily-date').textContent.trim() !== ${JSON.stringify(first[0])}`, 400);
       const later = await read(box);
-      check(`${path} เปิดค้าง ${local.slice(11, 16)}: เปลี่ยนเองเมื่อถึงเวลา`, [first[0] !== later[0], later[1], later[0].includes('23:00')], [true, noteFor(next, stemOf(MINE)).title, next.getHours() === 23]);
+      check(`${path} เปิดค้าง ${local.slice(11, 16)}: เปลี่ยนเองเมื่อถึงเวลา`, [first[0] !== later[0], later[1], later[0].includes('23:00')], [true, path === '/' ? noteFor(next, stemOf(MINE)).title : wantFor(next, MINE)[1], next.getHours() === 23]);
       await undo();
     }
     // เครื่องหลับ: ตัวจับเวลาหยุดไปด้วย จึงต้องตรวจนาฬิกาเป็นระยะ และมีตัวเดียว
@@ -834,7 +875,7 @@ try {
     await b.open(path);
     await wait(`document.querySelector('${box} .daily-try')`);
     await b.run(`${at('2027-01-05T10:00:00')} const [[f]] = window.__long; f();`);
-    check(`${path} ตื่นจากหลับข้ามวัน: ได้ของวันใหม่`, [(await read(box))[1], await b.run('return window.__long.map((x) => x[1])')], [noteFor(new Date(2027, 0, 5, 10), stemOf(MINE)).title, [60000, 60000]]);
+    check(`${path} ตื่นจากหลับข้ามวัน: ได้ของวันใหม่`, [(await read(box))[1], await b.run('return window.__long.map((x) => x[1])')], [path === '/' ? noteFor(new Date(2027, 0, 5, 10), stemOf(MINE)).title : wantFor(new Date(2027, 0, 5, 10), MINE)[1], [60000, 60000]]);
     await undo();
   }
   await b.run("localStorage.dcMember = '1'; localStorage.removeItem('myElement')");

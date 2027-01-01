@@ -1,5 +1,6 @@
 // หน้าของระบบสมาชิก — เนื้อหามาจากเบราว์เซอร์ของผู้ใช้ (src/member/me.js)
 import { buildDaily } from '../data/daily.js';
+import { AREAS, READINGS } from '../data/daily-pillars.js';
 import { SOCIALS } from './layout.js';
 
 // ระยะที่ Neon เก็บประวัติสำรองไว้ เช่น '6 ชั่วโมง' · อ่านค่าจริงใน Neon Console: Settings > Postgres > History window
@@ -152,6 +153,6 @@ export function mePage() {
   <h1 id="meTitle">ดวงของฉัน</h1>
   <div id="me" tabindex="-1"><noscript><p class="note">หน้านี้ต้องเปิดใช้ JavaScript</p></noscript></div>
 </section>`,
-    scripts: `<script>window.__DAILY__ = ${JSON.stringify(buildDaily())};</script>\n<script type="module" src="/assets/member/me.js"></script>`,
+    scripts: `<script>window.__DAILY__ = ${JSON.stringify({ ...buildDaily(), areas: AREAS, readings: READINGS })};</script>\n<script type="module" src="/assets/member/me.js"></script>`,
   };
 }

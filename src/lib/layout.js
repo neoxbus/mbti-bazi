@@ -144,6 +144,7 @@ ${crumbs ? breadcrumb(crumbs) : ''}${body}
       </div>
       <p class="footer-about">${esc(SITE.section)} — Exploring Personality Through the Four Pillars of Destiny</p>
       <span class="footer-badge"><span class="footer-badge-dot" aria-hidden="true"></span>${esc(SITE.tagline)}</span>
+      <p class="footer-note">ทุกคำอ่านคือการตีความแนวโน้มตามหลักศาสตร์ ไม่ใช่การกำหนดอนาคต เพราะทุกการตัดสินใจยังเป็นของคุณ</p>
     </div>
     <nav class="footer-col" aria-label="เมนูส่วนท้าย: สำรวจ">
       <h2 class="footer-head">สำรวจ</h2>
@@ -157,7 +158,6 @@ ${crumbs ? breadcrumb(crumbs) : ''}${body}
       <ul class="footer-list">
         ${FOOT_KNOWLEDGE.map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}
       </ul>
-      <p class="footer-note">คำอ่านทั้งหมดเป็นการตีความ ไม่ใช่คำทำนาย</p>
     </nav>
     ${SOCIALS.length ? `<div class="footer-col">
       <h2 class="footer-head">ติดตาม</h2>

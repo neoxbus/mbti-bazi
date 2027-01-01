@@ -1,11 +1,13 @@
 // หน้า /me/ ดวงของฉัน: วันนี้ของคุณ ดวงที่เก็บไว้ และบัญชี
 import { STEM_KEYS, chartOf } from '../bazi/engine.js';
+import { BRANCH_TH, PILLAR_TH } from '../bazi/text.js';
 import { call, signedIn, visible } from './api.js';
 import { RELATIONS, calendarBirth, chartInput, fromSaved } from './birth.js';
 import { thoughtOf, watchDay } from './daily.js';
 import { CARRY, clearCalendar, clearHandoff, otherCalendar, putCalendar, takeSave } from './handoff.js';
 import { drawAccount, noDialog, notice, openDialog, signIn } from './member.js';
 import { editDialog } from './save.js';
+import { nextDay, readingOf, touchOf } from './touch.js';
 
 const D = window.__DAILY__;
 const root = document.getElementById('me');
@@ -55,14 +57,19 @@ function keepFocus(change) {
 
 /* ---------- วันนี้ของคุณ ---------- */
 
-function stemOf(person) {
+function pillarsOf(person) {
   const input = person && chartInput(person.birth);
-  return input && STEM_KEYS[chartOf(input).dayMaster];
+  return input && chartOf(input).pillars;
 }
-function stemOfDay(iso) {
+function stemOf(person) {
+  const pillars = pillarsOf(person);
+  return pillars && STEM_KEYS[pillars.day.stem];
+}
+function pillarOfDay(iso) {
   const [year, month, day] = iso.split('-').map(Number);
-  return STEM_KEYS[chartOf({ year, month, day, knowTime: false, zone: 0, longitude: 0 }).dayMaster];
+  return chartOf({ year, month, day, knowTime: false, zone: 0, longitude: 0 }).pillars.day;
 }
+const stemOfDay = (iso) => STEM_KEYS[pillarOfDay(iso).stem];
 function stemName(key) {
   const { name, hanzi, color } = D.stems[key];
   const node = el('span', { className: 'daily-stem' }, `${name} `, el('span', { lang: 'zh' }, hanzi));
@@ -72,6 +79,21 @@ function stemName(key) {
 const thought = (meStem) => thoughtOf({ meStem, now: new Date(), data: D, stemOfDay });
 const keyOf = (day) => day.dateLabel + day.late;
 
+// เหตุที่วันนี้แตะเสานี้ · ปฏิทินเรียกการปะทะว่า "ชง"
+function whyTouch({ at, kind }, day, mine) {
+  const pillar = `ใน${PILLAR_TH[at]}ของคุณ`;
+  if (kind === 'stem') return ['เพราะราศีบนของวัน ', stemName(STEM_KEYS[day.stem]), ' รวมกับ ', stemName(STEM_KEYS[mine.stem]), ` ${pillar}`];
+  const how = { clash: 'ปะทะ (ชง) กับ', six: 'ประสานกับ', same: 'ซ้ำกับ' }[kind];
+  return [`เพราะวัน${BRANCH_TH[day.branch][1]}${how}${BRANCH_TH[mine.branch][1]}${pillar}`];
+}
+
+// late: กล่องแสดงวันใหม่ไปแล้ว คำว่า "พรุ่งนี้" จะหมายถึงวันที่แสดงอยู่
+function tomorrowLine(pillars, day) {
+  const next = touchOf(pillars, pillarOfDay(nextDay(day.iso)));
+  return el('p', { className: 'daily-next' }, el('b', {}, day.late ? 'วันถัดไป: ' : 'พรุ่งนี้: '),
+    next ? `แตะ${D.areas[next.at]}` : 'วันเบา ๆ มีข้อคิดใหม่รออยู่');
+}
+
 function drawToday() {
   const meStem = stemOf(account.self);
   const day = thought(meStem);
@@ -80,11 +102,17 @@ function drawToday() {
   if (day.late) date.append(' ', el('span', { className: 'daily-late' }, '(ปาจื้อนับเป็นวันใหม่ตั้งแต่ 23:00 น.)'));
   if (meStem) {
     const god = D.gods[D.map[meStem][day.dayStem]];
+    const pillars = pillarsOf(account.self);
+    const touch = touchOf(pillars, pillarOfDay(day.iso));
+    const { title, text, tryThis } = touch ? readingOf(touch, day.iso, D.readings) : day;
     box.append(date,
+      ...(touch ? [el('p', { className: 'daily-area' }, `วันนี้แตะ${D.areas[touch.at]}`)] : []),
       el('div', { className: 'daily-grid' },
-        el('div', {}, el('h3', {}, day.title), el('p', {}, day.text),
-          el('p', { className: 'daily-why' }, `วันนี้ชวนคุณเรื่อง${day.theme} เพราะธาตุของวันเป็น `, link('/tengods/', `${god.name} (${god.hanzi})`), ' ของคุณ')),
-        el('div', { className: 'daily-try' }, el('b', {}, 'ลองวันนี้'), el('p', {}, day.tryThis))),
+        el('div', {}, el('h3', {}, title), el('p', {}, text),
+          ...(touch ? [el('p', { className: 'daily-why daily-touch' }, ...whyTouch(touch, pillarOfDay(day.iso), pillars[touch.at]))] : []),
+          el('p', { className: 'daily-why' }, `ธาตุของวันชวนคุณเรื่อง${day.theme} เพราะเป็น `, link('/tengods/', `${god.name} (${god.hanzi})`), ' ของคุณ')),
+        el('div', { className: 'daily-try' }, el('b', {}, 'ลองวันนี้'), el('p', {}, tryThis))),
+      tomorrowLine(pillars, day),
       el('p', { className: 'daily-me' }, el('span', {}, 'ธาตุประจำตัวของคุณคือ ', stemName(meStem)), link(`/stems/${meStem}/`, 'อ่านเรื่องธาตุนี้')));
   } else {
     box.append(date,
@@ -371,7 +399,7 @@ function invite(why) {
   show(el('section', { className: 'daily' },
     ...(why ? [el('p', { className: 'me-why', role: 'alert' }, why)] : []),
     el('h2', { className: 'me-invite' }, 'เก็บดวงไว้ครั้งเดียว กลับมาอ่านวันนี้ของคุณได้ทุกวัน'),
-    el('p', {}, 'ข้อคิดใหม่ทุกวันจากธาตุประจำตัวของคุณ และเปิดดวงของคุณกับคนใกล้ตัวได้จากทุกเครื่องโดยไม่ต้องกรอกซ้ำ'),
+    el('p', {}, 'ข้อคิดใหม่ทุกวันจากสี่เสาในดวงของคุณ และเปิดดวงของคุณกับคนใกล้ตัวได้จากทุกเครื่องโดยไม่ต้องกรอกซ้ำ'),
     el('p', { className: 'daily-go' }, button('เข้าสู่ระบบด้วย Google', () => signIn(), 'btn btn-primary')),
     el('p', { className: 'me-small' }, 'เราเก็บอีเมลของคุณ และเก็บดวงเมื่อคุณกดเก็บเองเท่านั้น ', link('/privacy/', 'อ่านเรื่องความเป็นส่วนตัว'))));
 }
